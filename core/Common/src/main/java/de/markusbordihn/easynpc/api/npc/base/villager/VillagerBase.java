@@ -41,7 +41,6 @@ import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 public class VillagerBase extends VillagerRaw implements BaseEasyNPC<VillagerRaw> {
 
@@ -166,16 +165,5 @@ public class VillagerBase extends VillagerRaw implements BaseEasyNPC<VillagerRaw
   protected Brain<Villager> makeBrain(Brain.Packed packedBrain) {
     return Brain.<Villager>provider(MEMORY_TYPES, SENSOR_TYPES, entity -> List.of())
         .makeBrain(this, packedBrain);
-  }
-
-  @Override
-  public void travel(Vec3 vec3) {
-    this.handleNavigationTravelEvent(vec3);
-
-    if (this.hasTravelTargetObjectives()) {
-      super.travel(vec3);
-    } else {
-      this.calculateEntityAnimation(this.omnidirectionalAirMover());
-    }
   }
 }

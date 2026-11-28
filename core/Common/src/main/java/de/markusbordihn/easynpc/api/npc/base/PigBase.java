@@ -34,7 +34,6 @@ import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.animal.pig.PigSoundVariant;
 import net.minecraft.world.entity.animal.pig.PigSoundVariants;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 public class PigBase extends PigRaw implements BaseEasyNPC<PigRaw> {
 
@@ -95,16 +94,5 @@ public class PigBase extends PigRaw implements BaseEasyNPC<PigRaw> {
   @Override
   protected void registerGoals() {
     // No default goals for base NPCs.
-  }
-
-  @Override
-  public void travel(Vec3 vec3) {
-    this.handleNavigationTravelEvent(vec3);
-
-    if (this.hasTravelTargetObjectives()) {
-      super.travel(vec3);
-    } else {
-      this.calculateEntityAnimation(this.omnidirectionalAirMover());
-    }
   }
 }
