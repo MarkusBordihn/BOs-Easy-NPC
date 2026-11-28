@@ -33,7 +33,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 public class HorseBase extends HorseRaw implements BaseEasyNPC<HorseRaw> {
 
@@ -101,16 +100,5 @@ public class HorseBase extends HorseRaw implements BaseEasyNPC<HorseRaw> {
   @Override
   protected void registerGoals() {
     // No default goals for base NPCs.
-  }
-
-  @Override
-  public void travel(Vec3 vec3) {
-    this.handleNavigationTravelEvent(vec3);
-
-    if (this.hasTravelTargetObjectives()) {
-      super.travel(vec3);
-    } else {
-      this.calculateEntityAnimation(this.omnidirectionalAirMover());
-    }
   }
 }

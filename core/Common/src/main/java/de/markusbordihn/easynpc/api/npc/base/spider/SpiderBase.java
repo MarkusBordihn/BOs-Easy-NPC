@@ -37,7 +37,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.phys.Vec3;
 
 public class SpiderBase extends SpiderRaw implements BaseEasyNPC<SpiderRaw> {
 
@@ -99,17 +98,6 @@ public class SpiderBase extends SpiderRaw implements BaseEasyNPC<SpiderRaw> {
   @Override
   protected void registerGoals() {
     // No default goals for base NPCs.
-  }
-
-  @Override
-  public void travel(Vec3 vec3) {
-    this.handleNavigationTravelEvent(vec3);
-
-    if (this.hasTravelTargetObjectives()) {
-      super.travel(vec3);
-    } else {
-      this.calculateEntityAnimation(this.omnidirectionalAirMover());
-    }
   }
 
   @Override

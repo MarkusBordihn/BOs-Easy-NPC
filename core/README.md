@@ -29,6 +29,8 @@ Easy NPC is integrated.
 > 👉 Available
 >
 >
+>
+>
 > at: [https://www.curseforge.com/minecraft/mc-mods/easy-npc](https://www.curseforge.com/minecraft/mc-mods/easy-npc)
 
 ## ✅ Can Be Used Standalone
