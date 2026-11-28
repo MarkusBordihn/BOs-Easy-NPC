@@ -30,8 +30,6 @@ import de.markusbordihn.easynpc.configui.menu.configuration.trading.BasicTrading
 import de.markusbordihn.easynpc.configui.menu.editor.EditorMenu;
 import de.markusbordihn.easynpc.configui.menu.preset.PresetBrowserMenu;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
-import java.util.EnumMap;
-import java.util.Map;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -176,12 +174,6 @@ public class ModMenuTypes {
       register(EditorType.FACTIONS, EditorMenu::new);
   public static final MenuType<PresetBrowserMenu> PRESET_BROWSER_MENU =
       register(CustomMenuType.PRESET_BROWSER, PresetBrowserMenu::new);
-  static final Map<ConfigurationType, MenuType<? extends ConfigurationMenu>>
-      CONFIGURATION_MENU_TYPES = new EnumMap<>(ConfigurationType.class);
-  static final Map<EditorType, MenuType<? extends EditorMenu>> EDITOR_MENU_TYPES =
-      new EnumMap<>(EditorType.class);
-  static final Map<CustomMenuType, MenuType<? extends ConfigUIMenu>> CUSTOM_MENU_TYPES =
-      new EnumMap<>(CustomMenuType.class);
   private static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
 
   private ModMenuTypes() {}
@@ -193,14 +185,14 @@ public class ModMenuTypes {
   private static <T extends ConfigurationMenu> MenuType<T> register(
       ConfigurationType configurationType, MenuFactory<T> menuFactory) {
     MenuType<T> menuType = register(configurationType.getId(), menuFactory);
-    CONFIGURATION_MENU_TYPES.put(configurationType, menuType);
+    MenuHandler.CONFIGURATION_MENU_TYPES.put(configurationType, () -> menuType);
     return menuType;
   }
 
   private static <T extends EditorMenu> MenuType<T> register(
       EditorType editorType, MenuFactory<T> menuFactory) {
     MenuType<T> menuType = register(editorType.getId(), menuFactory);
-    EDITOR_MENU_TYPES.put(editorType, menuType);
+    MenuHandler.EDITOR_MENU_TYPES.put(editorType, () -> menuType);
     return menuType;
   }
 
@@ -210,7 +202,7 @@ public class ModMenuTypes {
         register(
             Identifier.fromNamespaceAndPath(Constants.MOD_ID, customMenuType.getName()),
             menuFactory);
-    CUSTOM_MENU_TYPES.put(customMenuType, menuType);
+    MenuHandler.CUSTOM_MENU_TYPES.put(customMenuType, () -> menuType);
     return menuType;
   }
 

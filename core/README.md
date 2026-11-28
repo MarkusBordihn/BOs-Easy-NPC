@@ -26,12 +26,8 @@ Easy NPC is integrated.
 ## 🙅 Not for Regular Players
 
 > ⚠️ Most players should use the **bundled version**, which includes a user-friendly config UI.  
-> 👉 Available
->
->
->
->
-> at: [https://www.curseforge.com/minecraft/mc-mods/easy-npc](https://www.curseforge.com/minecraft/mc-mods/easy-npc)
+> 👉 Available at:
+> [https://www.curseforge.com/minecraft/mc-mods/easy-npc](https://www.curseforge.com/minecraft/mc-mods/easy-npc)
 
 ## ✅ Can Be Used Standalone
 
