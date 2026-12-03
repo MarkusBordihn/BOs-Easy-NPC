@@ -30,8 +30,6 @@ import de.markusbordihn.easynpc.configui.menu.configuration.trading.BasicTrading
 import de.markusbordihn.easynpc.configui.menu.editor.EditorMenu;
 import de.markusbordihn.easynpc.configui.menu.preset.PresetBrowserMenu;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
-import java.util.EnumMap;
-import java.util.Map;
 import net.fabricmc.fabric.api.screenhandler.v1.ScreenHandlerRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -42,8 +40,6 @@ import org.apache.logging.log4j.Logger;
 
 public class ModMenuTypes {
 
-  static final Map<ConfigurationType, MenuType<? extends ConfigurationMenu>>
-      CONFIGURATION_MENU_TYPES = new EnumMap<>(ConfigurationType.class);
   public static final MenuType<ConfigurationMenu> ABILITIES_ATTRIBUTE_CONFIGURATION_MENU =
       register(ConfigurationType.ABILITIES_ATTRIBUTE, ConfigurationMenu::new);
   public static final MenuType<ConfigurationMenu> ADVANCED_DIALOG_CONFIGURATION_MENU =
@@ -155,8 +151,6 @@ public class ModMenuTypes {
       register(ConfigurationType.WORLD_PRESET_IMPORT, ConfigurationMenu::new);
   public static final MenuType<ConfigurationMenu> YES_NO_DIALOG_CONFIGURATION_MENU =
       register(ConfigurationType.YES_NO_DIALOG, ConfigurationMenu::new);
-  static final Map<EditorType, MenuType<? extends EditorMenu>> EDITOR_MENU_TYPES =
-      new EnumMap<>(EditorType.class);
   public static final MenuType<EditorMenu> ACTION_DATA_EDITOR_MENU =
       register(EditorType.ACTION_DATA, EditorMenu::new);
   public static final MenuType<EditorMenu> ACTION_DATA_ENTRY_EDITOR_MENU =
@@ -177,8 +171,6 @@ public class ModMenuTypes {
       register(EditorType.FACTION, EditorMenu::new);
   public static final MenuType<EditorMenu> FACTIONS_EDITOR_MENU =
       register(EditorType.FACTIONS, EditorMenu::new);
-  static final Map<CustomMenuType, MenuType<? extends ConfigUIMenu>> CUSTOM_MENU_TYPES =
-      new EnumMap<>(CustomMenuType.class);
   public static final MenuType<PresetBrowserMenu> PRESET_BROWSER_MENU =
       register(CustomMenuType.PRESET_BROWSER, PresetBrowserMenu::new);
   private static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
@@ -192,14 +184,14 @@ public class ModMenuTypes {
   private static <T extends ConfigurationMenu> MenuType<T> register(
       ConfigurationType configurationType, MenuFactory<T> menuFactory) {
     MenuType<T> menuType = register(configurationType.getId(), menuFactory);
-    CONFIGURATION_MENU_TYPES.put(configurationType, menuType);
+    MenuHandler.CONFIGURATION_MENU_TYPES.put(configurationType, () -> menuType);
     return menuType;
   }
 
   private static <T extends EditorMenu> MenuType<T> register(
       EditorType editorType, MenuFactory<T> menuFactory) {
     MenuType<T> menuType = register(editorType.getId(), menuFactory);
-    EDITOR_MENU_TYPES.put(editorType, menuType);
+    MenuHandler.EDITOR_MENU_TYPES.put(editorType, () -> menuType);
     return menuType;
   }
 
@@ -207,7 +199,7 @@ public class ModMenuTypes {
       CustomMenuType customMenuType, MenuFactory<T> menuFactory) {
     MenuType<T> menuType =
         register(new ResourceLocation(Constants.MOD_ID, customMenuType.getName()), menuFactory);
-    CUSTOM_MENU_TYPES.put(customMenuType, menuType);
+    MenuHandler.CUSTOM_MENU_TYPES.put(customMenuType, () -> menuType);
     return menuType;
   }
 

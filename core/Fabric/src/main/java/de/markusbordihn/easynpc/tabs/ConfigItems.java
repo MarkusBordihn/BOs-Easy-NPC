@@ -31,7 +31,6 @@ public class ConfigItems implements DisplayItemsGenerator {
   @Override
   public void accept(ItemDisplayParameters itemDisplayParameters, Output output) {
     output.accept(ModItems.EASY_NPC_PRESET_EMPTY_ITEM.asItem().getDefaultInstance());
-    output.accept(ModItems.EASY_NPC_PRESET_ITEM.getDefaultInstance());
     output.accept(ModItems.EASY_NPC_SPAWNER_BOSS.getDefaultInstance());
     output.accept(ModItems.EASY_NPC_SPAWNER_DEFAULT.getDefaultInstance());
     output.accept(ModItems.EASY_NPC_SPAWNER_GROUP.getDefaultInstance());
