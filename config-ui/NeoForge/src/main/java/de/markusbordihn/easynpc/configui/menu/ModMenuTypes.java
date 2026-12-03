@@ -30,9 +30,6 @@ import de.markusbordihn.easynpc.configui.menu.configuration.trading.BasicTrading
 import de.markusbordihn.easynpc.configui.menu.editor.EditorMenu;
 import de.markusbordihn.easynpc.configui.menu.preset.PresetBrowserMenu;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -44,8 +41,6 @@ public class ModMenuTypes {
 
   public static final DeferredRegister<MenuType<?>> MENU_TYPES =
       DeferredRegister.create(BuiltInRegistries.MENU, Constants.MOD_ID);
-  static final Map<ConfigurationType, Supplier<? extends MenuType<? extends ConfigurationMenu>>>
-      CONFIGURATION_MENU_TYPES = new EnumMap<>(ConfigurationType.class);
   public static final DeferredHolder<MenuType<?>, MenuType<ConfigurationMenu>>
       ABILITIES_ATTRIBUTE_CONFIGURATION_MENU =
           register(ConfigurationType.ABILITIES_ATTRIBUTE, ConfigurationMenu::new);
@@ -208,8 +203,6 @@ public class ModMenuTypes {
   public static final DeferredHolder<MenuType<?>, MenuType<ConfigurationMenu>>
       TARGET_OBJECTIVE_CONFIGURATION_MENU =
           register(ConfigurationType.TARGET_OBJECTIVE, ConfigurationMenu::new);
-  static final Map<EditorType, Supplier<? extends MenuType<? extends EditorMenu>>>
-      EDITOR_MENU_TYPES = new EnumMap<>(EditorType.class);
   public static final DeferredHolder<MenuType<?>, MenuType<EditorMenu>> ACTION_DATA_EDITOR_MENU =
       register(EditorType.ACTION_DATA, EditorMenu::new);
   public static final DeferredHolder<MenuType<?>, MenuType<EditorMenu>>
@@ -230,8 +223,6 @@ public class ModMenuTypes {
       register(EditorType.FACTION, EditorMenu::new);
   public static final DeferredHolder<MenuType<?>, MenuType<EditorMenu>> FACTIONS_EDITOR_MENU =
       register(EditorType.FACTIONS, EditorMenu::new);
-  static final Map<CustomMenuType, Supplier<? extends MenuType<? extends ConfigUIMenu>>>
-      CUSTOM_MENU_TYPES = new EnumMap<>(CustomMenuType.class);
   public static final DeferredHolder<MenuType<?>, MenuType<PresetBrowserMenu>> PRESET_BROWSER_MENU =
       register(CustomMenuType.PRESET_BROWSER, PresetBrowserMenu::new);
 
@@ -241,14 +232,14 @@ public class ModMenuTypes {
       ConfigurationType configurationType, MenuFactory<T> menuFactory) {
     DeferredHolder<MenuType<?>, MenuType<T>> menuType =
         register(configurationType.getName(), menuFactory);
-    CONFIGURATION_MENU_TYPES.put(configurationType, menuType);
+    MenuHandler.CONFIGURATION_MENU_TYPES.put(configurationType, menuType);
     return menuType;
   }
 
   private static <T extends EditorMenu> DeferredHolder<MenuType<?>, MenuType<T>> register(
       EditorType editorType, MenuFactory<T> menuFactory) {
     DeferredHolder<MenuType<?>, MenuType<T>> menuType = register(editorType.getName(), menuFactory);
-    EDITOR_MENU_TYPES.put(editorType, menuType);
+    MenuHandler.EDITOR_MENU_TYPES.put(editorType, menuType);
     return menuType;
   }
 
@@ -256,7 +247,7 @@ public class ModMenuTypes {
       CustomMenuType customMenuType, MenuFactory<T> menuFactory) {
     DeferredHolder<MenuType<?>, MenuType<T>> menuType =
         register(customMenuType.getName(), menuFactory);
-    CUSTOM_MENU_TYPES.put(customMenuType, menuType);
+    MenuHandler.CUSTOM_MENU_TYPES.put(customMenuType, menuType);
     return menuType;
   }
 

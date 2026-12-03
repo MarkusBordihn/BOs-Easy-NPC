@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 Markus Bordihn
+ * Copyright 2026 Markus Bordihn
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
  * associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -26,40 +26,35 @@ import de.markusbordihn.easynpc.configui.menu.editor.EditorMenu;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 public class MenuHandler implements MenuHandlerInterface {
 
-  private static final Map<ConfigurationType, MenuType<? extends ConfigurationMenu>>
-      configurationMenuMap = new EnumMap<>(ConfigurationType.class);
-  private static final Map<EditorType, MenuType<? extends EditorMenu>> editorMenuMap =
-      new EnumMap<>(EditorType.class);
-  private static final Map<CustomMenuType, MenuType<? extends ConfigUIMenu>> customMenuMap =
-      new EnumMap<>(CustomMenuType.class);
+  static final Map<ConfigurationType, Supplier<? extends MenuType<? extends ConfigurationMenu>>>
+      CONFIGURATION_MENU_TYPES = new EnumMap<>(ConfigurationType.class);
+  static final Map<EditorType, Supplier<? extends MenuType<? extends EditorMenu>>>
+      EDITOR_MENU_TYPES = new EnumMap<>(EditorType.class);
+  static final Map<CustomMenuType, Supplier<? extends MenuType<? extends ConfigUIMenu>>>
+      CUSTOM_MENU_TYPES = new EnumMap<>(CustomMenuType.class);
 
-  public static void registerMenuHandler(final FMLCommonSetupEvent event) {
-    ModMenuTypes.CONFIGURATION_MENU_TYPES.forEach((configurationType, menuType) ->
-        configurationMenuMap.put(configurationType, menuType.get()));
-    ModMenuTypes.EDITOR_MENU_TYPES.forEach(
-        (editorType, menuType) -> editorMenuMap.put(editorType, menuType.get()));
-    ModMenuTypes.CUSTOM_MENU_TYPES.forEach(
-        (customMenuType, menuType) -> customMenuMap.put(customMenuType, menuType.get()));
+  private static <M extends MenuType<?>> M resolveMenuType(Supplier<? extends M> menuType) {
+    return menuType == null ? null : menuType.get();
   }
 
   @Override
   public MenuType<? extends ConfigurationMenu> getMenuTypeByConfigurationType(
       ConfigurationType configurationType) {
-    return configurationMenuMap.get(configurationType);
+    return resolveMenuType(CONFIGURATION_MENU_TYPES.get(configurationType));
   }
 
   @Override
   public MenuType<? extends EditorMenu> getMenuTypeByEditorType(EditorType editorType) {
-    return editorMenuMap.get(editorType);
+    return resolveMenuType(EDITOR_MENU_TYPES.get(editorType));
   }
 
   @Override
   public MenuType<? extends ConfigUIMenu> getMenuTypeByCustomType(CustomMenuType customMenuType) {
-    return customMenuMap.get(customMenuType);
+    return resolveMenuType(CUSTOM_MENU_TYPES.get(customMenuType));
   }
 }

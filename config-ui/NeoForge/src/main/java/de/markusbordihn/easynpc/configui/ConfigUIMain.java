@@ -71,7 +71,6 @@ public class ConfigUIMain {
 
     log.info("{} Menu Handler ...", Constants.LOG_REGISTER_PREFIX);
     MenuManager.registerMenuHandler(new MenuHandler());
-    modEventBus.addListener(MenuHandler::registerMenuHandler);
     NeoForge.EVENT_BUS.addListener((final PlayerEvent.PlayerLoggedOutEvent event) -> {
       if (event.getEntity() instanceof ServerPlayer serverPlayer) {
         MenuManager.cleanupPlayerMenus(serverPlayer);
