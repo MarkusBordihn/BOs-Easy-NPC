@@ -141,28 +141,19 @@ public interface ModelRotationDataCapable<T extends Mob> extends ModelRootDataCa
   }
 
   default void addAdditionalModelRotationData(CompoundTag compoundTag) {
-    CompoundTag rotationsTag = new CompoundTag();
-    EnumMap<ModelPartType, CustomRotation> modelPartMap = this.getModelPartRotation();
-    for (Map.Entry<ModelPartType, CustomRotation> entry : modelPartMap.entrySet()) {
-      if (entry.getValue() != null && entry.getValue().hasChanged()) {
-        rotationsTag.put(entry.getKey().getTagName(), entry.getValue().save());
-      }
-    }
-    CompoundTagUtils.putIfNotEmpty(compoundTag, EASY_NPC_DATA_MODEL_ROTATION_TAG, rotationsTag);
+    CompoundTagUtils.putIfNotEmpty(
+        compoundTag,
+        EASY_NPC_DATA_MODEL_ROTATION_TAG,
+        ModelPartType.saveChangedModelParts(
+            this.getModelPartRotation(), CustomRotation::hasChanged, CustomRotation::save));
   }
 
   default void readAdditionalModelRotationData(CompoundTag compoundTag) {
-    if (!compoundTag.contains(EASY_NPC_DATA_MODEL_ROTATION_TAG)) {
-      return;
+    if (compoundTag.contains(EASY_NPC_DATA_MODEL_ROTATION_TAG)) {
+      this.setModelPartRotation(
+          ModelPartType.loadModelParts(
+              compoundTag.getCompoundOrEmpty(EASY_NPC_DATA_MODEL_ROTATION_TAG),
+              CustomRotation::new));
     }
-    CompoundTag rotationsTag = compoundTag.getCompoundOrEmpty(EASY_NPC_DATA_MODEL_ROTATION_TAG);
-    EnumMap<ModelPartType, CustomRotation> modelPartMap = new EnumMap<>(ModelPartType.class);
-    for (String key : rotationsTag.keySet()) {
-      ModelPartType modelPartType = ModelPartType.get(key);
-      if (modelPartType != null) {
-        modelPartMap.put(modelPartType, new CustomRotation(modelPartType, rotationsTag));
-      }
-    }
-    this.setModelPartRotation(modelPartMap);
   }
 }

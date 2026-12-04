@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 Markus Bordihn
+ * Copyright 2026 Markus Bordihn
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
  * associated documentation files (the "Software"), to deal in the Software without restriction,
@@ -17,15 +17,23 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package de.markusbordihn.easynpc.client.screen.dialog;
+package de.markusbordihn.easynpc.gametest;
 
-import de.markusbordihn.easynpc.menu.dialog.DialogMenu;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
+import static de.markusbordihn.easynpc.gametest.GameTestEntityTypes.humanoid;
 
-public class DialogScreenWrapper extends DialogScreen<DialogMenu> {
+import net.minecraft.gametest.framework.GameTestHelper;
 
-  public DialogScreenWrapper(DialogMenu menu, Inventory inventory, Component component) {
-    super(menu, inventory, component);
+public final class TeleportCommandTest {
+
+  private TeleportCommandTest() {}
+
+  public static void testOwnerIsTeleportedToNPC(GameTestHelper helper) {
+    TeleportCommandTestHelper.assertOwnerIsTeleportedToNPC(helper, humanoid());
+    helper.succeed();
+  }
+
+  public static void testOtherPlayerIsNotTeleported(GameTestHelper helper) {
+    TeleportCommandTestHelper.assertOtherPlayerIsNotTeleported(helper, humanoid());
+    helper.succeed();
   }
 }

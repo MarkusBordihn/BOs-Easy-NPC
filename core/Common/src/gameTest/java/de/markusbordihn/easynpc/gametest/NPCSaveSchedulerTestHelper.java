@@ -25,16 +25,23 @@ import de.markusbordihn.easynpc.data.action.ActionDataSet;
 import de.markusbordihn.easynpc.data.action.ActionDataType;
 import de.markusbordihn.easynpc.data.action.ActionEventSet;
 import de.markusbordihn.easynpc.data.action.ActionEventType;
+import de.markusbordihn.easynpc.data.model.ModelPartType;
 import de.markusbordihn.easynpc.data.npc.NPCEntityMetadata;
+import de.markusbordihn.easynpc.data.position.CustomPosition;
+import de.markusbordihn.easynpc.data.rotation.CustomRotation;
 import de.markusbordihn.easynpc.data.saveddata.NPCEntityData;
+import de.markusbordihn.easynpc.data.scale.CustomScale;
 import de.markusbordihn.easynpc.data.status.StatusDataType;
 import de.markusbordihn.easynpc.entity.NPCEntityManager;
 import de.markusbordihn.easynpc.entity.NPCSaveScheduler;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
+import de.markusbordihn.easynpc.entity.easynpc.data.ModelDataCapable;
 import de.markusbordihn.easynpc.io.BackgroundFileWriter;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -290,6 +297,32 @@ public class NPCSaveSchedulerTestHelper {
         "The fired spawn action must be written to the NPC file",
         getStoredHash(entityUUID) != hashBeforeSpawnAction
             && !NPCEntityManager.isNPCFileDirty(entityUUID));
+  }
+
+  public static void assertModelChangesMarkNPCAsChanged(
+      GameTestHelper helper, EntityType<?> entityType) {
+    EasyNPC<?> easyNPC = spawnSavedNPC(helper, entityType);
+    ModelDataCapable<?> modelData = easyNPC.getEasyNPCModelData();
+    Map<String, Runnable> modelChanges = new LinkedHashMap<>();
+    modelChanges.put(
+        "position",
+        () -> modelData.setModelPartPosition(ModelPartType.HEAD, new CustomPosition(1, 0, 0)));
+    modelChanges.put(
+        "rotation",
+        () -> modelData.setModelPartRotation(ModelPartType.HEAD, new CustomRotation(1, 0, 0)));
+    modelChanges.put(
+        "scale", () -> modelData.setModelPartScale(ModelPartType.HEAD, new CustomScale(2, 1, 1)));
+    modelChanges.put(
+        "visibility", () -> modelData.setModelPartVisibility(ModelPartType.HEAD, false));
+
+    for (Map.Entry<String, Runnable> modelChange : modelChanges.entrySet()) {
+      saveAndFlush(easyNPC);
+      modelChange.getValue().run();
+      GameTestHelpers.assertTrue(
+          helper,
+          "A model " + modelChange.getKey() + " change must mark the NPC as changed",
+          easyNPC.getEasyNPCStatusData().hasUnsavedNPCData());
+    }
   }
 
   private static void runWithSchedulerConfig(

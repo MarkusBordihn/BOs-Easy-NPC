@@ -1236,6 +1236,17 @@ public final class ModGameTests {
     TEST_FUNCTIONS.register(
         "attack_list_command_shows_attack_types",
         () -> ObjectiveCommandTest::testAttackListCommandShowsAttackTypes);
+    TEST_FUNCTIONS.register(
+        "clear_target_command_clears_target",
+        () -> ObjectiveCommandTest::testClearTargetCommandClearsTarget);
+    TEST_FUNCTIONS.register(
+        "model_changes_mark_n_p_c_as_changed",
+        () -> NPCSaveSchedulerTest::testModelChangesMarkNPCAsChanged);
+    TEST_FUNCTIONS.register(
+        "owner_is_teleported_to_n_p_c", () -> TeleportCommandTest::testOwnerIsTeleportedToNPC);
+    TEST_FUNCTIONS.register(
+        "other_player_is_not_teleported",
+        () -> TeleportCommandTest::testOtherPlayerIsNotTeleported);
 
     TEST_FUNCTIONS.register(
         "sit_command_puts_n_p_c_on_shoulder",
