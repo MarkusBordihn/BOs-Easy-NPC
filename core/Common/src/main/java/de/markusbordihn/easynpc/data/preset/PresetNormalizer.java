@@ -19,6 +19,10 @@
 
 package de.markusbordihn.easynpc.data.preset;
 
+import static de.markusbordihn.easynpc.data.preset.PresetCompactor.ATTRIBUTES_TAG;
+import static de.markusbordihn.easynpc.data.preset.PresetCompactor.ATTRIBUTE_MODIFIERS_TAG;
+import static de.markusbordihn.easynpc.data.preset.PresetCompactor.ATTRIBUTE_NAME_TAG;
+
 import de.markusbordihn.easynpc.data.action.ActionDataEntry;
 import de.markusbordihn.easynpc.data.action.ActionEventSet;
 import de.markusbordihn.easynpc.data.action.PendingActionSet;
@@ -43,9 +47,6 @@ public class PresetNormalizer {
           StatusDataType.NPC_DATA_LAST_SAVED.getTagName(),
           StatusDataType.SPAWN_ACTION_FIRED.getTagName());
   private static final List<String> NON_PRESET_ENTITY_TAGS = List.of("CanUpdate", "EggLayTime");
-  private static final String ATTRIBUTES_TAG = "attributes";
-  private static final String ATTRIBUTE_NAME_TAG = "id";
-  private static final String ATTRIBUTE_MODIFIERS_TAG = "modifiers";
 
   // Rolled per spawn by vanilla, so exporting them would freeze one random roll into the preset.
   private static final Set<String> SPAWN_MODIFIER_NAMES =
@@ -146,18 +147,11 @@ public class PresetNormalizer {
     }
 
     ListTag modifierList = attribute.getListOrEmpty(ATTRIBUTE_MODIFIERS_TAG);
-    ListTag keptModifiers = new ListTag();
-    for (int index = 0; index < modifierList.size(); index++) {
-      CompoundTag modifier = modifierList.getCompoundOrEmpty(index);
-      if (!SPAWN_MODIFIER_NAMES.contains(modifier.getStringOr(ATTRIBUTE_NAME_TAG, ""))) {
-        keptModifiers.add(modifier);
-      }
-    }
-
-    if (keptModifiers.isEmpty()) {
+    modifierList.removeIf(modifier ->
+        SPAWN_MODIFIER_NAMES.contains(
+            ((CompoundTag) modifier).getStringOr(ATTRIBUTE_NAME_TAG, "")));
+    if (modifierList.isEmpty()) {
       attribute.remove(ATTRIBUTE_MODIFIERS_TAG);
-    } else {
-      attribute.put(ATTRIBUTE_MODIFIERS_TAG, keptModifiers);
     }
   }
 

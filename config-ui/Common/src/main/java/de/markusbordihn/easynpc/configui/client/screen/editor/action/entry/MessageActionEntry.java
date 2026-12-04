@@ -43,7 +43,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class MessageActionEntry extends ActionEntryWidget {
 
-  private static final int FIELD_WIDTH = 275;
   private static final int HELP_ICON_HEIGHT = 12;
   private static final int LABEL_HEIGHT = 8;
   private static final int LABEL_LEFT = 2;
@@ -97,11 +96,11 @@ public class MessageActionEntry extends ActionEntryWidget {
 
     this.messageTextField =
         this.screen.addActionEntryWidget(
-            new TextField(this.font, editorLeft, editorTop + MESSAGE_FIELD_TOP, FIELD_WIDTH, 16));
+            new TextField(this.font, editorLeft, editorTop + MESSAGE_FIELD_TOP, ROW_WIDTH, 16));
     this.messageTextField.setMaxLength(MessageActionExecutor.MAX_MESSAGE_LENGTH);
     this.messageTextField.setValue(this.messageTexts.get(0));
 
-    int navigationLeft = editorLeft + FIELD_WIDTH - TEXT_NAVIGATION_WIDTH;
+    int navigationLeft = editorLeft + ROW_WIDTH - TEXT_NAVIGATION_WIDTH;
     int navigationTop = centeredTop(editorTop + MESSAGE_LABEL_TOP, TEXT_NAVIGATION_HEIGHT);
     this.previousTextButton =
         this.screen.addActionEntryWidget(
@@ -153,7 +152,7 @@ public class MessageActionEntry extends ActionEntryWidget {
 
     this.senderNameTextField =
         this.screen.addActionEntryWidget(
-            new TextField(this.font, editorLeft, editorTop + SENDER_FIELD_TOP, FIELD_WIDTH, 16));
+            new TextField(this.font, editorLeft, editorTop + SENDER_FIELD_TOP, ROW_WIDTH, 16));
     this.senderNameTextField.setMaxLength(MessageActionData.MAX_SENDER_NAME_LENGTH);
     this.senderNameTextField.setValue(messageActionData.senderName());
     this.screen.addActionEntryWidget(
@@ -167,7 +166,7 @@ public class MessageActionEntry extends ActionEntryWidget {
             new SpinButton<>(
                 editorLeft + SECOND_COLUMN_LEFT,
                 editorTop + RECIPIENT_ROW_TOP,
-                FIELD_WIDTH - SECOND_COLUMN_LEFT,
+                ROW_WIDTH - SECOND_COLUMN_LEFT,
                 16,
                 Arrays.stream(MessageRecipientScope.values())
                     .collect(Collectors.toCollection(LinkedHashSet::new)),

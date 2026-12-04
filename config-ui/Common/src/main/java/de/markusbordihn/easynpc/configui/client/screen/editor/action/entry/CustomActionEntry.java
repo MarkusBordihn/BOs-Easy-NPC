@@ -43,7 +43,7 @@ public class CustomActionEntry extends ActionEntryWidget {
   public void init(int editorLeft, int editorTop) {
     this.actionCommandTextField =
         this.screen.addActionEntryWidget(
-            new TextField(this.font, editorLeft, editorTop + 20, 275, 16));
+            new TextField(this.font, editorLeft, editorTop + 20, ROW_WIDTH, 16));
     this.actionCommandTextField.setMaxLength(512);
     this.actionCommandTextField.setValue(
         this.hasActionData(ActionDataType.CUSTOM) ? this.actionDataEntry.command() : "");

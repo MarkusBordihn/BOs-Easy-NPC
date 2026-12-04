@@ -83,4 +83,9 @@ public final class ObjectiveCommandTest {
     ObjectiveCommandTestHelper.assertAttackListCommandShowsAttackTypes(helper, humanoid());
     helper.succeed();
   }
+
+  public static void testClearTargetCommandClearsTarget(GameTestHelper helper) {
+    ObjectiveCommandTestHelper.assertClearTargetCommandClearsTarget(helper, humanoid());
+    helper.succeed();
+  }
 }

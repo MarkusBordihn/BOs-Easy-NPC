@@ -23,7 +23,6 @@ import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.api.handler.EasyNPCObjectiveHandler;
 import de.markusbordihn.easynpc.config.NPCBaseConfig;
 import de.markusbordihn.easynpc.data.attack.ProjectileData;
-import de.markusbordihn.easynpc.data.attack.ProjectileHitEffect;
 import de.markusbordihn.easynpc.data.attack.ProjectileImpactEffect;
 import de.markusbordihn.easynpc.data.attack.ProjectileTrailParticle;
 import de.markusbordihn.easynpc.data.attack.ProjectileType;
@@ -42,6 +41,7 @@ import de.markusbordihn.easynpc.handler.ProjectileHandler;
 import de.markusbordihn.easynpc.item.attack.BulletItem;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -88,10 +88,12 @@ public class ProjectileTestHelper {
   private static final Vec3 BULLET_OFFSET_FROM_TARGET = new Vec3(1.5, 0.4, 0);
   private static final Vec3 BULLET_MOTION_TOWARDS_TARGET = new Vec3(-2.0, 0, 0);
   private static final float BULLET_DAMAGE = 4.0F;
+  private static final Identifier POISON_EFFECT =
+      Identifier.fromNamespaceAndPath("minecraft", "poison");
   private static final ProjectileData ENABLED_PROJECTILE_DATA =
       ProjectileData.DEFAULT.withEnabled(true);
   private static final ProjectileData POISON_PROJECTILE_DATA =
-      ProjectileData.DEFAULT.withInaccuracy(0.0F).withHitEffect(ProjectileHitEffect.POISON);
+      ProjectileData.DEFAULT.withInaccuracy(0.0F).withHitEffect(Optional.of(POISON_EFFECT));
   private static final Vec3 SHOOTER_POSITION = new Vec3(2, 1, 2);
   private static final Vec3 ENEMY_POSITION = new Vec3(0.5, 1, 0.5);
   private static final int ENEMY_HITS_TO_SUCCEED = 2;
@@ -151,7 +153,7 @@ public class ProjectileTestHelper {
     GameTestHelpers.assertEquals(helper, "Projectile damage", 12.0F, projectileData.damage());
     GameTestHelpers.assertEquals(helper, "Shot count", 3, projectileData.shotCount());
     GameTestHelpers.assertEquals(
-        helper, "Hit effect", ProjectileHitEffect.POISON, projectileData.hitEffect());
+        helper, "Hit effect", Optional.of(POISON_EFFECT), projectileData.hitEffect());
     GameTestHelpers.assertEquals(helper, "Hit effect level", 2, projectileData.hitEffectLevel());
     GameTestHelpers.assertEquals(
         helper, "Hit effect seconds", 15, projectileData.hitEffectSeconds());
@@ -366,7 +368,7 @@ public class ProjectileTestHelper {
             target,
             ProjectileData.DEFAULT
                 .withEnabled(true)
-                .withHitEffect(ProjectileHitEffect.POISON)
+                .withHitEffect(Optional.of(POISON_EFFECT))
                 .withHitEffectLevel(3)
                 .withHitEffectSeconds(10))
         .tick();
