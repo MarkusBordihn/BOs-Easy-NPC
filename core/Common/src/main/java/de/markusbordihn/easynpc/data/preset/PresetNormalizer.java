@@ -142,9 +142,8 @@ public class PresetNormalizer {
     }
 
     ListTag modifierList = attribute.getList(ATTRIBUTE_MODIFIERS_TAG, Tag.TAG_COMPOUND);
-    modifierList.removeIf(
-        modifier ->
-            SPAWN_MODIFIER_NAMES.contains(((CompoundTag) modifier).getString(ATTRIBUTE_NAME_TAG)));
+    modifierList.removeIf(modifier ->
+        SPAWN_MODIFIER_NAMES.contains(((CompoundTag) modifier).getString(ATTRIBUTE_NAME_TAG)));
     if (modifierList.isEmpty()) {
       attribute.remove(ATTRIBUTE_MODIFIERS_TAG);
     }

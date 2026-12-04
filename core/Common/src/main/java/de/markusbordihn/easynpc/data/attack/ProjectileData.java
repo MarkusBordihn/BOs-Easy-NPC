@@ -70,9 +70,6 @@ public record ProjectileData(
   public static final int DEFAULT_HIT_EFFECT_SECONDS = 5;
   public static final ResourceLocation DEFAULT_PROJECTILE_ITEM =
       ResourceLocation.fromNamespaceAndPath("minecraft", "snowball");
-  // Old saves store hit effect enum names; all others already equal vanilla effect IDs.
-  private static final String LEGACY_NO_HIT_EFFECT = "none";
-
   public static final ProjectileData DEFAULT =
       new ProjectileData(
           false,
@@ -89,7 +86,6 @@ public record ProjectileData(
           Optional.empty(),
           DEFAULT_HIT_EFFECT_LEVEL,
           DEFAULT_HIT_EFFECT_SECONDS);
-
   public static final Codec<ProjectileData> CODEC =
       RecordCodecBuilder.create(instance ->
           instance
@@ -145,6 +141,8 @@ public record ProjectileData(
                       .optionalFieldOf("HitEffectSeconds", DEFAULT_HIT_EFFECT_SECONDS)
                       .forGetter(ProjectileData::hitEffectSeconds))
               .apply(instance, ProjectileData::new));
+  // Old saves store hit effect enum names; all others already equal vanilla effect IDs.
+  private static final String LEGACY_NO_HIT_EFFECT = "none";
 
   public ProjectileData {
     damage = clamp(damage, MINIMUM_DAMAGE, MAXIMUM_DAMAGE, DEFAULT_DAMAGE);

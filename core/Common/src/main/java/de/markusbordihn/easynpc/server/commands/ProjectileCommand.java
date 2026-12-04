@@ -207,7 +207,8 @@ public class ProjectileCommand extends Command {
                                         ProjectileData.MAXIMUM_HIT_EFFECT_SECONDS))
                                 .executes(context -> {
                                   int level = IntegerArgumentType.getInteger(context, LEVEL_ARG);
-                                  int seconds = IntegerArgumentType.getInteger(context, SECONDS_ARG);
+                                  int seconds =
+                                      IntegerArgumentType.getInteger(context, SECONDS_ARG);
                                   return setHitEffect(
                                       context,
                                       projectileData ->

@@ -41,6 +41,9 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
 public class PresetCompactor {
 
+  static final String ATTRIBUTES_TAG = "attributes";
+  static final String ATTRIBUTE_NAME_TAG = "id";
+  static final String ATTRIBUTE_MODIFIERS_TAG = "modifiers";
   private static final Set<String> ALWAYS_KEPT_TAGS =
       Set.of(
           Entity.ID_TAG,
@@ -48,15 +51,10 @@ public class PresetCompactor {
           PresetDataCapable.PRESET_METADATA_TAG,
           ConfigDataCapable.DATA_EASY_NPC_DATA_VERSION_TAG,
           ObjectiveDataCapable.DATA_OBJECTIVE_DATA_TAG);
-
   // Keyed by event type, so a merge would bring a deliberately removed event back from the
   // reference. These tags are compared, stored and restored as a whole instead.
   private static final Set<String> ATOMIC_TAGS =
       Set.of(ActionEventDataCapable.DATA_ACTION_DATA_TAG);
-
-  static final String ATTRIBUTES_TAG = "attributes";
-  static final String ATTRIBUTE_NAME_TAG = "id";
-  static final String ATTRIBUTE_MODIFIERS_TAG = "modifiers";
   private static final String ATTRIBUTE_BASE_TAG = "base";
 
   private PresetCompactor() {}
@@ -146,10 +144,9 @@ public class PresetCompactor {
     ListTag attributeList = entityData.getList(ATTRIBUTES_TAG, Tag.TAG_COMPOUND);
     ListTag referenceAttributeList = referenceData.getList(ATTRIBUTES_TAG, Tag.TAG_COMPOUND);
     AttributeSupplier entityTypeDefaults = getEntityTypeDefaults(entityData);
-    attributeList.removeIf(
-        attributeTag ->
-            isUnchangedAttribute(
-                (CompoundTag) attributeTag, referenceAttributeList, entityTypeDefaults));
+    attributeList.removeIf(attributeTag ->
+        isUnchangedAttribute(
+            (CompoundTag) attributeTag, referenceAttributeList, entityTypeDefaults));
     if (attributeList.isEmpty()) {
       entityData.remove(ATTRIBUTES_TAG);
     }

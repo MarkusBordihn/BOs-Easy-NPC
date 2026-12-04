@@ -132,8 +132,8 @@ public class ProjectileAttributeConfigurationScreen<T extends ConfigurationMenu>
         .forEach(hitEffectOptions::add);
     selectedHitEffect
         .filter(hitEffect -> !BuiltInRegistries.MOB_EFFECT.containsKey(hitEffect))
-        .ifPresent(unknownHitEffect ->
-            hitEffectOptions.add(1, createHitEffectOption(unknownHitEffect)));
+        .ifPresent(
+            unknownHitEffect -> hitEffectOptions.add(1, createHitEffectOption(unknownHitEffect)));
     return hitEffectOptions;
   }
 

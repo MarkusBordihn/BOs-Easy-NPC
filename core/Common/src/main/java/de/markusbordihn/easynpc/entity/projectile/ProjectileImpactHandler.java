@@ -24,7 +24,6 @@ import de.markusbordihn.easynpc.data.attack.ProjectileData;
 import de.markusbordihn.easynpc.data.attack.ProjectileImpactEffect;
 import de.markusbordihn.easynpc.data.attack.ProjectileTrailParticle;
 import de.markusbordihn.easynpc.data.attack.ProjectileType;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;

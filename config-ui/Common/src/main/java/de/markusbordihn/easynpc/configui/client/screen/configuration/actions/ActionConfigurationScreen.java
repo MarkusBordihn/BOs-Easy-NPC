@@ -85,9 +85,7 @@ public class ActionConfigurationScreen<T extends ConfigurationMenu> extends Conf
   }
 
   protected void addActionDataButtons(
-      ConfigurationType configurationType,
-      int buttonSpacing,
-      ActionEventType... actionEventTypes) {
+      ConfigurationType configurationType, int buttonSpacing, ActionEventType... actionEventTypes) {
     int actionButtonTop = this.contentTopPos + 10;
     for (ActionEventType actionEventType : actionEventTypes) {
       this.addRenderableWidget(

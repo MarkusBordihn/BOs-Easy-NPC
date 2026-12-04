@@ -21,7 +21,6 @@ package de.markusbordihn.easynpc.entity.easynpc;
 
 import de.markusbordihn.easynpc.data.action.UniqueActionIdAssigner;
 import de.markusbordihn.easynpc.data.status.StatusDataType;
-import de.markusbordihn.easynpc.data.synched.SynchedDataIndex;
 import de.markusbordihn.easynpc.entity.easynpc.data.ActionEventDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.AttackDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.AttributeDataCapable;
