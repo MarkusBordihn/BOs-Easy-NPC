@@ -21,9 +21,6 @@ package de.markusbordihn.easynpc.configui.client.screen.configuration.preset;
 
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
-import de.markusbordihn.easynpc.utils.CompoundTagUtils;
-import java.util.Set;
-import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,19 +28,10 @@ import net.minecraft.world.entity.player.Inventory;
 public class ImportCustomPresetConfigurationScreen<T extends ConfigurationMenu>
     extends ImportPresetConfigurationScreen<T> {
 
-  private final Set<ResourceLocation> customPresets;
-
   public ImportCustomPresetConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
     this.importPresetButtonLabel = "import_custom_preset";
     this.importPresetHeaderLabel = "preset_custom_for";
-    this.customPresets =
-        CompoundTagUtils.readResourceLocations(
-                this.getAdditionalScreenData().getList("CustomPresets"))
-            .stream()
-            .filter(resourceLocation ->
-                resourceLocation.getPath().contains("/" + this.getSkinModel().getName() + "/"))
-            .collect(Collectors.toSet());
   }
 
   @Override
@@ -57,8 +45,6 @@ public class ImportCustomPresetConfigurationScreen<T extends ConfigurationMenu>
     super.init();
 
     this.customImportPresetButton.active = false;
-
-    updatePresets(this.customPresets.stream().toList());
-    this.presetSelectionList.updatePresets();
+    this.showServerPresets("CustomPresets");
   }
 }

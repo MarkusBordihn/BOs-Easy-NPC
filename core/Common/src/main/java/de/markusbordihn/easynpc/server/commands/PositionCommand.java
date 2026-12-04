@@ -12,7 +12,6 @@ public class PositionCommand extends Command {
 
   private static final ModelPartChange MOVE_CHANGE =
       new ModelPartChange(
-          "move",
           "moved",
           (modelData, modelPartType, x, y, z) ->
               modelData.setModelPartPosition(modelPartType, new CustomPosition(x, y, z)));

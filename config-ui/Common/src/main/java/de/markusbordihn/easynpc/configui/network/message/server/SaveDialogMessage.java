@@ -22,7 +22,6 @@ package de.markusbordihn.easynpc.configui.network.message.server;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.data.dialog.DialogDataEntry;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
-import de.markusbordihn.easynpc.entity.easynpc.data.ActionEventDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.DialogDataCapable;
 import de.markusbordihn.easynpc.network.message.AccessCheckedMessageRecord;
 import de.markusbordihn.easynpc.security.CommandPermissionLevel;
@@ -63,7 +62,7 @@ public record SaveDialogMessage(UUID uuid, UUID dialogId, DialogDataEntry dialog
     }
 
     if (this.dialogDataEntry == null) {
-      log.error("Invalid dialog data for {} from {}", easyNPC, serverPlayer);
+      log.error("Invalid dialog data entry for {} from {}", easyNPC, serverPlayer);
       return;
     }
 
@@ -73,9 +72,9 @@ public record SaveDialogMessage(UUID uuid, UUID dialogId, DialogDataEntry dialog
       return;
     }
 
-    ActionEventDataCapable<?> actionEventData = easyNPC.getEasyNPCActionEventData();
-    if (actionEventData == null) {
-      log.error("Invalid action data for {} from {}", easyNPC, serverPlayer);
+    CommandPermissionLevel permissionLevel =
+        MessageSecurity.resolveActionAuthority(easyNPC, serverPlayer);
+    if (permissionLevel == null) {
       return;
     }
 
@@ -87,17 +86,6 @@ public record SaveDialogMessage(UUID uuid, UUID dialogId, DialogDataEntry dialog
           serverPlayer);
       return;
     }
-
-    CommandPermissionLevel currentPermissionLevel =
-        actionEventData.getActionCommandPermissionLevel();
-    CommandPermissionLevel permissionLevel =
-        SecurityManager.getActionAuthority(easyNPC, serverPlayer);
-    log.debug(
-        "Update owner permission level from {} to {} for {} from {}",
-        currentPermissionLevel,
-        permissionLevel,
-        easyNPC,
-        serverPlayer);
 
     DialogDataEntry sanitizedDialogDataEntry =
         MessageSecurity.sanitizeDialogDataEntry(

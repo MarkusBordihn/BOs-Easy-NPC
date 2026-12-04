@@ -23,29 +23,50 @@ import de.markusbordihn.easynpc.client.model.EasyNPCModel;
 import de.markusbordihn.easynpc.client.model.EasyNPCModelManager;
 import de.markusbordihn.easynpc.client.model.EasyNPCModelManagerAccessor;
 import de.markusbordihn.easynpc.data.model.ModelPartType;
+import de.markusbordihn.easynpc.data.position.CustomPosition;
+import de.markusbordihn.easynpc.data.rotation.CustomRotation;
+import de.markusbordihn.easynpc.data.scale.CustomScale;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
-import net.minecraft.client.model.AllayModel;
+import de.markusbordihn.easynpc.entity.easynpc.data.ModelDataCapable;
+import net.minecraft.client.model.CatModel;
+import net.minecraft.client.model.OcelotModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.animal.Cat;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(AllayModel.class)
-public class EasyNPCAllayModelMixin implements EasyNPCModelManagerAccessor {
+@Mixin(CatModel.class)
+public class EasyNPCCatModelMixin<T extends Cat> extends OcelotModel<T>
+    implements EasyNPCModelManagerAccessor {
 
-  @Shadow private ModelPart root;
-  @Shadow private ModelPart head;
-  @Shadow private ModelPart body;
-  @Shadow private ModelPart right_arm;
-  @Shadow private ModelPart left_arm;
-  @Shadow private ModelPart right_wing;
-  @Shadow private ModelPart left_wing;
-
+  @Unique private static final float EASY_NPC_MAX_TAIL_SCALE_DEVIATION = 0.5f;
+  @Unique private static final float EASY_NPC_MAX_TAIL_ROTATION_RADIANS = 0.1f;
   @Unique private EasyNPCModelManager easyNPC$modelManager;
+
+  public EasyNPCCatModelMixin(ModelPart modelPart) {
+    super(modelPart);
+  }
+
+  @Unique
+  private static boolean easyNPC$hasExtremeBodyScale(CustomScale bodyScale) {
+    return bodyScale != null
+        && bodyScale.hasChanged()
+        && Math.abs(bodyScale.x() - 1.0f)
+                + Math.abs(bodyScale.y() - 1.0f)
+                + Math.abs(bodyScale.z() - 1.0f)
+            > EASY_NPC_MAX_TAIL_SCALE_DEVIATION;
+  }
+
+  @Unique
+  private static boolean easyNPC$hasBodyRotation(CustomRotation bodyRotation) {
+    return bodyRotation != null
+        && bodyRotation.hasChanged()
+        && Math.abs(bodyRotation.x()) + Math.abs(bodyRotation.y()) + Math.abs(bodyRotation.z())
+            > EASY_NPC_MAX_TAIL_ROTATION_RADIANS;
+  }
 
   @Override
   public EasyNPCModelManager easyNPC$getModelManager() {
@@ -58,18 +79,20 @@ public class EasyNPCAllayModelMixin implements EasyNPCModelManagerAccessor {
         new EasyNPCModelManager(modelPart)
             .defineModelPart(ModelPartType.HEAD, this.head)
             .defineModelPart(ModelPartType.BODY, this.body)
-            .defineModelPart(ModelPartType.RIGHT_ARM, this.right_arm)
-            .defineModelPart(ModelPartType.LEFT_ARM, this.left_arm)
-            .defineModelPart(ModelPartType.RIGHT_WING, this.right_wing)
-            .defineModelPart(ModelPartType.LEFT_WING, this.left_wing);
+            .defineModelPart(ModelPartType.RIGHT_FRONT_LEG, this.rightFrontLeg)
+            .defineModelPart(ModelPartType.LEFT_FRONT_LEG, this.leftFrontLeg)
+            .defineModelPart(ModelPartType.RIGHT_HIND_LEG, this.rightHindLeg)
+            .defineModelPart(ModelPartType.LEFT_HIND_LEG, this.leftHindLeg)
+            .defineModelPart(ModelPartType.TAIL1, this.tail1)
+            .defineModelPart(ModelPartType.TAIL2, this.tail2);
   }
 
   @Inject(
-      method = "setupAnim(Lnet/minecraft/world/entity/animal/allay/Allay;FFFFF)V",
+      method = "setupAnim(Lnet/minecraft/world/entity/animal/Cat;FFFFF)V",
       at = @At("HEAD"),
       cancellable = true)
   private void easyNPC$setupAnimStart(
-      Allay entity,
+      T entity,
       float limbSwing,
       float limbSwingAmount,
       float ageInTicks,
@@ -78,15 +101,14 @@ public class EasyNPCAllayModelMixin implements EasyNPCModelManagerAccessor {
       CallbackInfo callbackInfo) {
     if (entity instanceof EasyNPC<?> easyNPC
         && EasyNPCModel.setupAnimationStart(easyNPC, this.easyNPC$modelManager)) {
+      this.easyNPC$adjustTailToBody(easyNPC);
       callbackInfo.cancel();
     }
   }
 
-  @Inject(
-      method = "setupAnim(Lnet/minecraft/world/entity/animal/allay/Allay;FFFFF)V",
-      at = @At("TAIL"))
+  @Inject(method = "setupAnim(Lnet/minecraft/world/entity/animal/Cat;FFFFF)V", at = @At("TAIL"))
   private void easyNPC$setupAnimEnd(
-      Allay entity,
+      T entity,
       float limbSwing,
       float limbSwingAmount,
       float ageInTicks,
@@ -96,5 +118,34 @@ public class EasyNPCAllayModelMixin implements EasyNPCModelManagerAccessor {
     if (entity instanceof EasyNPC<?> easyNPC) {
       EasyNPCModel.setupAnimationEnd(easyNPC, this.easyNPC$modelManager);
     }
+  }
+
+  @Unique
+  private void easyNPC$adjustTailToBody(EasyNPC<?> easyNPC) {
+    ModelDataCapable<?> modelData = easyNPC.getEasyNPCModelData();
+    if (modelData == null) {
+      return;
+    }
+
+    if (easyNPC$hasExtremeBodyScale(modelData.getModelPartScale(ModelPartType.BODY))
+        || easyNPC$hasBodyRotation(modelData.getModelPartRotation(ModelPartType.BODY))) {
+      this.tail1.visible = false;
+      this.tail2.visible = false;
+      return;
+    }
+
+    CustomPosition bodyPosition = modelData.getModelPartPosition(ModelPartType.BODY);
+    if (bodyPosition == null || !bodyPosition.hasChanged()) {
+      return;
+    }
+
+    this.tail1.visible = true;
+    this.tail2.visible = true;
+    this.tail1.x += bodyPosition.x();
+    this.tail1.y += bodyPosition.y();
+    this.tail1.z += bodyPosition.z();
+    this.tail2.x += bodyPosition.x();
+    this.tail2.y += bodyPosition.y();
+    this.tail2.z += bodyPosition.z();
   }
 }

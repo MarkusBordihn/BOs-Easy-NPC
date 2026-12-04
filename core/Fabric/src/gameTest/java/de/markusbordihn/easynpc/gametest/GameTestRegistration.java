@@ -46,6 +46,7 @@ public class GameTestRegistration {
         OwnerCommandTest.class,
         ShoulderCommandTest.class,
         ObjectiveCommandTest.class,
+        TeleportCommandTest.class,
         AttributeCommandTest.class,
         ModelRootCommandTest.class,
         NameCommandTest.class,

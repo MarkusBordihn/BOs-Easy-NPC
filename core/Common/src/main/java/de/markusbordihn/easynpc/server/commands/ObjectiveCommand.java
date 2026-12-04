@@ -39,6 +39,7 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.world.entity.Mob;
 
 public class ObjectiveCommand extends Command {
 
@@ -66,6 +67,12 @@ public class ObjectiveCommand extends Command {
                         .then(AttackObjective.registerRemove())
                         .then(FollowObjective.registerRemove()))
                 .then(
+                    Commands.literal("clear_target")
+                        .executes(context ->
+                            clearTarget(
+                                context.getSource(),
+                                EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG))))
+                .then(
                     Commands.literal("priority")
                         .then(
                             Commands.argument(OBJECTIVE_ARG, StringArgumentType.string())
@@ -81,6 +88,13 @@ public class ObjectiveCommand extends Command {
                                                     context, OBJECTIVE_ARG),
                                                 IntegerArgumentType.getInteger(
                                                     context, PRIORITY_ARG)))))));
+  }
+
+  public static int clearTarget(CommandSourceStack context, EasyNPC<?> easyNPC) {
+    Mob mob = easyNPC.getMob();
+    mob.setTarget(null);
+    mob.setLastHurtByMob(null);
+    return sendSuccessMessage(context, "Cleared target of " + easyNPC);
   }
 
   public static int setPriority(

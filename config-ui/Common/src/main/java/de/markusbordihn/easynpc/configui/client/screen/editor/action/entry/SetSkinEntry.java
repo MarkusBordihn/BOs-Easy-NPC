@@ -35,8 +35,6 @@ import net.minecraft.client.gui.GuiGraphics;
 
 public class SetSkinEntry extends ActionEntryWidget {
 
-  private static final int ROW_WIDTH = 285;
-
   private final Map<String, String> skinNames = new LinkedHashMap<>();
   private SpinButton<String> skinSelectionButton;
 

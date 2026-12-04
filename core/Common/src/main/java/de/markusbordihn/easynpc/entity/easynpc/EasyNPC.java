@@ -25,7 +25,6 @@ import de.markusbordihn.easynpc.data.npc.RawNPCType;
 import de.markusbordihn.easynpc.data.synched.SynchedDataIndex;
 import de.markusbordihn.easynpc.entity.easynpc.data.ActionEventDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.ObjectiveDataCapable;
-import de.markusbordihn.easynpc.entity.easynpc.data.StatusDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.event.EasyNPCEventHandler;
 import de.markusbordihn.easynpc.server.player.FakePlayer;
 import java.util.Random;
@@ -215,12 +214,6 @@ public interface EasyNPC<E extends Mob> extends EasyNPCDataAccessors<E>, Npc {
   <T> void defineSynchedEntityData(SynchedDataIndex synchedDataIndex, T defaultData);
 
   default <T> void setSynchedEntityData(SynchedDataIndex synchedDataIndex, T data) {
-    if (synchedDataIndex.persistent) {
-      StatusDataCapable<?> statusData = this.getEasyNPCStatusData();
-      if (statusData != null) {
-        statusData.markNPCDataUpdated(synchedDataIndex);
-      }
-    }
     this.setSynchedEntityData(synchedDataIndex, data, false);
   }
 

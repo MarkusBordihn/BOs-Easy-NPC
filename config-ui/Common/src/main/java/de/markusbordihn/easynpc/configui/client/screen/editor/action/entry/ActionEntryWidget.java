@@ -9,6 +9,8 @@ import net.minecraft.client.gui.GuiGraphics;
 
 public class ActionEntryWidget {
 
+  public static final int ROW_WIDTH = 311;
+
   protected final ActionDataEntry actionDataEntry;
   protected final ActionDataSet actionDataSet;
   protected final ActionDataEntryEditorContainerScreen<?> screen;

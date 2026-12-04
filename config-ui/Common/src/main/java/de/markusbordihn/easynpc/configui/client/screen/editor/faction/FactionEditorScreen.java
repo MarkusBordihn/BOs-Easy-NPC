@@ -284,7 +284,7 @@ public class FactionEditorScreen<T extends EditorMenu> extends EditorScreen<T> {
             new SelectBox<>(
                 this.leftPos + 8,
                 addHostileFactionTop,
-                110,
+                174,
                 16,
                 hostileFactionCandidates,
                 selectedFactionName ->
@@ -293,7 +293,7 @@ public class FactionEditorScreen<T extends EditorMenu> extends EditorScreen<T> {
     this.addHostileFactionButton =
         this.addRenderableWidget(
             new AddButton(
-                this.leftPos + 122,
+                this.leftPos + 186,
                 addHostileFactionTop,
                 60,
                 "add",
@@ -313,9 +313,9 @@ public class FactionEditorScreen<T extends EditorMenu> extends EditorScreen<T> {
     this.mutualHostileFactionCheckbox =
         this.addRenderableWidget(
             new Checkbox(
-                this.leftPos + 190, addHostileFactionTop + 1, "mutual", false, checkbox -> {}));
+                this.leftPos + 254, addHostileFactionTop + 1, "mutual", false, checkbox -> {}));
     this.addRenderableWidget(
-        new HelpIcon(this.leftPos + 250, addHostileFactionTop + 2, "mutual.tooltip"));
+        new HelpIcon(this.leftPos + 314, addHostileFactionTop + 2, "mutual.tooltip"));
 
     this.deleteFactionButton =
         this.addRenderableWidget(

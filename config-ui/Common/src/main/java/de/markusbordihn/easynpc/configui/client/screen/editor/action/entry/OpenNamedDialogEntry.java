@@ -68,7 +68,7 @@ public class OpenNamedDialogEntry extends ActionEntryWidget {
 
     this.dialogNameTextField =
         this.screen.addActionEntryWidget(
-            new TextField(this.font, editorLeft + 1, editorTop + 40, 301, 16));
+            new TextField(this.font, editorLeft + 1, editorTop + 40, ROW_WIDTH - 1, 16));
     this.dialogNameTextField.setMaxLength(512);
     this.dialogNameTextField.setValue(hasActionData ? this.actionDataEntry.command() : "");
     this.dialogNameTextField.setResponder(this::validateDialogName);
@@ -84,13 +84,14 @@ public class OpenNamedDialogEntry extends ActionEntryWidget {
                 this.targetType,
                 this::onTargetTypeChange));
 
+    int targetUuidLeft = this.targetTypeButton.getX() + this.targetTypeButton.getWidth() + 2;
     this.targetUuidTextField =
         this.screen.addActionEntryWidget(
             new TextField(
                 this.font,
-                this.targetTypeButton.getX() + this.targetTypeButton.getWidth() + 2,
+                targetUuidLeft,
                 this.targetTypeButton.getY(),
-                220,
+                editorLeft + ROW_WIDTH - targetUuidLeft,
                 16));
     this.targetUuidTextField.setMaxLength(TargetType.MAX_UUID_LENGTH);
     this.targetUuidTextField.setValue(

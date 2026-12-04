@@ -33,6 +33,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.phys.Vec3;
@@ -75,6 +76,25 @@ public class ObjectiveCommandTestHelper {
 
     GameTestHelpers.assertEquals(helper, "Follow owner command result", 1, result);
     return easyNPC;
+  }
+
+  public static void assertClearTargetCommandClearsTarget(
+      GameTestHelper helper, EntityType<?> entityType) {
+    EasyNPC<?> easyNPC = mockSpawnedNPC(helper, entityType);
+    ServerPlayer target =
+        GameTestHelpers.mockSurvivalServerPlayer(helper, new Vec3(2, 2, 1), "objective_target");
+    Mob mob = easyNPC.getMob();
+    mob.setTarget(target);
+    mob.setLastHurtByMob(target);
+
+    int result =
+        executeConsoleCommand(
+            helper, "easy_npc objective " + easyNPC.getEntityUUID() + " clear_target");
+
+    GameTestHelpers.assertEquals(helper, "Clear target command result", 1, result);
+    GameTestHelpers.assertTrue(helper, "Target was not cleared", mob.getTarget() == null);
+    GameTestHelpers.assertTrue(
+        helper, "Last attacker was not cleared", mob.getLastHurtByMob() == null);
   }
 
   public static void assertShoulderObjectiveCommandSetsOptions(

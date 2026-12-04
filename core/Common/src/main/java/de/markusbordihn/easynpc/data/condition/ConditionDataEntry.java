@@ -21,8 +21,10 @@ package de.markusbordihn.easynpc.data.condition;
 
 import de.markusbordihn.easynpc.utils.CompoundTagUtils;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 
 public record ConditionDataEntry(
@@ -113,6 +115,26 @@ public record ConditionDataEntry(
     }
 
     return "";
+  }
+
+  public static void loadValidEntries(
+      ListTag conditionsTag, Collection<ConditionDataEntry> conditions) {
+    for (int i = 0; i < conditionsTag.size(); i++) {
+      ConditionDataEntry condition = new ConditionDataEntry(conditionsTag.getCompound(i));
+      if (condition.isValid()) {
+        conditions.add(condition);
+      }
+    }
+  }
+
+  public static ListTag createValidEntriesTag(Collection<ConditionDataEntry> conditions) {
+    ListTag conditionsTag = new ListTag();
+    for (ConditionDataEntry condition : conditions) {
+      if (condition != null && condition.isValid()) {
+        conditionsTag.add(condition.createTag());
+      }
+    }
+    return conditionsTag;
   }
 
   public UUID getId() {
