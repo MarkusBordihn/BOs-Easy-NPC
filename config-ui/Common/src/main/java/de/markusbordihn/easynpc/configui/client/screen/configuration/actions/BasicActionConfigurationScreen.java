@@ -37,33 +37,12 @@ public class BasicActionConfigurationScreen<T extends ConfigurationMenu>
     super.init();
 
     this.basicActionButton.active = false;
-
-    this.addRenderableWidget(
-        this.getActionDataButton(
-            this.contentLeftPos,
-            this.contentTopPos + 10,
-            ActionEventType.ON_INTERACTION,
-            ConfigurationType.BASIC_ACTION));
-
-    this.addRenderableWidget(
-        this.getActionDataButton(
-            this.contentLeftPos,
-            this.contentTopPos + 60,
-            ActionEventType.ON_HURT,
-            ConfigurationType.BASIC_ACTION));
-
-    this.addRenderableWidget(
-        this.getActionDataButton(
-            this.contentLeftPos,
-            this.contentTopPos + 110,
-            ActionEventType.ON_DEATH,
-            ConfigurationType.BASIC_ACTION));
-
-    this.addRenderableWidget(
-        this.getActionDataButton(
-            this.contentLeftPos,
-            this.contentTopPos + 160,
-            ActionEventType.ON_KILL,
-            ConfigurationType.BASIC_ACTION));
+    this.addActionDataButtons(
+        ConfigurationType.BASIC_ACTION,
+        50,
+        ActionEventType.ON_INTERACTION,
+        ActionEventType.ON_HURT,
+        ActionEventType.ON_DEATH,
+        ActionEventType.ON_KILL);
   }
 }

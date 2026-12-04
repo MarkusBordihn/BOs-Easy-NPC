@@ -56,6 +56,7 @@ import de.markusbordihn.easynpc.server.commands.SpawnCommand;
 import de.markusbordihn.easynpc.server.commands.SpawnerCommand;
 import de.markusbordihn.easynpc.server.commands.StateCommand;
 import de.markusbordihn.easynpc.server.commands.StatsCommand;
+import de.markusbordihn.easynpc.server.commands.TeleportCommand;
 import de.markusbordihn.easynpc.server.commands.TestCommand;
 import de.markusbordihn.easynpc.server.commands.TradingCommand;
 import net.minecraft.commands.CommandBuildContext;
@@ -114,6 +115,7 @@ public class CommandManager {
             .then(SpawnerCommand.register())
             .then(StateCommand.register())
             .then(StatsCommand.register())
+            .then(TeleportCommand.register())
             .then(TestCommand.register())
             .then(TradingCommand.register()));
   }

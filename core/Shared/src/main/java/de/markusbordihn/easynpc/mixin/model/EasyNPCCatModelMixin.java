@@ -42,13 +42,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class EasyNPCCatModelMixin<T extends Cat> extends OcelotModel<T>
     implements EasyNPCModelManagerAccessor {
 
-  @Unique private static final float MAX_TAIL_SCALE_DEVIATION = 0.5f;
-  @Unique private static final float MAX_TAIL_ROTATION_RADIANS = 0.1f;
-
+  @Unique private static final float EASY_NPC_MAX_TAIL_SCALE_DEVIATION = 0.5f;
+  @Unique private static final float EASY_NPC_MAX_TAIL_ROTATION_RADIANS = 0.1f;
   @Unique private EasyNPCModelManager easyNPC$modelManager;
 
   public EasyNPCCatModelMixin(ModelPart modelPart) {
     super(modelPart);
+  }
+
+  @Unique
+  private static boolean easyNPC$hasExtremeBodyScale(CustomScale bodyScale) {
+    return bodyScale != null
+        && bodyScale.hasChanged()
+        && Math.abs(bodyScale.x() - 1.0f)
+                + Math.abs(bodyScale.y() - 1.0f)
+                + Math.abs(bodyScale.z() - 1.0f)
+            > EASY_NPC_MAX_TAIL_SCALE_DEVIATION;
+  }
+
+  @Unique
+  private static boolean easyNPC$hasBodyRotation(CustomRotation bodyRotation) {
+    return bodyRotation != null
+        && bodyRotation.hasChanged()
+        && Math.abs(bodyRotation.x()) + Math.abs(bodyRotation.y()) + Math.abs(bodyRotation.z())
+            > EASY_NPC_MAX_TAIL_ROTATION_RADIANS;
   }
 
   @Override
@@ -110,30 +127,14 @@ public class EasyNPCCatModelMixin<T extends Cat> extends OcelotModel<T>
       return;
     }
 
+    if (easyNPC$hasExtremeBodyScale(modelData.getModelPartScale(ModelPartType.BODY))
+        || easyNPC$hasBodyRotation(modelData.getModelPartRotation(ModelPartType.BODY))) {
+      this.tail1.visible = false;
+      this.tail2.visible = false;
+      return;
+    }
+
     CustomPosition bodyPosition = modelData.getModelPartPosition(ModelPartType.BODY);
-    CustomScale bodyScale = modelData.getModelPartScale(ModelPartType.BODY);
-    CustomRotation bodyRotation = modelData.getModelPartRotation(ModelPartType.BODY);
-
-    if (bodyScale != null
-        && bodyScale.hasChanged()
-        && Math.abs(bodyScale.x() - 1.0f)
-                + Math.abs(bodyScale.y() - 1.0f)
-                + Math.abs(bodyScale.z() - 1.0f)
-            > MAX_TAIL_SCALE_DEVIATION) {
-      this.tail1.visible = false;
-      this.tail2.visible = false;
-      return;
-    }
-
-    if (bodyRotation != null
-        && bodyRotation.hasChanged()
-        && Math.abs(bodyRotation.x()) + Math.abs(bodyRotation.y()) + Math.abs(bodyRotation.z())
-            > MAX_TAIL_ROTATION_RADIANS) {
-      this.tail1.visible = false;
-      this.tail2.visible = false;
-      return;
-    }
-
     if (bodyPosition == null || !bodyPosition.hasChanged()) {
       return;
     }

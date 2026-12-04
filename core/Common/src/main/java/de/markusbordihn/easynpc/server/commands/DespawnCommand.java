@@ -21,7 +21,6 @@ package de.markusbordihn.easynpc.server.commands;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
-import de.markusbordihn.easynpc.access.AccessManager;
 import de.markusbordihn.easynpc.api.handler.EasyNPCEntityHandler;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
@@ -29,7 +28,6 @@ import de.markusbordihn.easynpc.data.npc.NPCRemovalReason;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -82,13 +80,8 @@ public class DespawnCommand extends Command {
 
     int despawnedEntities = 0;
     for (EasyNPC<?> easyNPC : easyNPCs) {
-      UUID uuid = easyNPC.getEntityUUID();
-      if (AccessManager.hasAccess(context, uuid)) {
-        if (EasyNPCEntityHandler.despawn(easyNPC, reason)) {
-          despawnedEntities++;
-        }
-      } else {
-        sendFailureMessage(context, "You are not allowed to despawn the Easy NPC " + uuid + " !");
+      if (EasyNPCEntityHandler.despawn(easyNPC, reason)) {
+        despawnedEntities++;
       }
     }
 

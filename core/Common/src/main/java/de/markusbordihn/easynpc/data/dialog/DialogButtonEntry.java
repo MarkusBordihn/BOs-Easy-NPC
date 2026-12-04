@@ -93,13 +93,8 @@ public record DialogButtonEntry(
   private static Set<ConditionDataEntry> loadConditions(CompoundTag compoundTag) {
     Set<ConditionDataEntry> conditions = new LinkedHashSet<>();
     if (compoundTag.contains(DATA_CONDITIONS_TAG)) {
-      ListTag conditionsList = compoundTag.getList(DATA_CONDITIONS_TAG, Tag.TAG_COMPOUND);
-      for (int i = 0; i < conditionsList.size(); i++) {
-        ConditionDataEntry condition = new ConditionDataEntry(conditionsList.getCompound(i));
-        if (condition.isValid()) {
-          conditions.add(condition);
-        }
-      }
+      ConditionDataEntry.loadValidEntries(
+          compoundTag.getList(DATA_CONDITIONS_TAG, Tag.TAG_COMPOUND), conditions);
     }
     return conditions;
   }
@@ -200,12 +195,7 @@ public record DialogButtonEntry(
     this.actionDataSet.save(compoundTag, DATA_ACTIONS_TAG);
 
     if (this.conditions != null && !this.conditions.isEmpty()) {
-      ListTag conditionsList = new ListTag();
-      for (ConditionDataEntry condition : this.conditions) {
-        if (condition.isValid()) {
-          conditionsList.add(condition.createTag());
-        }
-      }
+      ListTag conditionsList = ConditionDataEntry.createValidEntriesTag(this.conditions);
       if (!conditionsList.isEmpty()) {
         compoundTag.put(DATA_CONDITIONS_TAG, conditionsList);
       }

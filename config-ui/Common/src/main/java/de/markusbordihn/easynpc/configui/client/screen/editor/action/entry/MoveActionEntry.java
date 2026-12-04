@@ -50,7 +50,6 @@ public class MoveActionEntry extends ActionEntryWidget {
   private static final int NUMBER_FIELD_WIDTH = 60;
   private static final int POSITION_FIELD_TOP = 44;
   private static final int POSITION_LABEL_TOP = 33;
-  private static final int ROW_WIDTH = 275;
   private static final int SECOND_COLUMN_LEFT = 100;
   private static final int TARGET_FIELD_TOP = 13;
   private static final int TARGET_LABEL_TOP = 2;

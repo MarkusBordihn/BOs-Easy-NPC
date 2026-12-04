@@ -112,29 +112,18 @@ public interface ModelPositionDataCapable<T extends Mob> extends EasyNPC<T> {
   }
 
   default void addAdditionalModelPositionData(CompoundTag compoundTag) {
-    CompoundTag positionsTag = new CompoundTag();
-    EnumMap<ModelPartType, CustomPosition> modelPartMap = this.getModelPartPosition();
-    for (Map.Entry<ModelPartType, CustomPosition> entry : modelPartMap.entrySet()) {
-      if (entry.getValue() != null && entry.getValue().hasChanged()) {
-        positionsTag.put(entry.getKey().getTagName(), entry.getValue().save());
-      }
-    }
-    CompoundTagUtils.putIfNotEmpty(compoundTag, EASY_NPC_DATA_MODEL_POSITION_TAG, positionsTag);
+    CompoundTagUtils.putIfNotEmpty(
+        compoundTag,
+        EASY_NPC_DATA_MODEL_POSITION_TAG,
+        ModelPartType.saveChangedModelParts(
+            this.getModelPartPosition(), CustomPosition::hasChanged, CustomPosition::save));
   }
 
   default void readAdditionalModelPositionData(CompoundTag compoundTag) {
-    if (!compoundTag.contains(EASY_NPC_DATA_MODEL_POSITION_TAG)) {
-      return;
+    if (compoundTag.contains(EASY_NPC_DATA_MODEL_POSITION_TAG)) {
+      this.setModelPartPosition(
+          ModelPartType.loadModelParts(
+              compoundTag.getCompound(EASY_NPC_DATA_MODEL_POSITION_TAG), CustomPosition::new));
     }
-
-    CompoundTag positionTag = compoundTag.getCompound(EASY_NPC_DATA_MODEL_POSITION_TAG);
-    EnumMap<ModelPartType, CustomPosition> modelPartMap = new EnumMap<>(ModelPartType.class);
-    for (String key : positionTag.getAllKeys()) {
-      ModelPartType modelPartType = ModelPartType.get(key);
-      if (modelPartType != null) {
-        modelPartMap.put(modelPartType, new CustomPosition(modelPartType, positionTag));
-      }
-    }
-    this.setModelPartPosition(modelPartMap);
   }
 }

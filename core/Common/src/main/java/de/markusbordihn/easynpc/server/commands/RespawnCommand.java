@@ -20,13 +20,11 @@
 package de.markusbordihn.easynpc.server.commands;
 
 import com.mojang.brigadier.builder.ArgumentBuilder;
-import de.markusbordihn.easynpc.access.AccessManager;
 import de.markusbordihn.easynpc.api.handler.EasyNPCEntityHandler;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import java.util.Collection;
-import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -50,13 +48,8 @@ public class RespawnCommand extends Command {
 
     int respawnedEntities = 0;
     for (EasyNPC<?> easyNPC : easyNPCs) {
-      UUID uuid = easyNPC.getEntityUUID();
-      if (AccessManager.hasAccess(context, uuid)) {
-        if (EasyNPCEntityHandler.respawn(easyNPC, context.getLevel())) {
-          respawnedEntities++;
-        }
-      } else {
-        sendFailureMessage(context, "You are not allowed to respawn the Easy NPC " + uuid + " !");
+      if (EasyNPCEntityHandler.respawn(easyNPC, context.getLevel())) {
+        respawnedEntities++;
       }
     }
 

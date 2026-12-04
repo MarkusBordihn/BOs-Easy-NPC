@@ -54,10 +54,10 @@ public class PresetCompactor {
   private static final Set<String> ATOMIC_TAGS =
       Set.of(ActionEventDataCapable.DATA_ACTION_DATA_TAG);
 
-  private static final String ATTRIBUTES_TAG = "attributes";
-  private static final String ATTRIBUTE_NAME_TAG = "id";
+  static final String ATTRIBUTES_TAG = "attributes";
+  static final String ATTRIBUTE_NAME_TAG = "id";
+  static final String ATTRIBUTE_MODIFIERS_TAG = "modifiers";
   private static final String ATTRIBUTE_BASE_TAG = "base";
-  private static final String ATTRIBUTE_MODIFIERS_TAG = "modifiers";
 
   private PresetCompactor() {}
 
@@ -146,29 +146,21 @@ public class PresetCompactor {
     ListTag attributeList = entityData.getList(ATTRIBUTES_TAG, Tag.TAG_COMPOUND);
     ListTag referenceAttributeList = referenceData.getList(ATTRIBUTES_TAG, Tag.TAG_COMPOUND);
     AttributeSupplier entityTypeDefaults = getEntityTypeDefaults(entityData);
-    ListTag changedAttributeList = new ListTag();
-    for (int index = 0; index < attributeList.size(); index++) {
-      CompoundTag attributeTag = attributeList.getCompound(index);
-      CompoundTag referenceAttributeTag =
-          findAttribute(referenceAttributeList, attributeTag.getString(ATTRIBUTE_NAME_TAG));
-      if (isUnchangedAttribute(attributeTag, referenceAttributeTag, entityTypeDefaults)) {
-        continue;
-      }
-
-      changedAttributeList.add(attributeTag);
-    }
-
-    if (changedAttributeList.isEmpty()) {
+    attributeList.removeIf(
+        attributeTag ->
+            isUnchangedAttribute(
+                (CompoundTag) attributeTag, referenceAttributeList, entityTypeDefaults));
+    if (attributeList.isEmpty()) {
       entityData.remove(ATTRIBUTES_TAG);
-    } else {
-      entityData.put(ATTRIBUTES_TAG, changedAttributeList);
     }
   }
 
   private static boolean isUnchangedAttribute(
       CompoundTag attributeTag,
-      CompoundTag referenceAttributeTag,
+      ListTag referenceAttributeList,
       AttributeSupplier entityTypeDefaults) {
+    CompoundTag referenceAttributeTag =
+        findAttribute(referenceAttributeList, attributeTag.getString(ATTRIBUTE_NAME_TAG));
     if (referenceAttributeTag != null) {
       return attributeTag.equals(referenceAttributeTag);
     }

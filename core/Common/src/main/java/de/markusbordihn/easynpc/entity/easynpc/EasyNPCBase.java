@@ -95,17 +95,6 @@ public interface EasyNPCBase<E extends Mob>
         TradingDataCapable<E>,
         VariantDataCapable<E> {
 
-  @Override
-  default <T> void setSynchedEntityData(SynchedDataIndex synchedDataIndex, T data) {
-    if (synchedDataIndex.persistent) {
-      StatusDataCapable<E> statusData = this.getEasyNPCStatusData();
-      if (statusData != null) {
-        statusData.markNPCDataUpdated(synchedDataIndex);
-      }
-    }
-    this.setSynchedEntityData(synchedDataIndex, data, false);
-  }
-
   default void registerEasyNPCDefaultVariant(Enum<?> variant) {
     log.debug("Register default variant for {} with variant {} ...", this, variant);
     VariantDataCapable<E> variantData = this.getEasyNPCVariantData();

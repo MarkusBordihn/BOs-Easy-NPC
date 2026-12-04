@@ -345,7 +345,7 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
             new SpinButton<>(
                 this.leftPos + 105,
                 this.contentTop + 5,
-                200,
+                216,
                 16,
                 this.getAvailableActionDataTypes(),
                 this.actionDataType,
@@ -360,7 +360,7 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
             new ConditionButton(
                 this.leftPos + 10,
                 this.bottomPos - 55,
-                295,
+                ActionEntryWidget.ROW_WIDTH,
                 conditionCount,
                 onPress -> this.openConditionEditor()));
     this.conditionsButton.active = this.actionDataSet.contains(this.actionDataEntryId);

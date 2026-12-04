@@ -671,6 +671,9 @@ public class NPCRawTemplate extends Zombie implements EasyNPCBase<Zombie> {
   @Override
   public <T> void setSynchedEntityData(
       SynchedDataIndex synchedDataIndex, T data, boolean forceUpdate) {
+    if (synchedDataIndex.persistent) {
+      this.markNPCDataUpdated(synchedDataIndex);
+    }
     this.synchedEntityData.set(synchedDataIndex, data, forceUpdate);
   }
 

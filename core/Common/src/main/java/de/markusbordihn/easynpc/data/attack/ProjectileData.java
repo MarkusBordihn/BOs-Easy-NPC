@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.data.attack;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -39,7 +40,7 @@ public record ProjectileData(
     ResourceLocation projectileItem,
     int knockback,
     int shotCount,
-    ProjectileHitEffect hitEffect,
+    Optional<ResourceLocation> hitEffect,
     int hitEffectLevel,
     int hitEffectSeconds) {
 
@@ -69,6 +70,8 @@ public record ProjectileData(
   public static final int DEFAULT_HIT_EFFECT_SECONDS = 5;
   public static final ResourceLocation DEFAULT_PROJECTILE_ITEM =
       ResourceLocation.fromNamespaceAndPath("minecraft", "snowball");
+  // Old saves store hit effect enum names; all others already equal vanilla effect IDs.
+  private static final String LEGACY_NO_HIT_EFFECT = "none";
 
   public static final ProjectileData DEFAULT =
       new ProjectileData(
@@ -83,7 +86,7 @@ public record ProjectileData(
           DEFAULT_PROJECTILE_ITEM,
           DEFAULT_KNOCKBACK,
           DEFAULT_SHOT_COUNT,
-          ProjectileHitEffect.DEFAULT,
+          Optional.empty(),
           DEFAULT_HIT_EFFECT_LEVEL,
           DEFAULT_HIT_EFFECT_SECONDS);
 
@@ -129,8 +132,11 @@ public record ProjectileData(
                   Codec.INT
                       .optionalFieldOf("ShotCount", DEFAULT_SHOT_COUNT)
                       .forGetter(ProjectileData::shotCount),
-                  ProjectileHitEffect.CODEC
-                      .optionalFieldOf("HitEffect", ProjectileHitEffect.DEFAULT)
+                  Codec.STRING
+                      .optionalFieldOf("HitEffect")
+                      .xmap(
+                          hitEffectId -> hitEffectId.flatMap(ProjectileData::parseHitEffect),
+                          hitEffect -> hitEffect.map(ResourceLocation::toString))
                       .forGetter(ProjectileData::hitEffect),
                   Codec.INT
                       .optionalFieldOf("HitEffectLevel", DEFAULT_HIT_EFFECT_LEVEL)
@@ -156,7 +162,7 @@ public record ProjectileData(
     projectileItem = projectileItem != null ? projectileItem : DEFAULT_PROJECTILE_ITEM;
     knockback = Mth.clamp(knockback, MINIMUM_KNOCKBACK, MAXIMUM_KNOCKBACK);
     shotCount = Mth.clamp(shotCount, MINIMUM_SHOT_COUNT, MAXIMUM_SHOT_COUNT);
-    hitEffect = hitEffect != null ? hitEffect : ProjectileHitEffect.DEFAULT;
+    hitEffect = hitEffect != null ? hitEffect : Optional.empty();
     hitEffectLevel = Mth.clamp(hitEffectLevel, MINIMUM_HIT_EFFECT_LEVEL, MAXIMUM_HIT_EFFECT_LEVEL);
     hitEffectSeconds =
         Mth.clamp(hitEffectSeconds, MINIMUM_HIT_EFFECT_SECONDS, MAXIMUM_HIT_EFFECT_SECONDS);
@@ -164,6 +170,15 @@ public record ProjectileData(
 
   private static float clamp(float value, float minimum, float maximum, float fallback) {
     return Float.isFinite(value) ? Mth.clamp(value, minimum, maximum) : fallback;
+  }
+
+  public static Optional<ResourceLocation> parseHitEffect(String hitEffectId) {
+    String normalizedHitEffectId = hitEffectId.trim().toLowerCase(Locale.ROOT);
+    if (normalizedHitEffectId.isEmpty() || normalizedHitEffectId.equals(LEGACY_NO_HIT_EFFECT)) {
+      return Optional.empty();
+    }
+
+    return Optional.ofNullable(ResourceLocation.tryParse(normalizedHitEffectId));
   }
 
   public static ProjectileData fromTag(CompoundTag compoundTag) {
@@ -372,7 +387,7 @@ public record ProjectileData(
         this.hitEffectSeconds);
   }
 
-  public ProjectileData withHitEffect(ProjectileHitEffect hitEffect) {
+  public ProjectileData withHitEffect(Optional<ResourceLocation> hitEffect) {
     return new ProjectileData(
         this.enabled,
         this.damage,

@@ -84,7 +84,20 @@ public class ActionConfigurationScreen<T extends ConfigurationMenu> extends Conf
                 onPress -> this.openConfiguration(ConfigurationType.INTERVAL_ACTION)));
   }
 
-  protected Button getActionDataButton(
+  protected void addActionDataButtons(
+      ConfigurationType configurationType,
+      int buttonSpacing,
+      ActionEventType... actionEventTypes) {
+    int actionButtonTop = this.contentTopPos + 10;
+    for (ActionEventType actionEventType : actionEventTypes) {
+      this.addRenderableWidget(
+          this.getActionDataButton(
+              this.contentLeftPos, actionButtonTop, actionEventType, configurationType));
+      actionButtonTop += buttonSpacing;
+    }
+  }
+
+  private Button getActionDataButton(
       int left, int top, ActionEventType actionEventType, ConfigurationType configurationType) {
     int buttonWidth = 300;
     ActionDataSet actionDataSet = this.getActionEventSet().getActionEvents(actionEventType);

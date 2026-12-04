@@ -30,13 +30,13 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.data.attack.ProjectileData;
-import de.markusbordihn.easynpc.data.attack.ProjectileHitEffect;
 import de.markusbordihn.easynpc.data.attack.ProjectileImpactEffect;
 import de.markusbordihn.easynpc.data.attack.ProjectileTrailParticle;
 import de.markusbordihn.easynpc.data.attack.ProjectileType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.handler.ProjectileHandler;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -47,6 +47,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class ProjectileCommand extends Command {
 
+  private static final String EFFECT_ARG = "effect";
   private static final String LEVEL_ARG = "level";
   private static final String SECONDS_ARG = "seconds";
 
@@ -177,48 +178,43 @@ public class ProjectileCommand extends Command {
   }
 
   private static LiteralArgumentBuilder<CommandSourceStack> hitEffectLiteral() {
-    LiteralArgumentBuilder<CommandSourceStack> hitEffectLiteral = Commands.literal("hit_effect");
-    for (ProjectileHitEffect hitEffect : ProjectileHitEffect.values()) {
-      hitEffectLiteral.then(
-          Commands.literal(hitEffect.getSerializedName())
-              .executes(context ->
-                  updateProjectileData(
-                      context,
-                      "hit effect",
-                      hitEffect.getSerializedName(),
-                      projectileData -> projectileData.withHitEffect(hitEffect)))
-              .then(
-                  Commands.argument(
-                          LEVEL_ARG,
-                          IntegerArgumentType.integer(
-                              ProjectileData.MINIMUM_HIT_EFFECT_LEVEL,
-                              ProjectileData.MAXIMUM_HIT_EFFECT_LEVEL))
-                      .then(
-                          Commands.argument(
-                                  SECONDS_ARG,
-                                  IntegerArgumentType.integer(
-                                      ProjectileData.MINIMUM_HIT_EFFECT_SECONDS,
-                                      ProjectileData.MAXIMUM_HIT_EFFECT_SECONDS))
-                              .executes(context -> {
-                                int level = IntegerArgumentType.getInteger(context, LEVEL_ARG);
-                                int seconds = IntegerArgumentType.getInteger(context, SECONDS_ARG);
-                                return updateProjectileData(
-                                    context,
-                                    "hit effect",
-                                    hitEffect.getSerializedName()
-                                        + " level "
-                                        + level
-                                        + " for "
-                                        + seconds
-                                        + " s",
-                                    projectileData ->
-                                        projectileData
-                                            .withHitEffect(hitEffect)
-                                            .withHitEffectLevel(level)
-                                            .withHitEffectSeconds(seconds));
-                              }))));
-    }
-    return hitEffectLiteral;
+    return Commands.literal("hit_effect")
+        .then(
+            Commands.literal("none")
+                .executes(context ->
+                    updateProjectileData(
+                        context,
+                        "hit effect",
+                        "none",
+                        projectileData -> projectileData.withHitEffect(Optional.empty()))))
+        .then(
+            Commands.argument(EFFECT_ARG, ResourceLocationArgument.id())
+                .suggests((context, suggestionsBuilder) ->
+                    SharedSuggestionProvider.suggestResource(
+                        BuiltInRegistries.MOB_EFFECT.keySet(), suggestionsBuilder))
+                .executes(context -> setHitEffect(context, UnaryOperator.identity()))
+                .then(
+                    Commands.argument(
+                            LEVEL_ARG,
+                            IntegerArgumentType.integer(
+                                ProjectileData.MINIMUM_HIT_EFFECT_LEVEL,
+                                ProjectileData.MAXIMUM_HIT_EFFECT_LEVEL))
+                        .then(
+                            Commands.argument(
+                                    SECONDS_ARG,
+                                    IntegerArgumentType.integer(
+                                        ProjectileData.MINIMUM_HIT_EFFECT_SECONDS,
+                                        ProjectileData.MAXIMUM_HIT_EFFECT_SECONDS))
+                                .executes(context -> {
+                                  int level = IntegerArgumentType.getInteger(context, LEVEL_ARG);
+                                  int seconds = IntegerArgumentType.getInteger(context, SECONDS_ARG);
+                                  return setHitEffect(
+                                      context,
+                                      projectileData ->
+                                          projectileData
+                                              .withHitEffectLevel(level)
+                                              .withHitEffectSeconds(seconds));
+                                }))));
   }
 
   private static ArgumentBuilder<CommandSourceStack, ?> floatSetting(
@@ -263,6 +259,22 @@ public class ProjectileCommand extends Command {
         "item",
         projectileItem.toString(),
         projectileData -> projectileData.withProjectileItem(projectileItem));
+  }
+
+  private static int setHitEffect(
+      CommandContext<CommandSourceStack> context, UnaryOperator<ProjectileData> strengthUpdate)
+      throws CommandSyntaxException {
+    ResourceLocation hitEffect = ResourceLocationArgument.getId(context, EFFECT_ARG);
+    if (!BuiltInRegistries.MOB_EFFECT.containsKey(hitEffect)) {
+      return sendFailureMessage(context.getSource(), "Unknown effect " + hitEffect + "!");
+    }
+
+    return updateProjectileData(
+        context,
+        "hit effect",
+        hitEffect.toString(),
+        projectileData ->
+            strengthUpdate.apply(projectileData.withHitEffect(Optional.of(hitEffect))));
   }
 
   private static int updateProjectileData(

@@ -22,6 +22,7 @@ package de.markusbordihn.easynpc.data.attack;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.DisplayName;
@@ -45,7 +46,7 @@ class ProjectileDataTest {
             ResourceLocation.fromNamespaceAndPath("minecraft", "diamond"),
             3,
             4,
-            ProjectileHitEffect.POISON,
+            Optional.of(ResourceLocation.fromNamespaceAndPath("alexscaves", "sugar_rush")),
             2,
             30);
 
@@ -68,7 +69,7 @@ class ProjectileDataTest {
             ProjectileData.DEFAULT_PROJECTILE_ITEM,
             99,
             0,
-            ProjectileHitEffect.NONE,
+            Optional.empty(),
             100,
             -1);
 
@@ -110,7 +111,7 @@ class ProjectileDataTest {
     assertEquals(ProjectileImpactEffect.DEFAULT, projectileData.impactEffect());
     assertEquals(ProjectileType.DEFAULT, projectileData.projectileType());
     assertEquals(ProjectileData.DEFAULT_PROJECTILE_ITEM, projectileData.projectileItem());
-    assertEquals(ProjectileHitEffect.DEFAULT, projectileData.hitEffect());
+    assertEquals(Optional.empty(), projectileData.hitEffect());
   }
 
   @Test
@@ -120,7 +121,7 @@ class ProjectileDataTest {
     compoundTag.putString("TrailParticle", "unknown_particle");
     compoundTag.putString("ImpactEffect", "unknown_effect");
     compoundTag.putString("ProjectileType", "unknown_type");
-    compoundTag.putString("HitEffect", "unknown_hit_effect");
+    compoundTag.putString("HitEffect", "Invalid Effect!");
 
     ProjectileData projectileData = ProjectileData.fromTag(compoundTag);
 
@@ -128,7 +129,19 @@ class ProjectileDataTest {
     assertEquals(ProjectileTrailParticle.DEFAULT, projectileData.trailParticle());
     assertEquals(ProjectileImpactEffect.DEFAULT, projectileData.impactEffect());
     assertEquals(ProjectileType.DEFAULT, projectileData.projectileType());
-    assertEquals(ProjectileHitEffect.DEFAULT, projectileData.hitEffect());
+    assertEquals(Optional.empty(), projectileData.hitEffect());
+  }
+
+  @Test
+  @DisplayName("Should read hit effect names saved before effect IDs as vanilla effects")
+  void testLegacyHitEffectNames() {
+    assertEquals(Optional.empty(), ProjectileData.parseHitEffect("none"));
+    assertEquals(
+        Optional.of(ResourceLocation.fromNamespaceAndPath("minecraft", "poison")),
+        ProjectileData.parseHitEffect("POISON"));
+    assertEquals(
+        Optional.of(ResourceLocation.fromNamespaceAndPath("minecraft", "mining_fatigue")),
+        ProjectileData.parseHitEffect(" mining_fatigue "));
   }
 
   @Test

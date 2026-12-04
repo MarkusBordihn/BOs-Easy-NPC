@@ -32,16 +32,17 @@ import de.markusbordihn.easynpc.configui.data.screen.AdditionalScreenData;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
 import de.markusbordihn.easynpc.data.attack.ProjectileData;
-import de.markusbordihn.easynpc.data.attack.ProjectileHitEffect;
 import de.markusbordihn.easynpc.data.attack.ProjectileImpactEffect;
 import de.markusbordihn.easynpc.data.attack.ProjectileTrailParticle;
 import de.markusbordihn.easynpc.data.attack.ProjectileType;
 import de.markusbordihn.easynpc.network.components.TextComponent;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -56,7 +57,7 @@ public class ProjectileAttributeConfigurationScreen<T extends ConfigurationMenu>
 
   private static final int LABEL_OFFSET = 10;
   private static final int WIDGET_OFFSET = 110;
-  private static final int WIDGET_WIDTH = 150;
+  private static final int WIDGET_WIDTH = 211;
   private static final int WIDGET_HEIGHT = 16;
   private static final int SAVE_BUTTON_WIDTH = 20;
   private static final int PAGE_BUTTON_WIDTH = 60;
@@ -97,7 +98,7 @@ public class ProjectileAttributeConfigurationScreen<T extends ConfigurationMenu>
   private RangeSliderButton shotCountSlider;
   private SelectBox<ProjectileTrailParticle> trailParticleSelectBox;
   private SelectBox<ProjectileImpactEffect> impactEffectSelectBox;
-  private SelectBox<ProjectileHitEffect> hitEffectSelectBox;
+  private SelectBox<Optional<ResourceLocation>> hitEffectSelectBox;
   private RangeSliderButton explosionPowerSlider;
   private RangeSliderButton hitEffectLevelSlider;
   private RangeSliderButton hitEffectSecondsSlider;
@@ -116,6 +117,29 @@ public class ProjectileAttributeConfigurationScreen<T extends ConfigurationMenu>
                     .getString(),
                 value))
         .toList();
+  }
+
+  private static List<SelectOption<Optional<ResourceLocation>>> getHitEffectOptions(
+      Optional<ResourceLocation> selectedHitEffect) {
+    List<SelectOption<Optional<ResourceLocation>>> hitEffectOptions = new ArrayList<>();
+    hitEffectOptions.add(
+        SelectOption.of(
+            TextComponent.getTranslatedConfigText("projectile_hit_effect.none").getString(),
+            Optional.empty()));
+    BuiltInRegistries.MOB_EFFECT.keySet().stream()
+        .sorted(Comparator.comparing(ResourceLocation::toString))
+        .map(ProjectileAttributeConfigurationScreen::createHitEffectOption)
+        .forEach(hitEffectOptions::add);
+    selectedHitEffect
+        .filter(hitEffect -> !BuiltInRegistries.MOB_EFFECT.containsKey(hitEffect))
+        .ifPresent(unknownHitEffect ->
+            hitEffectOptions.add(1, createHitEffectOption(unknownHitEffect)));
+    return hitEffectOptions;
+  }
+
+  private static SelectOption<Optional<ResourceLocation>> createHitEffectOption(
+      ResourceLocation hitEffect) {
+    return SelectOption.of(hitEffect.toString(), Optional.of(hitEffect));
   }
 
   private static ResourceLocation parseProjectileItem(String value) {
@@ -180,11 +204,12 @@ public class ProjectileAttributeConfigurationScreen<T extends ConfigurationMenu>
             Page.EFFECTS,
             this.createSelectBox(
                 HIT_EFFECT_TOP_OFFSET,
-                createOptions(ProjectileHitEffect.values(), "projectile_hit_effect."),
+                getHitEffectOptions(this.projectileData.hitEffect()),
                 hitEffect -> {
                   this.updateHitEffectSliders(hitEffect);
                   this.sendProjectileData();
                 }));
+    this.hitEffectSelectBox.setSearchable(true);
     this.hitEffectSelectBox.selectByValue(this.projectileData.hitEffect());
 
     this.projectilePageButton =
@@ -398,8 +423,8 @@ public class ProjectileAttributeConfigurationScreen<T extends ConfigurationMenu>
         this.maximumExplosionPower > 0 && impactEffect == ProjectileImpactEffect.EXPLOSION;
   }
 
-  private void updateHitEffectSliders(ProjectileHitEffect hitEffect) {
-    boolean hasHitEffect = hitEffect != ProjectileHitEffect.NONE;
+  private void updateHitEffectSliders(Optional<ResourceLocation> hitEffect) {
+    boolean hasHitEffect = hitEffect != null && hitEffect.isPresent();
     this.hitEffectLevelSlider.active = hasHitEffect;
     this.hitEffectSecondsSlider.active = hasHitEffect;
   }

@@ -30,8 +30,11 @@ import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
 import de.markusbordihn.easynpc.data.preset.PresetExportFormat;
 import de.markusbordihn.easynpc.data.skin.SkinModel;
 import de.markusbordihn.easynpc.network.components.TextComponent;
+import de.markusbordihn.easynpc.utils.CompoundTagUtils;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -74,6 +77,18 @@ public class ImportPresetConfigurationScreen<T extends ConfigurationMenu>
 
   public static boolean hasNoPresets() {
     return presetList == null || presetList.isEmpty();
+  }
+
+  protected void showServerPresets(String presetListTag) {
+    String skinModelFolder = "/" + this.getSkinModel().getName() + "/";
+    Set<ResourceLocation> skinModelPresets =
+        CompoundTagUtils.readResourceLocations(
+                this.getAdditionalScreenData().getList(presetListTag))
+            .stream()
+            .filter(resourceLocation -> resourceLocation.getPath().contains(skinModelFolder))
+            .collect(Collectors.toSet());
+    updatePresets(skinModelPresets.stream().toList());
+    this.presetSelectionList.updatePresets();
   }
 
   public void loadPresetConfirm(ResourceLocation resourceLocation) {

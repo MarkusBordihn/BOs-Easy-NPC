@@ -27,11 +27,13 @@ import de.markusbordihn.easynpc.data.dialog.DialogDataEntry;
 import de.markusbordihn.easynpc.data.dialog.DialogDataSet;
 import de.markusbordihn.easynpc.data.preset.PresetType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
+import de.markusbordihn.easynpc.entity.easynpc.data.ActionEventDataCapable;
 import de.markusbordihn.easynpc.security.CommandPermissionLevel;
 import de.markusbordihn.easynpc.security.CommandSecurity;
 import de.markusbordihn.easynpc.security.FeatureSecurity;
 import de.markusbordihn.easynpc.security.NpcFeature;
 import de.markusbordihn.easynpc.security.NpcSecurityRole;
+import de.markusbordihn.easynpc.security.SecurityManager;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,6 +64,25 @@ class MessageSecurity {
 
     logBlockedFeature(action, null, serverPlayer, feature);
     return false;
+  }
+
+  static CommandPermissionLevel resolveActionAuthority(
+      EasyNPC<?> easyNPC, ServerPlayer serverPlayer) {
+    ActionEventDataCapable<?> actionEventData = easyNPC.getEasyNPCActionEventData();
+    if (actionEventData == null) {
+      log.error("Invalid action data for {} from {}", easyNPC, serverPlayer);
+      return null;
+    }
+
+    CommandPermissionLevel permissionLevel =
+        SecurityManager.getActionAuthority(easyNPC, serverPlayer);
+    log.debug(
+        "Update owner permission level from {} to {} for {} from {}",
+        actionEventData.getActionCommandPermissionLevel(),
+        permissionLevel,
+        easyNPC,
+        serverPlayer);
+    return permissionLevel;
   }
 
   static ActionDataSet sanitizeActionDataSet(

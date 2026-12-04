@@ -29,6 +29,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 public class ObjectiveCommandTest {
 
   @GameTest(template = "easy_npc:gametest.3x3x3")
+  public void testClearTargetCommandClearsTarget(GameTestHelper helper) {
+    ObjectiveCommandTestHelper.assertClearTargetCommandClearsTarget(helper, humanoid());
+    helper.succeed();
+  }
+
+  @GameTest(template = "easy_npc:gametest.3x3x3")
   public void testShoulderObjectiveCommandSetsOptions(GameTestHelper helper) {
     ObjectiveCommandTestHelper.assertShoulderObjectiveCommandSetsOptions(helper, allay());
     helper.succeed();

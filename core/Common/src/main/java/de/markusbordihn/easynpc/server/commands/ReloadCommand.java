@@ -20,7 +20,6 @@
 package de.markusbordihn.easynpc.server.commands;
 
 import com.mojang.brigadier.builder.ArgumentBuilder;
-import de.markusbordihn.easynpc.access.AccessManager;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.data.skin.SkinModel;
@@ -28,7 +27,6 @@ import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.handler.ReloadHandler;
 import de.markusbordihn.easynpc.io.ServerSkinIndex;
 import java.util.Collection;
-import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -65,13 +63,8 @@ public class ReloadCommand extends Command {
 
     int reloadedEntities = 0;
     for (EasyNPC<?> easyNPC : easyNPCs) {
-      UUID uuid = easyNPC.getEntityUUID();
-      if (AccessManager.hasAccess(context, uuid)) {
-        if (ReloadHandler.reloadNPC(easyNPC, context.getLevel())) {
-          reloadedEntities++;
-        }
-      } else {
-        sendFailureMessage(context, "You are not allowed to reload the Easy NPC " + uuid + " !");
+      if (ReloadHandler.reloadNPC(easyNPC, context.getLevel())) {
+        reloadedEntities++;
       }
     }
 

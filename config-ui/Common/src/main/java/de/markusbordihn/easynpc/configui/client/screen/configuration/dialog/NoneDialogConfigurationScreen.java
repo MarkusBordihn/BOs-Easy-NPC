@@ -19,26 +19,19 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.configuration.dialog;
 
-import de.markusbordihn.easynpc.client.screen.components.Text;
 import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
 import de.markusbordihn.easynpc.data.dialog.DialogDataSet;
 import de.markusbordihn.easynpc.data.dialog.DialogType;
-import de.markusbordihn.easynpc.network.components.TextComponent;
-import java.util.Collections;
-import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 
 public class NoneDialogConfigurationScreen<T extends ConfigurationMenu>
     extends DialogConfigurationScreen<T> {
 
   protected Checkbox noneDialogCheckbox;
-  protected int numberOfTextLines = 1;
-  private List<FormattedCharSequence> textComponents = Collections.emptyList();
 
   public NoneDialogConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
@@ -50,10 +43,7 @@ public class NoneDialogConfigurationScreen<T extends ConfigurationMenu>
 
     this.noneDialogButton.active = false;
 
-    this.textComponents =
-        this.font.split(
-            TextComponent.getTranslatedConfigText("disable_dialog_text"), this.imageWidth - 20);
-    this.numberOfTextLines = this.textComponents.size();
+    this.setDescriptionText("disable_dialog_text");
 
     DialogDataSet formerDialogDataSet = this.getDialogDataSet();
 
@@ -85,17 +75,6 @@ public class NoneDialogConfigurationScreen<T extends ConfigurationMenu>
   @Override
   public void render(GuiGraphics guiGraphics, int x, int y, float partialTicks) {
     super.render(guiGraphics, x, y, partialTicks);
-
-    if (!this.textComponents.isEmpty()) {
-      for (int line = 0; line < this.numberOfTextLines; ++line) {
-        FormattedCharSequence formattedCharSequence = this.textComponents.get(line);
-        Text.drawString(
-            guiGraphics,
-            this.font,
-            formattedCharSequence,
-            this.leftPos + 15,
-            this.topPos + 60 + (line * (this.font.lineHeight + 2)));
-      }
-    }
+    this.renderDescriptionText(guiGraphics, this.leftPos + 15, this.topPos + 60);
   }
 }

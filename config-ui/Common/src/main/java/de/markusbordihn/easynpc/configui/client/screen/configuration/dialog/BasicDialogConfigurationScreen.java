@@ -29,14 +29,10 @@ import de.markusbordihn.easynpc.data.dialog.DialogDataEntry;
 import de.markusbordihn.easynpc.data.dialog.DialogDataSet;
 import de.markusbordihn.easynpc.data.dialog.DialogType;
 import de.markusbordihn.easynpc.data.dialog.DialogUtils;
-import de.markusbordihn.easynpc.network.components.TextComponent;
-import java.util.Collections;
-import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 
 public class BasicDialogConfigurationScreen<T extends ConfigurationMenu>
@@ -44,9 +40,7 @@ public class BasicDialogConfigurationScreen<T extends ConfigurationMenu>
 
   protected EditBox dialogBox;
   protected Button saveButton = null;
-  protected int numberOfTextLines = 1;
   private String dialogValue = "";
-  private List<FormattedCharSequence> textComponents = Collections.emptyList();
 
   public BasicDialogConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
@@ -62,10 +56,7 @@ public class BasicDialogConfigurationScreen<T extends ConfigurationMenu>
         new CancelButton(
             this.rightPos - 130, this.bottomPos - 40, "cancel", onPress -> this.showMainScreen()));
 
-    this.textComponents =
-        this.font.split(
-            TextComponent.getTranslatedConfigText("dialog_placeholder"), this.imageWidth - 20);
-    this.numberOfTextLines = this.textComponents.size();
+    this.setDescriptionText("dialog_placeholder");
 
     this.dialogValue = "";
     if (this.hasDialog() && this.getDialogDataSet().getType() == DialogType.BASIC) {
@@ -101,18 +92,7 @@ public class BasicDialogConfigurationScreen<T extends ConfigurationMenu>
 
     Text.drawConfigString(
         guiGraphics, this.font, "dialog_text", this.contentLeftPos, this.topPos + 50);
-
-    if (!this.textComponents.isEmpty()) {
-      for (int line = 0; line < this.numberOfTextLines; ++line) {
-        FormattedCharSequence formattedCharSequence = this.textComponents.get(line);
-        Text.drawString(
-            guiGraphics,
-            this.font,
-            formattedCharSequence,
-            this.leftPos + 15,
-            this.topPos + 100 + (line * (this.font.lineHeight + 2)));
-      }
-    }
+    this.renderDescriptionText(guiGraphics, this.leftPos + 15, this.topPos + 100);
   }
 
   @Override

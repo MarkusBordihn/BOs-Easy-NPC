@@ -3,7 +3,6 @@ package de.markusbordihn.easynpc.server.commands;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
-import de.markusbordihn.easynpc.access.AccessManager;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.data.model.ModelPartType;
@@ -12,7 +11,6 @@ import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.ModelDataCapable;
 import java.util.Collection;
 import java.util.Locale;
-import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -94,16 +92,11 @@ public class RotateCommand extends Command {
       CommandSourceStack context, Collection<? extends EasyNPC<?>> easyNPCs, float yaw) {
     int rotated = 0;
     for (EasyNPC<?> easyNPC : easyNPCs) {
-      UUID uuid = easyNPC.getEntityUUID();
-      if (AccessManager.hasAccess(context, uuid)) {
-        ModelDataCapable<?> modelData = easyNPC.getEasyNPCModelData();
-        if (modelData != null) {
-          modelData.setModelRotation(yaw);
-        }
-        rotated++;
-      } else {
-        sendFailureMessage(context, "You are not allowed to rotate the Easy NPC " + uuid + " !");
+      ModelDataCapable<?> modelData = easyNPC.getEasyNPCModelData();
+      if (modelData != null) {
+        modelData.setModelRotation(yaw);
       }
+      rotated++;
     }
 
     return sendRotationFeedback(context, easyNPCs, rotated, "body", yaw, 0, 0);
@@ -117,24 +110,24 @@ public class RotateCommand extends Command {
 
     int rotated = 0;
     for (EasyNPC<?> easyNPC : easyNPCs) {
-      UUID uuid = easyNPC.getEntityUUID();
-      if (AccessManager.hasAccess(context, uuid)) {
-        ModelDataCapable<?> modelData = easyNPC.getEasyNPCModelData();
-        if (!modelData.supportsModelPart(modelPartType)) {
-          sendFailureMessage(
-              context, "Model part " + modelPartType + " not supported by NPC " + uuid + ".");
-          continue;
-        }
-        if (modelPartType == ModelPartType.ROOT) {
-          modelData.setModelRotation(rotation.x(), rotation.y(), rotation.z());
-        } else {
-          modelData.setModelPartRotation(modelPartType, rotation);
-        }
-        modelData.updateModelPose(modelPartType);
-        rotated++;
-      } else {
-        sendFailureMessage(context, "You are not allowed to rotate the Easy NPC " + uuid + " !");
+      ModelDataCapable<?> modelData = easyNPC.getEasyNPCModelData();
+      if (!modelData.supportsModelPart(modelPartType)) {
+        sendFailureMessage(
+            context,
+            "Model part "
+                + modelPartType
+                + " not supported by NPC "
+                + easyNPC.getEntityUUID()
+                + ".");
+        continue;
       }
+      if (modelPartType == ModelPartType.ROOT) {
+        modelData.setModelRotation(rotation.x(), rotation.y(), rotation.z());
+      } else {
+        modelData.setModelPartRotation(modelPartType, rotation);
+      }
+      modelData.updateModelPose(modelPartType);
+      rotated++;
     }
 
     return sendRotationFeedback(
