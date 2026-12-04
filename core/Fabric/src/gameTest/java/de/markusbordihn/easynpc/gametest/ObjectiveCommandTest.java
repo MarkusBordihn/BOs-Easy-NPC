@@ -102,4 +102,10 @@ public class ObjectiveCommandTest {
     ObjectiveCommandTestHelper.assertAttackListCommandShowsAttackTypes(helper, humanoid());
     helper.succeed();
   }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3")
+  public void testClearTargetCommandClearsTarget(GameTestHelper helper) {
+    ObjectiveCommandTestHelper.assertClearTargetCommandClearsTarget(helper, humanoid());
+    helper.succeed();
+  }
 }

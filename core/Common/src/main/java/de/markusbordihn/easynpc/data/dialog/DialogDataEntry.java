@@ -309,14 +309,8 @@ public final class DialogDataEntry {
 
     if (compoundTag.contains(DATA_CONDITIONS_TAG)) {
       this.conditions.clear();
-      ListTag conditionsList = compoundTag.getListOrEmpty(DATA_CONDITIONS_TAG);
-      for (int i = 0; i < conditionsList.size(); i++) {
-        ConditionDataEntry conditionEntry =
-            new ConditionDataEntry(conditionsList.getCompoundOrEmpty(i));
-        if (conditionEntry.isValid()) {
-          this.conditions.add(conditionEntry);
-        }
-      }
+      ConditionDataEntry.loadValidEntries(
+          compoundTag.getListOrEmpty(DATA_CONDITIONS_TAG), this.conditions);
     }
 
     this.priority =
@@ -355,12 +349,7 @@ public final class DialogDataEntry {
     }
 
     if (this.conditions != null && !this.conditions.isEmpty()) {
-      ListTag conditionsList = new ListTag();
-      for (ConditionDataEntry condition : this.conditions) {
-        if (condition.isValid()) {
-          conditionsList.add(condition.createTag());
-        }
-      }
+      ListTag conditionsList = ConditionDataEntry.createValidEntriesTag(this.conditions);
       if (!conditionsList.isEmpty()) {
         compoundTag.put(DATA_CONDITIONS_TAG, conditionsList);
       }

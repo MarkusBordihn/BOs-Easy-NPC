@@ -39,11 +39,10 @@ import net.minecraft.sounds.SoundSource;
 
 public class SoundActionEntry extends ActionEntryWidget {
 
-  private static final int FIELD_WIDTH = 275;
   private static final int HELP_ICON_HEIGHT = 12;
   private static final int LABEL_HEIGHT = 8;
   private static final int LABEL_LEFT = 2;
-  private static final int NUMBER_FIELD_WIDTH = 60;
+  private static final int NUMBER_ROW_WIDTH = 60;
   private static final int SECOND_COLUMN_LEFT = 140;
   private static final int SOUND_FIELD_TOP = 13;
   private static final int SOUND_ID_MAX_LENGTH = 128;
@@ -75,7 +74,7 @@ public class SoundActionEntry extends ActionEntryWidget {
 
     this.soundIdField =
         this.screen.addActionEntryWidget(
-            new TextField(this.font, editorLeft, editorTop + SOUND_FIELD_TOP, FIELD_WIDTH, 16));
+            new TextField(this.font, editorLeft, editorTop + SOUND_FIELD_TOP, ROW_WIDTH, 16));
     this.soundIdField.setMaxLength(SOUND_ID_MAX_LENGTH);
     this.soundIdField.setValue(soundActionData.soundId());
     this.screen.addActionEntryWidget(
@@ -89,7 +88,7 @@ public class SoundActionEntry extends ActionEntryWidget {
             new SpinButton<>(
                 editorLeft,
                 editorTop + SOURCE_FIELD_TOP,
-                FIELD_WIDTH,
+                ROW_WIDTH,
                 16,
                 Arrays.stream(SoundSource.values())
                     .collect(Collectors.toCollection(LinkedHashSet::new)),
@@ -101,7 +100,7 @@ public class SoundActionEntry extends ActionEntryWidget {
     this.volumeField =
         this.screen.addActionEntryWidget(
             new TextField(
-                this.font, editorLeft, editorTop + VALUE_FIELD_TOP, NUMBER_FIELD_WIDTH, 16));
+                this.font, editorLeft, editorTop + VALUE_FIELD_TOP, NUMBER_ROW_WIDTH, 16));
     this.volumeField.setFilter(ValueUtils::isFloatValue);
     this.volumeField.setValue(String.valueOf(soundActionData.volume()));
 
@@ -111,7 +110,7 @@ public class SoundActionEntry extends ActionEntryWidget {
                 this.font,
                 editorLeft + SECOND_COLUMN_LEFT,
                 editorTop + VALUE_FIELD_TOP,
-                NUMBER_FIELD_WIDTH,
+                NUMBER_ROW_WIDTH,
                 16));
     this.pitchField.setFilter(ValueUtils::isFloatValue);
     this.pitchField.setValue(String.valueOf(soundActionData.pitch()));

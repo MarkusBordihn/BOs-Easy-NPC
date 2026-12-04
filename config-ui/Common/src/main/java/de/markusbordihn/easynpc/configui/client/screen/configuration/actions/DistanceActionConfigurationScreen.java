@@ -22,21 +22,11 @@ package de.markusbordihn.easynpc.configui.client.screen.configuration.actions;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.data.action.ActionEventType;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
-import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public class DistanceActionConfigurationScreen<T extends ConfigurationMenu>
     extends ActionConfigurationScreen<T> {
-
-  private static final List<ActionEventType> DISTANCE_ACTION_EVENT_TYPES =
-      List.of(
-          ActionEventType.ON_DISTANCE_FAR,
-          ActionEventType.ON_DISTANCE_NEAR,
-          ActionEventType.ON_DISTANCE_CLOSE,
-          ActionEventType.ON_DISTANCE_VERY_CLOSE,
-          ActionEventType.ON_DISTANCE_TOUCH);
-  private static final int ACTION_BUTTON_SPACING = 40;
 
   public DistanceActionConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
@@ -47,16 +37,13 @@ public class DistanceActionConfigurationScreen<T extends ConfigurationMenu>
     super.init();
 
     this.distanceActionButton.active = false;
-
-    int actionButtonTop = this.contentTopPos + 10;
-    for (ActionEventType actionEventType : DISTANCE_ACTION_EVENT_TYPES) {
-      this.addRenderableWidget(
-          this.getActionDataButton(
-              this.contentLeftPos,
-              actionButtonTop,
-              actionEventType,
-              ConfigurationType.DISTANCE_ACTION));
-      actionButtonTop += ACTION_BUTTON_SPACING;
-    }
+    this.addActionDataButtons(
+        ConfigurationType.DISTANCE_ACTION,
+        40,
+        ActionEventType.ON_DISTANCE_FAR,
+        ActionEventType.ON_DISTANCE_NEAR,
+        ActionEventType.ON_DISTANCE_CLOSE,
+        ActionEventType.ON_DISTANCE_VERY_CLOSE,
+        ActionEventType.ON_DISTANCE_TOUCH);
   }
 }

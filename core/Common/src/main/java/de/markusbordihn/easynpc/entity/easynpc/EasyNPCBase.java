@@ -21,7 +21,6 @@ package de.markusbordihn.easynpc.entity.easynpc;
 
 import de.markusbordihn.easynpc.data.action.UniqueActionIdAssigner;
 import de.markusbordihn.easynpc.data.status.StatusDataType;
-import de.markusbordihn.easynpc.data.synched.SynchedDataIndex;
 import de.markusbordihn.easynpc.entity.easynpc.data.ActionEventDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.AttackDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.AttributeDataCapable;
@@ -93,17 +92,6 @@ public interface EasyNPCBase<E extends Mob>
         TickerDataCapable<E>,
         TradingDataCapable<E>,
         VariantDataCapable<E> {
-
-  @Override
-  default <T> void setSynchedEntityData(SynchedDataIndex synchedDataIndex, T data) {
-    if (synchedDataIndex.persistent) {
-      StatusDataCapable<E> statusData = this.getEasyNPCStatusData();
-      if (statusData != null) {
-        statusData.markNPCDataUpdated(synchedDataIndex);
-      }
-    }
-    this.setSynchedEntityData(synchedDataIndex, data, false);
-  }
 
   default void registerEasyNPCDefaultVariant(Enum<?> variant) {
     log.debug("Register default variant for {} with variant {} ...", this, variant);

@@ -33,7 +33,7 @@ public class CommandActionEntry extends ActionEntryWidget {
 
     this.actionValueTextField =
         this.screen.addActionEntryWidget(
-            new TextField(this.font, editorLeft, editorTop + 20, 275, 16));
+            new TextField(this.font, editorLeft, editorTop + 20, ROW_WIDTH, 16));
     this.actionValueTextField.setMaxLength(512);
     this.actionValueTextField.setValue(hasActionData ? this.actionDataEntry.command() : "");
     this.actionValueTextField.setResponder(this::checkForDialogCommand);

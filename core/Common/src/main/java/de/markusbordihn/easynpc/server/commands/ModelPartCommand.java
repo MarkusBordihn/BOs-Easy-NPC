@@ -5,7 +5,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import de.markusbordihn.easynpc.access.AccessManager;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.data.model.ModelPartType;
@@ -13,7 +12,6 @@ import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.ModelDataCapable;
 import java.util.Collection;
 import java.util.Locale;
-import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
@@ -70,22 +68,20 @@ final class ModelPartCommand extends Command {
         EasyNPCArgument.getEntitiesWithAccess(context, NPC_TARGETS_ARG);
     int changed = 0;
     for (EasyNPC<?> easyNPC : easyNPCs) {
-      UUID uuid = easyNPC.getEntityUUID();
-      if (AccessManager.hasAccess(source, uuid)) {
-        ModelDataCapable<?> modelData = easyNPC.getEasyNPCModelData();
-        if (!modelData.supportsModelPart(modelPartType)) {
-          sendFailureMessage(
-              source, "Model part " + modelPartType + " not supported by NPC " + uuid + ".");
-          continue;
-        }
-        modelPartChange.update().apply(modelData, modelPartType, x, y, z);
-        modelData.updateModelPose(modelPartType);
-        changed++;
-      } else {
+      ModelDataCapable<?> modelData = easyNPC.getEasyNPCModelData();
+      if (!modelData.supportsModelPart(modelPartType)) {
         sendFailureMessage(
             source,
-            "You are not allowed to " + modelPartChange.action() + " the Easy NPC " + uuid + " !");
+            "Model part "
+                + modelPartType
+                + " not supported by NPC "
+                + easyNPC.getEntityUUID()
+                + ".");
+        continue;
       }
+      modelPartChange.update().apply(modelData, modelPartType, x, y, z);
+      modelData.updateModelPose(modelPartType);
+      changed++;
     }
 
     if (changed == 0) {
@@ -119,7 +115,7 @@ final class ModelPartCommand extends Command {
         ModelDataCapable<?> modelData, ModelPartType modelPartType, float x, float y, float z);
   }
 
-  record ModelPartChange(String action, String pastTense, ModelPartUpdate update) {
+  record ModelPartChange(String pastTense, ModelPartUpdate update) {
 
     String capitalizedPastTense() {
       return this.pastTense.substring(0, 1).toUpperCase(Locale.ROOT) + this.pastTense.substring(1);

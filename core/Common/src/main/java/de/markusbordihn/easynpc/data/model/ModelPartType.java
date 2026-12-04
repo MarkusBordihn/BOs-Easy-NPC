@@ -19,7 +19,14 @@
 
 package de.markusbordihn.easynpc.data.model;
 
+import java.util.EnumMap;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 
 public enum ModelPartType {
   ROOT("Root"),
@@ -73,6 +80,27 @@ public enum ModelPartType {
 
       return ModelPartType.UNKNOWN;
     }
+  }
+
+  public static <V> CompoundTag saveChangedModelParts(
+      Map<ModelPartType, V> modelPartMap, Predicate<V> hasChanged, Function<V, ListTag> save) {
+    CompoundTag modelPartsTag = new CompoundTag();
+    for (Map.Entry<ModelPartType, V> entry : modelPartMap.entrySet()) {
+      if (entry.getValue() != null && hasChanged.test(entry.getValue())) {
+        modelPartsTag.put(entry.getKey().getTagName(), save.apply(entry.getValue()));
+      }
+    }
+    return modelPartsTag;
+  }
+
+  public static <V> EnumMap<ModelPartType, V> loadModelParts(
+      CompoundTag modelPartsTag, BiFunction<ModelPartType, CompoundTag, V> load) {
+    EnumMap<ModelPartType, V> modelPartMap = new EnumMap<>(ModelPartType.class);
+    for (String key : modelPartsTag.keySet()) {
+      ModelPartType modelPartType = get(key);
+      modelPartMap.put(modelPartType, load.apply(modelPartType, modelPartsTag));
+    }
+    return modelPartMap;
   }
 
   public String getTagName() {

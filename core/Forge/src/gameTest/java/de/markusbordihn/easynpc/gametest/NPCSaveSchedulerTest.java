@@ -66,4 +66,9 @@ public final class NPCSaveSchedulerTest {
     NPCSaveSchedulerTestHelper.assertFiredSpawnActionIsSaved(helper, humanoid());
     helper.succeed();
   }
+
+  public static void testModelChangesMarkNPCAsChanged(GameTestHelper helper) {
+    NPCSaveSchedulerTestHelper.assertModelChangesMarkNPCAsChanged(helper, humanoid());
+    helper.succeed();
+  }
 }

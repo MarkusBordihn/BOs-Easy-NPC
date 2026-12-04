@@ -114,14 +114,8 @@ public class ConditionDataSet {
     }
 
     this.conditionDataEntries.clear();
-    ListTag conditionDataEntriesTag = compoundTag.getListOrEmpty(CONDITION_DATA_SET_TAG);
-    for (int i = 0; i < conditionDataEntriesTag.size(); i++) {
-      CompoundTag conditionDataEntryTag = conditionDataEntriesTag.getCompoundOrEmpty(i);
-      ConditionDataEntry conditionDataEntry = new ConditionDataEntry(conditionDataEntryTag);
-      if (conditionDataEntry.isValid()) {
-        this.conditionDataEntries.add(conditionDataEntry);
-      }
-    }
+    ConditionDataEntry.loadValidEntries(
+        compoundTag.getListOrEmpty(CONDITION_DATA_SET_TAG), this.conditionDataEntries);
   }
 
   public CompoundTag save(CompoundTag compoundTag) {
@@ -134,14 +128,8 @@ public class ConditionDataSet {
     }
 
     CompoundTag conditionDataSetTag = new CompoundTag();
-    ListTag conditionDataEntriesTag = new ListTag();
-    for (ConditionDataEntry conditionDataEntry : this.conditionDataEntries) {
-      if (conditionDataEntry == null || !conditionDataEntry.isValid()) {
-        continue;
-      }
-      conditionDataEntriesTag.add(conditionDataEntry.createTag());
-    }
-
+    ListTag conditionDataEntriesTag =
+        ConditionDataEntry.createValidEntriesTag(this.conditionDataEntries);
     if (!conditionDataEntriesTag.isEmpty()) {
       conditionDataSetTag.put(CONDITION_DATA_SET_TAG, conditionDataEntriesTag);
       compoundTag.put(tag, conditionDataSetTag);

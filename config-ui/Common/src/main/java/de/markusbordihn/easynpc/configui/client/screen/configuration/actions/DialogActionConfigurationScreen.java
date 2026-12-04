@@ -37,26 +37,11 @@ public class DialogActionConfigurationScreen<T extends ConfigurationMenu>
     super.init();
 
     this.dialogActionButton.active = false;
-
-    this.addRenderableWidget(
-        this.getActionDataButton(
-            this.contentLeftPos,
-            this.contentTopPos + 10,
-            ActionEventType.ON_OPEN_DIALOG,
-            ConfigurationType.DIALOG_ACTION));
-
-    this.addRenderableWidget(
-        this.getActionDataButton(
-            this.contentLeftPos,
-            this.contentTopPos + 60,
-            ActionEventType.ON_CLOSE_DIALOG,
-            ConfigurationType.DIALOG_ACTION));
-
-    this.addRenderableWidget(
-        this.getActionDataButton(
-            this.contentLeftPos,
-            this.contentTopPos + 110,
-            ActionEventType.ON_BUTTON_CLICK,
-            ConfigurationType.DIALOG_ACTION));
+    this.addActionDataButtons(
+        ConfigurationType.DIALOG_ACTION,
+        50,
+        ActionEventType.ON_OPEN_DIALOG,
+        ActionEventType.ON_CLOSE_DIALOG,
+        ActionEventType.ON_BUTTON_CLICK);
   }
 }

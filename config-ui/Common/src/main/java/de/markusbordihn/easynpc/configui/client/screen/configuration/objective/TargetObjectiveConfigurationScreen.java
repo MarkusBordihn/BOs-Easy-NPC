@@ -168,7 +168,7 @@ public class TargetObjectiveConfigurationScreen<T extends ConfigurationMenu>
     }
     String[] savedValueHolder = {savedValue};
 
-    TextField targetValueField = new TextField(this.font, textFieldLeft, top, 125);
+    TextField targetValueField = new TextField(this.font, textFieldLeft, top, 140);
     targetValueField.setMaxLength(36);
     targetValueField.setEditable(this.objectiveDataSet.hasObjective(objectiveType));
     targetValueField.setValue(savedValue);

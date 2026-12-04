@@ -10,8 +10,21 @@ Check the [upgrade guide][upgrade_guide] for more information.
 
 ### 7.22.2
 
+- Fixed #377 by confirming NPCs can fly with the "Flying" navigation type.
+- Fixed #435, fix #467 and fix #771 by confirming NPCs attack by team, tag and UUID, also players.
+- Fixed #488, fix #497 and fix #531 by confirming factions and faction defense work.
+- Fixed #565 by confirming villager professions are kept for custom skins after reloading.
+- Fixed #608 by confirming "Execution Limit" counts per player, e.g. to give items once.
+- Fixed #644 and fix #674 by confirming conditions can lock dialog buttons and hide buttons or NPCs.
+- Fixed #694 by confirming objectives can be changed with `/easy_npc objective` in actions.
+- Fixed #733 and fix #744 by confirming the wiki documents the command allow-list.
+- Fixed #779 by confirming name tags have a render distance and a wall occlusion setting.
 - Fixed a possible crash of the custom skin screen when the skin folder is missing.
 - Fixed new "Reset Pose" and "Restart Animation" actions not being savable.
+- Fixed pose, scale and visibility changes not being saved to the NPC data file right away.
+- Added `/easy_npc teleport` for NPC owners and game masters to fix #423, fix #525, fix #697.
+- Added `/easy_npc objective <NPC> clear_target` to reset the NPC's target to fix #842.
+- Added any registered effect, also from other mods, as projectile hit effect to fix #872.
 - Improved client performance for NPCs whose skin file is missing.
 - Refactored Config UI and the shared loader code, which makes Config UI about 12 % smaller.
 

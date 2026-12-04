@@ -22,21 +22,11 @@ package de.markusbordihn.easynpc.configui.client.screen.configuration.actions;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.data.action.ActionEventType;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
-import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public class IntervalActionConfigurationScreen<T extends ConfigurationMenu>
     extends ActionConfigurationScreen<T> {
-
-  private static final List<ActionEventType> INTERVAL_ACTION_EVENT_TYPES =
-      List.of(
-          ActionEventType.ON_INTERVAL_INSTANT,
-          ActionEventType.ON_INTERVAL_SHORT,
-          ActionEventType.ON_INTERVAL_NORMAL,
-          ActionEventType.ON_INTERVAL_LONG,
-          ActionEventType.ON_INTERVAL_VERY_LONG);
-  private static final int ACTION_BUTTON_SPACING = 40;
 
   public IntervalActionConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
@@ -47,16 +37,13 @@ public class IntervalActionConfigurationScreen<T extends ConfigurationMenu>
     super.init();
 
     this.intervalActionButton.active = false;
-
-    int actionButtonTop = this.contentTopPos + 10;
-    for (ActionEventType actionEventType : INTERVAL_ACTION_EVENT_TYPES) {
-      this.addRenderableWidget(
-          this.getActionDataButton(
-              this.contentLeftPos,
-              actionButtonTop,
-              actionEventType,
-              ConfigurationType.INTERVAL_ACTION));
-      actionButtonTop += ACTION_BUTTON_SPACING;
-    }
+    this.addActionDataButtons(
+        ConfigurationType.INTERVAL_ACTION,
+        40,
+        ActionEventType.ON_INTERVAL_INSTANT,
+        ActionEventType.ON_INTERVAL_SHORT,
+        ActionEventType.ON_INTERVAL_NORMAL,
+        ActionEventType.ON_INTERVAL_LONG,
+        ActionEventType.ON_INTERVAL_VERY_LONG);
   }
 }

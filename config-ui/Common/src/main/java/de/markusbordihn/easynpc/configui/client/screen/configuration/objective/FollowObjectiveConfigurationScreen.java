@@ -128,7 +128,7 @@ public class FollowObjectiveConfigurationScreen<T extends ConfigurationMenu>
                 }));
     this.followPlayerName =
         this.addRenderableWidget(
-            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 125));
+            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 140));
     this.followPlayerName.setEditable(
         this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_PLAYER));
     this.followPlayerName.setResponder(value -> {
@@ -212,7 +212,7 @@ public class FollowObjectiveConfigurationScreen<T extends ConfigurationMenu>
                 }));
     this.followEntityUUID =
         this.addRenderableWidget(
-            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 125));
+            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 140));
     this.followEntityUUID.setMaxLength(36);
     this.followEntityUUID.setEditable(
         this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_ENTITY_BY_UUID));
@@ -282,7 +282,7 @@ public class FollowObjectiveConfigurationScreen<T extends ConfigurationMenu>
                 }));
     this.followItemId =
         this.addRenderableWidget(
-            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 125));
+            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 140));
     this.followItemId.setEditable(this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_ITEM));
     this.followItemId.setResponder(value -> {
       if (this.followItemIdSaveButton != null) {
