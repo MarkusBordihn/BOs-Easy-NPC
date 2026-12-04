@@ -13,7 +13,6 @@ public class ScaleCommand extends Command {
 
   private static final ModelPartChange SCALE_CHANGE =
       new ModelPartChange(
-          "scale",
           "scaled",
           (modelData, modelPartType, x, y, z) ->
               modelData.setModelPartScale(modelPartType, new CustomScale(x, y, z)));

@@ -123,28 +123,18 @@ public interface ModelScaleDataCapable<T extends Mob> extends ModelRootDataCapab
   }
 
   default void addAdditionalModelScaleData(CompoundTag compoundTag) {
-    CompoundTag positionsTag = new CompoundTag();
-    EnumMap<ModelPartType, CustomScale> modelPartMap = this.getModelPartScale();
-    for (Map.Entry<ModelPartType, CustomScale> entry : modelPartMap.entrySet()) {
-      if (entry.getValue() != null && entry.getValue().hasChanged()) {
-        positionsTag.put(entry.getKey().getTagName(), entry.getValue().save());
-      }
-    }
-    CompoundTagUtils.putIfNotEmpty(compoundTag, EASY_NPC_DATA_MODEL_SCALE_TAG, positionsTag);
+    CompoundTagUtils.putIfNotEmpty(
+        compoundTag,
+        EASY_NPC_DATA_MODEL_SCALE_TAG,
+        ModelPartType.saveChangedModelParts(
+            this.getModelPartScale(), CustomScale::hasChanged, CustomScale::save));
   }
 
   default void readAdditionalModelScaleData(CompoundTag compoundTag) {
-    if (!compoundTag.contains(EASY_NPC_DATA_MODEL_SCALE_TAG)) {
-      return;
+    if (compoundTag.contains(EASY_NPC_DATA_MODEL_SCALE_TAG)) {
+      this.setModelPartScale(
+          ModelPartType.loadModelParts(
+              compoundTag.getCompoundOrEmpty(EASY_NPC_DATA_MODEL_SCALE_TAG), CustomScale::new));
     }
-    CompoundTag positionTag = compoundTag.getCompoundOrEmpty(EASY_NPC_DATA_MODEL_SCALE_TAG);
-    EnumMap<ModelPartType, CustomScale> modelPartMap = new EnumMap<>(ModelPartType.class);
-    for (String key : positionTag.keySet()) {
-      ModelPartType modelPartType = ModelPartType.get(key);
-      if (modelPartType != null) {
-        modelPartMap.put(modelPartType, new CustomScale(modelPartType, positionTag));
-      }
-    }
-    this.setModelPartScale(modelPartMap);
   }
 }

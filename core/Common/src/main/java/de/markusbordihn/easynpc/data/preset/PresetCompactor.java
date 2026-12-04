@@ -39,6 +39,9 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
 public class PresetCompactor {
 
+  static final String ATTRIBUTES_TAG = "attributes";
+  static final String ATTRIBUTE_NAME_TAG = "id";
+  static final String ATTRIBUTE_MODIFIERS_TAG = "modifiers";
   private static final Set<String> ALWAYS_KEPT_TAGS =
       Set.of(
           PresetData.ID_TAG,
@@ -46,14 +49,9 @@ public class PresetCompactor {
           PresetDataCapable.PRESET_METADATA_TAG,
           ConfigDataCapable.DATA_EASY_NPC_DATA_VERSION_TAG,
           ObjectiveDataCapable.DATA_OBJECTIVE_DATA_TAG);
-
   private static final Set<String> ATOMIC_TAGS =
       Set.of(ActionEventDataCapable.DATA_ACTION_DATA_TAG);
-
-  private static final String ATTRIBUTES_TAG = "attributes";
-  private static final String ATTRIBUTE_NAME_TAG = "id";
   private static final String ATTRIBUTE_BASE_TAG = "base";
-  private static final String ATTRIBUTE_MODIFIERS_TAG = "modifiers";
 
   private PresetCompactor() {}
 
@@ -144,29 +142,20 @@ public class PresetCompactor {
     ListTag attributeList = entityData.getListOrEmpty(ATTRIBUTES_TAG);
     ListTag referenceAttributeList = referenceData.getListOrEmpty(ATTRIBUTES_TAG);
     AttributeSupplier entityTypeDefaults = getEntityTypeDefaults(entityData);
-    ListTag changedAttributeList = new ListTag();
-    for (int index = 0; index < attributeList.size(); index++) {
-      CompoundTag attributeTag = attributeList.getCompoundOrEmpty(index);
-      CompoundTag referenceAttributeTag =
-          findAttribute(referenceAttributeList, attributeTag.getStringOr(ATTRIBUTE_NAME_TAG, ""));
-      if (isUnchangedAttribute(attributeTag, referenceAttributeTag, entityTypeDefaults)) {
-        continue;
-      }
-
-      changedAttributeList.add(attributeTag);
-    }
-
-    if (changedAttributeList.isEmpty()) {
+    attributeList.removeIf(attributeTag ->
+        isUnchangedAttribute(
+            (CompoundTag) attributeTag, referenceAttributeList, entityTypeDefaults));
+    if (attributeList.isEmpty()) {
       entityData.remove(ATTRIBUTES_TAG);
-    } else {
-      entityData.put(ATTRIBUTES_TAG, changedAttributeList);
     }
   }
 
   private static boolean isUnchangedAttribute(
       CompoundTag attributeTag,
-      CompoundTag referenceAttributeTag,
+      ListTag referenceAttributeList,
       AttributeSupplier entityTypeDefaults) {
+    CompoundTag referenceAttributeTag =
+        findAttribute(referenceAttributeList, attributeTag.getStringOr(ATTRIBUTE_NAME_TAG, ""));
     if (referenceAttributeTag != null) {
       return attributeTag.equals(referenceAttributeTag);
     }

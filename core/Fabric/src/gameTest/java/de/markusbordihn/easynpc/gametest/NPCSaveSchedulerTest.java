@@ -103,4 +103,13 @@ public class NPCSaveSchedulerTest {
     NPCSaveSchedulerTestHelper.assertFiredSpawnActionIsSaved(helper, humanoid());
     helper.succeed();
   }
+
+  @GameTest(
+      environment = "easy_npc:npc_save_scheduler",
+      structure = "easy_npc:gametest.3x3x3",
+      maxTicks = 100)
+  public void testModelChangesMarkNPCAsChanged(GameTestHelper helper) {
+    NPCSaveSchedulerTestHelper.assertModelChangesMarkNPCAsChanged(helper, humanoid());
+    helper.succeed();
+  }
 }

@@ -21,20 +21,18 @@ package de.markusbordihn.easynpc.entity.projectile;
 
 import de.markusbordihn.easynpc.config.NPCBaseConfig;
 import de.markusbordihn.easynpc.data.attack.ProjectileData;
-import de.markusbordihn.easynpc.data.attack.ProjectileHitEffect;
 import de.markusbordihn.easynpc.data.attack.ProjectileImpactEffect;
 import de.markusbordihn.easynpc.data.attack.ProjectileTrailParticle;
 import de.markusbordihn.easynpc.data.attack.ProjectileType;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -151,31 +149,16 @@ public class ProjectileImpactHandler {
 
   private static void applyHitEffect(
       LivingEntity target, ProjectileData projectileData, Entity owner) {
-    Holder<MobEffect> mobEffect = getMobEffect(projectileData.hitEffect());
-    if (mobEffect != null) {
-      target.addEffect(
-          new MobEffectInstance(
-              mobEffect,
-              projectileData.hitEffectSeconds() * TICKS_PER_SECOND,
-              projectileData.hitEffectLevel() - 1),
-          owner);
-    }
-  }
-
-  private static Holder<MobEffect> getMobEffect(ProjectileHitEffect hitEffect) {
-    return switch (hitEffect) {
-      case NONE -> null;
-      case POISON -> MobEffects.POISON;
-      case SLOWNESS -> MobEffects.SLOWNESS;
-      case WEAKNESS -> MobEffects.WEAKNESS;
-      case WITHER -> MobEffects.WITHER;
-      case BLINDNESS -> MobEffects.BLINDNESS;
-      case NAUSEA -> MobEffects.NAUSEA;
-      case HUNGER -> MobEffects.HUNGER;
-      case LEVITATION -> MobEffects.LEVITATION;
-      case GLOWING -> MobEffects.GLOWING;
-      case MINING_FATIGUE -> MobEffects.MINING_FATIGUE;
-    };
+    projectileData
+        .hitEffect()
+        .flatMap(BuiltInRegistries.MOB_EFFECT::get)
+        .ifPresent(mobEffect ->
+            target.addEffect(
+                new MobEffectInstance(
+                    mobEffect,
+                    projectileData.hitEffectSeconds() * TICKS_PER_SECOND,
+                    projectileData.hitEffectLevel() - 1),
+                owner));
   }
 
   public static void applyImpactEffect(Projectile projectile, ProjectileData projectileData) {

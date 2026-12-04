@@ -163,7 +163,7 @@ public class LookObjectiveConfigurationScreen<T extends ConfigurationMenu>
                 }));
     this.lookAtEntityUUID =
         this.addRenderableWidget(
-            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 115));
+            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 140));
     this.lookAtEntityUUID.setMaxLength(36);
     this.lookAtEntityUUID.setEditable(
         this.objectiveDataSet.hasObjective(ObjectiveType.LOOK_AT_ENTITY_BY_UUID));
@@ -238,7 +238,7 @@ public class LookObjectiveConfigurationScreen<T extends ConfigurationMenu>
                 }));
     this.lookAtItemId =
         this.addRenderableWidget(
-            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 115));
+            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 140));
     this.lookAtItemId.setEditable(this.objectiveDataSet.hasObjective(ObjectiveType.LOOK_AT_ITEM));
     this.lookAtItemId.setResponder(value -> {
       if (this.lookAtItemIdSaveButton != null) {

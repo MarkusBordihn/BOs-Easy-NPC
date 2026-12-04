@@ -35,7 +35,6 @@ import net.minecraft.resources.Identifier;
 public class PoseActionEntry extends ActionEntryWidget {
 
   private static final String CUSTOM_POSE_ID = "custom";
-  private static final int ROW_WIDTH = 285;
 
   private SpinButton<String> poseSelectionButton;
   private TextField poseIdField;

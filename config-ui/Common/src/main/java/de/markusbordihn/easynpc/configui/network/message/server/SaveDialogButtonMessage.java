@@ -23,7 +23,6 @@ import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.data.dialog.DialogButtonEntry;
 import de.markusbordihn.easynpc.data.dialog.DialogDataEntry;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
-import de.markusbordihn.easynpc.entity.easynpc.data.ActionEventDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.DialogDataCapable;
 import de.markusbordihn.easynpc.network.components.TextComponent;
 import de.markusbordihn.easynpc.network.message.AccessCheckedMessageRecord;
@@ -91,9 +90,9 @@ public record SaveDialogButtonMessage(
       return;
     }
 
-    ActionEventDataCapable<?> actionEventData = easyNPC.getEasyNPCActionEventData();
-    if (actionEventData == null) {
-      log.error("Invalid action data for {} from {}", easyNPC, serverPlayer);
+    CommandPermissionLevel permissionLevel =
+        MessageSecurity.resolveActionAuthority(easyNPC, serverPlayer);
+    if (permissionLevel == null) {
       return;
     }
 
@@ -112,17 +111,6 @@ public record SaveDialogButtonMessage(
           "Invalid dialog button {} for {} from {}", this.dialogButtonId, easyNPC, serverPlayer);
       return;
     }
-
-    CommandPermissionLevel currentPermissionLevel =
-        actionEventData.getActionCommandPermissionLevel();
-    CommandPermissionLevel permissionLevel =
-        SecurityManager.getActionAuthority(easyNPC, serverPlayer);
-    log.debug(
-        "Update owner permission level from {} to {} for {} from {}",
-        currentPermissionLevel,
-        permissionLevel,
-        easyNPC,
-        serverPlayer);
 
     DialogButtonEntry sanitizedDialogButtonEntry =
         MessageSecurity.sanitizeDialogButtonEntry(

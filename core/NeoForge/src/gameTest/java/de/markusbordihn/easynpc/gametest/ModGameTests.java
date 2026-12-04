@@ -1784,6 +1784,23 @@ public final class ModGameTests {
         "attack_list_command_shows_attack_types",
         ObjectiveCommandTest::testAttackListCommandShowsAttackTypes,
         DEFAULT_STRUCTURE);
+    register(
+        "clear_target_command_clears_target",
+        ObjectiveCommandTest::testClearTargetCommandClearsTarget,
+        DEFAULT_STRUCTURE);
+    register(
+        "model_changes_mark_n_p_c_as_changed",
+        NPCSaveSchedulerTest::testModelChangesMarkNPCAsChanged,
+        DEFAULT_STRUCTURE,
+        NPC_SAVE_SCHEDULER_ENVIRONMENT);
+    register(
+        "owner_is_teleported_to_n_p_c",
+        TeleportCommandTest::testOwnerIsTeleportedToNPC,
+        DEFAULT_STRUCTURE);
+    register(
+        "other_player_is_not_teleported",
+        TeleportCommandTest::testOtherPlayerIsNotTeleported,
+        DEFAULT_STRUCTURE);
 
     register(
         "sit_command_puts_n_p_c_on_shoulder",

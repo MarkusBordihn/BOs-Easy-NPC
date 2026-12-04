@@ -19,35 +19,23 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.configuration.trading;
 
-import de.markusbordihn.easynpc.client.screen.components.Text;
-import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
-import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
-import de.markusbordihn.easynpc.data.trading.TradingDataSet;
 import de.markusbordihn.easynpc.data.trading.TradingType;
-import de.markusbordihn.easynpc.entity.easynpc.data.TradingDataCapable;
-import de.markusbordihn.easynpc.network.components.TextComponent;
-import java.util.Collections;
-import java.util.List;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 
 public class NoneTradingConfigurationContainerScreen<T extends ConfigurationMenu>
-    extends TradingConfigurationContainerScreen<T> {
-
-  private static TradingType formerTradingType = TradingType.BASIC;
-  protected Checkbox noneTradingCheckbox;
-  protected int numberOfTextLines = 1;
-  private List<FormattedCharSequence> textComponents = Collections.emptyList();
+    extends TradingTypeConfigurationContainerScreen<T> {
 
   public NoneTradingConfigurationContainerScreen(T menu, Inventory inventory, Component component) {
-    super(menu, inventory, component);
-  }
-
-  public static void setFormerTradingType(TradingType dialogType) {
-    formerTradingType = dialogType;
+    super(
+        menu,
+        inventory,
+        component,
+        TradingType.NONE,
+        TradingType.BASIC,
+        "disable_trading_checkbox",
+        "disable_trading_text");
   }
 
   @Override
@@ -55,53 +43,5 @@ public class NoneTradingConfigurationContainerScreen<T extends ConfigurationMenu
     super.init();
 
     this.noneTradesButton.active = false;
-
-    TradingDataCapable<?> tradingData = this.getEasyNPC().getEasyNPCTradingData();
-    TradingDataSet tradingDataSet = tradingData.getTradingDataSet();
-    setFormerTradingType(tradingDataSet.getType());
-
-    this.noneTradingCheckbox =
-        this.addRenderableWidget(
-            new Checkbox(
-                this.contentLeftPos + 100,
-                this.topPos + 170,
-                "disable_trading_checkbox",
-                tradingDataSet.isType(TradingType.NONE),
-                checkbox -> {
-                  if (checkbox.selected()) {
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .changeTradingType(this.getEasyNPCUUID(), TradingType.NONE);
-                  } else {
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .changeTradingType(
-                            this.getEasyNPCUUID(),
-                            formerTradingType != null && formerTradingType != TradingType.NONE
-                                ? formerTradingType
-                                : TradingType.BASIC);
-                  }
-                }));
-
-    this.textComponents =
-        this.font.split(
-            TextComponent.getTranslatedConfigText("disable_trading_text"), this.imageWidth - 20);
-    this.numberOfTextLines = this.textComponents.size();
-  }
-
-  @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
-
-    if (!this.textComponents.isEmpty()) {
-      for (int line = 0; line < this.numberOfTextLines; ++line) {
-        FormattedCharSequence formattedCharSequence = this.textComponents.get(line);
-        Text.drawString(
-            guiGraphics,
-            this.font,
-            formattedCharSequence,
-            this.leftPos + 15,
-            this.topPos + 60 + (line * (this.font.lineHeight + 2)));
-      }
-    }
   }
 }
