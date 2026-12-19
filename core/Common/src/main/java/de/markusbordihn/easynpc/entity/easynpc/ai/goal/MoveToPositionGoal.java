@@ -25,7 +25,6 @@ import de.markusbordihn.easynpc.entity.easynpc.ai.control.JumpEasyNPCMoveControl
 import de.markusbordihn.easynpc.entity.easynpc.data.NavigationDataCapable;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.pathfinder.Path;
@@ -56,7 +55,7 @@ public class MoveToPositionGoal<T extends EasyNPC<?>> extends Goal {
   private final boolean canJump;
   private BlockPos navigationTargetPos;
   private Vec3 lastProgressPosition;
-  private boolean jumpControlled;
+  private JumpEasyNPCMoveControl jumpMoveControl;
   private int ticksRunning;
   private int ticksSincePathUpdate;
   private int ticksWithoutProgress;
@@ -119,8 +118,10 @@ public class MoveToPositionGoal<T extends EasyNPC<?>> extends Goal {
     this.lastProgressPosition = this.mob.position();
     this.arrived = false;
     this.navigationTargetPos = GroundTargetResolver.resolveGroundTarget(this.mob, this.targetPos);
-    this.jumpControlled =
-        this.canJump && this.mob.getMoveControl() instanceof JumpEasyNPCMoveControl;
+    this.jumpMoveControl =
+        this.canJump && this.mob.getMoveControl() instanceof JumpEasyNPCMoveControl moveControl
+            ? moveControl
+            : null;
 
     if (this.reachedTarget()) {
       this.arrive();
@@ -133,13 +134,7 @@ public class MoveToPositionGoal<T extends EasyNPC<?>> extends Goal {
       return;
     }
 
-    if (this.jumpControlled
-        && this.mob.getMoveControl() instanceof JumpEasyNPCMoveControl jumpMoveControl) {
-      double dx = this.navigationTargetPos.getX() + 0.5 - this.mob.getX();
-      double dz = this.navigationTargetPos.getZ() + 0.5 - this.mob.getZ();
-      jumpMoveControl.setDirection((float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F, false);
-      jumpMoveControl.setWantedMovement(this.speedModifier);
-    } else {
+    if (this.jumpMoveControl == null) {
       this.startNavigation();
     }
 
@@ -161,7 +156,12 @@ public class MoveToPositionGoal<T extends EasyNPC<?>> extends Goal {
       return;
     }
 
-    if (this.jumpControlled) {
+    if (this.jumpMoveControl != null) {
+      this.jumpMoveControl.jumpTowards(
+          this.navigationTargetPos.getX() + 0.5D,
+          this.navigationTargetPos.getZ() + 0.5D,
+          this.speedModifier,
+          false);
       return;
     }
 

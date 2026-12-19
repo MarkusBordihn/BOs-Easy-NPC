@@ -37,4 +37,10 @@ public class NameCommandTest {
     NameCommandTestHelper.assertNameClearHidesName(helper, humanoid());
     helper.succeed();
   }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3")
+  public void testNameColorKeepsVisibility(GameTestHelper helper) {
+    NameCommandTestHelper.assertNameColorKeepsVisibility(helper, humanoid());
+    helper.succeed();
+  }
 }

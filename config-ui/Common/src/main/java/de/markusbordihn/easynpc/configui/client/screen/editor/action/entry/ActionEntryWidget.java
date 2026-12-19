@@ -1,9 +1,11 @@
 package de.markusbordihn.easynpc.configui.client.screen.editor.action.entry;
 
+import de.markusbordihn.easynpc.client.screen.components.TextField;
 import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionDataEntryEditorContainerScreen;
 import de.markusbordihn.easynpc.data.action.ActionDataEntry;
 import de.markusbordihn.easynpc.data.action.ActionDataSet;
 import de.markusbordihn.easynpc.data.action.ActionDataType;
+import de.markusbordihn.easynpc.utils.ValueUtils;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -28,6 +30,11 @@ public class ActionEntryWidget {
 
   protected boolean hasActionData(ActionDataType actionDataType) {
     return this.actionDataEntry != null && this.actionDataEntry.actionDataType() == actionDataType;
+  }
+
+  protected static boolean isCoordinate(TextField textField) {
+    String value = textField.getValue();
+    return !value.isEmpty() && ValueUtils.isNumericValue(value);
   }
 
   public void init(int editorLeft, int editorTop) {}

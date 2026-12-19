@@ -87,7 +87,7 @@ public class SpawnerCommand extends Command {
     }
 
     if (spawner == null) {
-      return sendFailureMessage(context, "No valid spawner found at " + blockPos);
+      return sendFailureMessage(context, "No valid spawner found at " + blockPos.toShortString());
     }
 
     if (!(spawner instanceof SpawnerAccessHelper spawnerAccess)) {
@@ -105,13 +105,15 @@ public class SpawnerCommand extends Command {
       case "SpawnRange" -> spawnerAccess.setSpawnRange(value);
       default -> {
         return sendFailureMessage(
-            context, "Invalid parameter " + parameter + " for spawner at " + blockPos);
+            context,
+            "Invalid parameter " + parameter + " for spawner at " + blockPos.toShortString());
       }
     }
 
     blockEntity.setChanged();
 
     return sendSuccessMessage(
-        context, "Set " + parameter + " to " + value + " for spawner at " + blockPos);
+        context,
+        "Set " + parameter + " to " + value + " for spawner at " + blockPos.toShortString());
   }
 }

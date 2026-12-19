@@ -25,6 +25,7 @@ import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.commands.suggestion.ColorSuggestions;
 import de.markusbordihn.easynpc.commands.suggestion.NameVisibilitySuggestions;
+import de.markusbordihn.easynpc.data.display.DisplayAttributeType;
 import de.markusbordihn.easynpc.data.display.NameVisibilityType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.handler.NameHandler;
@@ -122,8 +123,9 @@ public class NameCommand extends Command {
       return 0;
     }
 
+    String previousName = nameOf(easyNPC);
     if (NameHandler.setCustomName(easyNPC, name, -1, NameVisibilityType.ALWAYS)) {
-      return sendSuccessMessage(context, "Set name of " + easyNPC + " to " + name);
+      return sendSuccessMessage(context, "Set name of " + previousName + " to " + name);
     }
 
     return 0;
@@ -142,11 +144,12 @@ public class NameCommand extends Command {
 
     TextColor textColor = TextColor.fromLegacyFormat(chatFormatting);
     int color = textColor != null ? textColor.getValue() : -1;
+    String previousName = nameOf(easyNPC);
     if (NameHandler.setCustomName(easyNPC, name, color, NameVisibilityType.ALWAYS)) {
       return sendSuccessMessage(
           context,
           "Set name of "
-              + easyNPC
+              + previousName
               + " to "
               + name
               + " with color "
@@ -178,11 +181,12 @@ public class NameCommand extends Command {
 
     TextColor textColor = TextColor.fromLegacyFormat(chatFormatting);
     int color = textColor != null ? textColor.getValue() : -1;
+    String previousName = nameOf(easyNPC);
     if (NameHandler.setCustomName(easyNPC, name, color, visibility)) {
       return sendSuccessMessage(
           context,
           "Set name of "
-              + easyNPC
+              + previousName
               + " to "
               + name
               + " with color "
@@ -211,16 +215,21 @@ public class NameCommand extends Command {
     }
 
     String nameText = currentName.getString();
-    boolean isVisible = easyNPC.getEntity().isCustomNameVisible();
     NameVisibilityType visibility =
-        isVisible ? NameVisibilityType.ALWAYS : NameVisibilityType.NEVER;
+        easyNPC
+            .getEasyNPCDisplayAttributeData()
+            .getDisplayEnumAttribute(
+                DisplayAttributeType.NAME_VISIBILITY, NameVisibilityType.class);
 
     TextColor textColor = TextColor.fromLegacyFormat(chatFormatting);
     int color = textColor != null ? textColor.getValue() : -1;
     if (NameHandler.setCustomName(easyNPC, nameText, color, visibility)) {
       return sendSuccessMessage(
           context,
-          "Set color of " + easyNPC + " name to " + chatFormatting.name().toLowerCase(Locale.ROOT));
+          "Set color of "
+              + nameOf(easyNPC)
+              + " name to "
+              + chatFormatting.name().toLowerCase(Locale.ROOT));
     }
 
     return 0;
@@ -247,7 +256,7 @@ public class NameCommand extends Command {
       return sendSuccessMessage(
           context,
           "Set visibility of "
-              + easyNPC
+              + nameOf(easyNPC)
               + " name to "
               + visibility.name().toLowerCase(Locale.ROOT));
     }
@@ -260,8 +269,9 @@ public class NameCommand extends Command {
       return 0;
     }
 
+    String previousName = nameOf(easyNPC);
     if (NameHandler.setCustomName(easyNPC, "", -1, NameVisibilityType.NEVER)) {
-      return sendSuccessMessage(context, "Cleared name of " + easyNPC);
+      return sendSuccessMessage(context, "Cleared name of " + previousName);
     }
 
     return 0;

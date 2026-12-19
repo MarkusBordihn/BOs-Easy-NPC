@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.data.objective;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -43,5 +44,20 @@ class MoveObjectivePriorityTest {
     assertWins(ObjectiveType.MOVE_BACK_TO_VILLAGE, ObjectiveType.RANDOM_STROLL_IN_VILLAGE);
     assertWins(ObjectiveType.RANDOM_STROLL_AROUND_HOME, ObjectiveType.RANDOM_STROLL);
     assertWins(ObjectiveType.RANDOM_STROLL_AROUND_HOME, ObjectiveType.WATER_AVOIDING_RANDOM_STROLL);
+  }
+
+  @Test
+  @DisplayName("Defending the owner or itself interrupts an attack on a nearby mob")
+  void testDefenseTargetsWinOverAttackTargets() {
+    for (ObjectiveType defenseTarget :
+        List.of(
+            ObjectiveType.OWNER_HURT_BY_TARGET,
+            ObjectiveType.OWNER_HURT_TARGET,
+            ObjectiveType.HURT_BY_TARGET,
+            ObjectiveType.FACTION_HURT_BY_TARGET)) {
+      assertWins(defenseTarget, ObjectiveType.ATTACK_MOB_WITHOUT_CREEPER);
+      assertWins(defenseTarget, ObjectiveType.ATTACK_MONSTER);
+      assertWins(defenseTarget, ObjectiveType.ATTACK_HOSTILE_FACTIONS);
+    }
   }
 }

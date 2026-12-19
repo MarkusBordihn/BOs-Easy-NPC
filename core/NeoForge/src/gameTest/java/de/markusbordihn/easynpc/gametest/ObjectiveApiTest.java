@@ -55,8 +55,21 @@ public final class ObjectiveApiTest {
     helper.succeed();
   }
 
+  public static void testAttackTargetFollowsAttackObjectives(GameTestHelper helper) {
+    ObjectiveApiTestHelper.assertAttackTargetFollowsAttackObjectives(helper, humanoid());
+    helper.succeed();
+  }
+
   public static void testMeleeAttackUsesAttackSpeed(GameTestHelper helper) {
     ObjectiveApiTestHelper.assertMeleeAttackUsesAttackSpeed(helper, humanoid());
     helper.succeed();
+  }
+
+  public static void testMeleeAttackReachesTargetInNextBlock(GameTestHelper helper) {
+    ObjectiveApiTestHelper.assertMeleeAttackReachesTargetInNextBlock(helper, humanoid());
+  }
+
+  public static void testMeleeAttackReachesTargetInWater(GameTestHelper helper) {
+    ObjectiveApiTestHelper.assertMeleeAttackReachesTargetInWater(helper, humanoid());
   }
 }

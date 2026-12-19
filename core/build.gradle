@@ -3,7 +3,7 @@ buildscript {
   // machine without it still builds and runs the game tests. Its repository is declared in
   // settings.gradle, Gradle rejects buildscript repositories next to exclusive plugin content.
   String toolkitPluginModule = "client_runtime_interface_toolkit-gradle-plugin-${minecraft_version}"
-  String toolkitPluginVersion = '2.3.0'
+  String toolkitPluginVersion = '2.4.0'
   File toolkitPluginDirectory = new File(
       System.getProperty('maven.repo.local', "${System.getProperty('user.home')}/.m2/repository"),
       "de/markusbordihn/clientruntimeinterfacetoolkit/${toolkitPluginModule}/${toolkitPluginVersion}")
@@ -19,6 +19,11 @@ plugins {
   id 'idea'
   id "org.jetbrains.gradle.plugin.idea-ext" version "1.3"
 }
+
+def ghostRefProperties = new Properties()
+file('../gradle.properties').withInputStream { stream -> ghostRefProperties.load(stream) }
+def releaseChangelogScript = file("${ghostRefProperties.ghostRefIndex}/gradle/ghost-ref-release-changelog.gradle")
+if (releaseChangelogScript.isFile()) apply from: releaseChangelogScript
 
 subprojects {
 
@@ -62,6 +67,10 @@ subprojects {
     options.incremental = true
     options.fork = true
     options.forkOptions.memoryMaximumSize = '2g'
+    // Local variable tables only serve the IDE debugger; stack traces keep source file and line.
+    if (!Boolean.getBoolean('idea.active')) {
+      options.debugOptions.debugLevel = 'source,lines'
+    }
   }
 
   tasks.withType(GenerateModuleMetadata).configureEach {

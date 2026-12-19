@@ -157,11 +157,16 @@ public class ShoulderCommand extends Command {
     if (!EasyNPCShoulderHandler.sitOnShoulder(easyNPC, player)) {
       return sendFailureMessage(
           context,
-          "Unable to put " + easyNPC + " on a shoulder of " + player.getName().getString() + "!");
+          "Unable to put "
+              + nameOf(easyNPC)
+              + " on a shoulder of "
+              + player.getName().getString()
+              + "!");
     }
 
     return sendSuccessMessage(
-        context, "Put " + easyNPC + " on a shoulder of " + player.getName().getString() + " !");
+        context,
+        "Put " + nameOf(easyNPC) + " on a shoulder of " + player.getName().getString() + " !");
   }
 
   private static int dismount(CommandSourceStack context, ServerPlayer player) {
@@ -231,23 +236,24 @@ public class ShoulderCommand extends Command {
     if (!EasyNPCAttributeHandler.setInteractionAttribute(
         easyNPC, InteractionAttributeType.CAN_SIT_ON_SHOULDER, enabled)) {
       return sendFailureMessage(
-          context, "Unable to change sitting on shoulders for " + easyNPC + "!");
+          context, "Unable to change sitting on shoulders for " + nameOf(easyNPC) + "!");
     }
 
     return sendSuccessMessage(
         context,
-        (enabled ? "Enabled" : "Disabled") + " sitting on shoulders for " + easyNPC + " !");
+        (enabled ? "Enabled" : "Disabled") + " sitting on shoulders for " + nameOf(easyNPC) + " !");
   }
 
   private static int setOffset(
       CommandSourceStack context, EasyNPC<?> easyNPC, Vec3 shoulderOffset) {
     if (!EasyNPCAttributeHandler.setShoulderOffset(easyNPC, shoulderOffset)) {
       return sendFailureMessage(
-          context, "Unable to change the shoulder offset of " + easyNPC + "!");
+          context, "Unable to change the shoulder offset of " + nameOf(easyNPC) + "!");
     }
 
     return sendSuccessMessage(
-        context, "Changed the shoulder offset of " + easyNPC + " to " + shoulderOffset + " !");
+        context,
+        "Changed the shoulder offset of " + nameOf(easyNPC) + " to " + shoulderOffset + " !");
   }
 
   private static boolean canControlPlayer(CommandSourceStack context, ServerPlayer player) {

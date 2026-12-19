@@ -19,15 +19,25 @@
 
 package de.markusbordihn.easynpc.clienttest;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.By;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.GameClient.TemporaryChange;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.CompareOptions;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.EntitySpawn;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Parameters;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureComparison;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureCrop;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.Position;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class DialogScreenClientTest extends ClientTestBase {
 
@@ -39,6 +49,12 @@ class DialogScreenClientTest extends ClientTestBase {
       "easy_npc:default_preset/villager/bank_teller.npc.snbt";
   private static final String BANK_OBJECTIVE = "easy_npc_bank";
   private static final String BANK_TELLER_FIVE_EMERALDS = "5 Emeralds";
+  private static final int TYPEWRITER_REVEAL_TICKS = 40;
+  private static final String MISSING_TEXTURE = "easy_npc:textures/missing_portrait.png";
+  private static final String BLANK_TEXTURE = "easy_npc:textures/entity/blank.png";
+  private static final CompareOptions PORTRAIT_COMPARE =
+      CompareOptions.DEFAULT.withTolerance(32).withMinimumClusterSize(20);
+  private static final long MINIMUM_PORTRAIT_PIXELS = 400;
 
   @Test
   @DisplayName("Dialog button resolves @npc and closes the dialog on click")
@@ -56,6 +72,126 @@ class DialogScreenClientTest extends ClientTestBase {
 
     client.saveScreenshot("dialog");
     client.click(By.text("Talk to Tester"), Until.NO_SCREEN_ID);
+  }
+
+  @Test
+  @DisplayName("Missing avatar image falls back to the placeholder head on the avatar side")
+  void missingAvatarImageShowsPlaceholder() {
+    String blankFrame = this.retainDialogFrame(avatarOptions("TEXTURE", BLANK_TEXTURE, "LEFT"));
+    this.openDialogWithAvatarOptions(avatarOptions("TEXTURE", MISSING_TEXTURE, "LEFT"));
+
+    assertPortraitOnSide(portraitRowChanges(blankFrame), "LEFT");
+    client.saveScreenshot("dialog_avatar_missing_texture");
+    client.click(By.text("Close"), Until.NO_SCREEN_ID);
+  }
+
+  @ParameterizedTest(name = "{0} {1} on the {2} side")
+  @CsvSource({
+    "ITEM, minecraft:diamond, RIGHT, dialog_avatar_item_right",
+    "ITEM, minecraft:grass_block, LEFT, dialog_avatar_block_left",
+    "TEXTURE, minecraft:textures/item/emerald.png, LEFT, dialog_avatar_texture_left",
+    "TEXTURE, minecraft:textures/item/emerald.png, RIGHT, dialog_avatar_texture_right"
+  })
+  void portraitReplacesThePlaceholderOnItsSide(
+      String avatarType, String avatarSource, String avatarSide, String screenshotName) {
+    String blankFrame = this.retainDialogFrame(avatarOptions("TEXTURE", BLANK_TEXTURE, avatarSide));
+    String placeholderFrame =
+        this.retainDialogFrame(avatarOptions("TEXTURE", MISSING_TEXTURE, avatarSide));
+    this.openDialogWithAvatarOptions(avatarOptions(avatarType, avatarSource, avatarSide));
+
+    assertPortraitOnSide(portraitRowChanges(blankFrame), avatarSide);
+    CaptureComparison againstPlaceholder = portraitRowChanges(placeholderFrame);
+    assertTrue(
+        againstPlaceholder.changedPixels() >= MINIMUM_PORTRAIT_PIXELS,
+        avatarSource + " still shows the placeholder: " + againstPlaceholder);
+    client.saveScreenshot(screenshotName);
+    client.click(By.text("Close"), Until.NO_SCREEN_ID);
+  }
+
+  @ParameterizedTest(name = "NPC model on the {0} side")
+  @CsvSource({"LEFT, dialog_avatar_entity_left", "RIGHT, dialog_avatar_entity_right"})
+  void npcModelAvatarRendersOnItsSide(String avatarSide, String screenshotName) {
+    String blankFrame = this.retainDialogFrame(avatarOptions("TEXTURE", BLANK_TEXTURE, avatarSide));
+    this.openDialogWithAvatarOptions("AvatarType:\"ENTITY\",AvatarSide:\"" + avatarSide + "\"");
+
+    assertPortraitOnSide(portraitRowChanges(blankFrame), avatarSide);
+    client.saveScreenshot(screenshotName);
+    client.click(By.text("Close"), Until.NO_SCREEN_ID);
+  }
+
+  private static String avatarOptions(String avatarType, String avatarSource, String avatarSide) {
+    return "AvatarType:\""
+        + avatarType
+        + "\",AvatarSource:\""
+        + avatarSource
+        + "\",AvatarSide:\""
+        + avatarSide
+        + "\"";
+  }
+
+  private static CaptureComparison portraitRowChanges(String baselineFrame) {
+    CaptureComparison fullFrame = client.compare(baselineFrame, PORTRAIT_COMPARE).comparison();
+    int width = (int) fullFrame.spaceWidth();
+    int height = (int) fullFrame.spaceHeight();
+    return client
+        .compare(
+            baselineFrame, PORTRAIT_COMPARE.withRegion(0, height * 3 / 10, width, height * 3 / 10))
+        .comparison();
+  }
+
+  private static void assertPortraitOnSide(CaptureComparison portraitChanges, String avatarSide) {
+    CaptureCrop bounds =
+        portraitChanges
+            .changedBounds()
+            .orElseThrow(() -> new AssertionError("Nothing changed at the portrait position"));
+    double screenCenter = portraitChanges.spaceWidth() / 2;
+    boolean onExpectedSide =
+        "RIGHT".equals(avatarSide)
+            ? bounds.x() > screenCenter
+            : bounds.x() + bounds.width() < screenCenter;
+    assertAll(
+        () ->
+            assertTrue(
+                portraitChanges.changedPixels() >= MINIMUM_PORTRAIT_PIXELS,
+                "The portrait is too small: " + portraitChanges),
+        () ->
+            assertTrue(
+                onExpectedSide,
+                "The portrait is not on the " + avatarSide + " side: " + portraitChanges));
+  }
+
+  private String retainDialogFrame(String avatarOptions) {
+    this.openDialogWithAvatarOptions(avatarOptions);
+    String frame = client.retainFrame();
+    client.click(By.text("Close"), Until.NO_SCREEN_ID);
+    client.runCommand("kill @e[tag=" + TEST_TAG + "]");
+    return frame;
+  }
+
+  private void openDialogWithAvatarOptions(String avatarOptions) {
+    Position playerPosition = client.playerPosition();
+    UUID npcUUID =
+        client.spawnEntity(
+            EntitySpawn.of(
+                    "easy_npc:humanoid",
+                    playerPosition.x(),
+                    playerPosition.y(),
+                    playerPosition.z() + 3)
+                .withNbt(
+                    "{Tags:[\""
+                        + TEST_TAG
+                        + "\"],DialogData:{Type:\"STANDARD\",DialogDataSet:[{Label:\"default\","
+                        + "Options:{"
+                        + avatarOptions
+                        + "},Texts:[{Text:\"Have a look at this portrait.\"}],"
+                        + "Buttons:[{Name:\"Close\",Label:\"close\","
+                        + "Actions:[{Type:\"CLOSE_DIALOG\"}]}]}]}}"));
+    client.await(Until.entityPresent(Parameters.of("uuid", npcUUID.toString())));
+    client.runCommand(
+        "easy_npc dialog open " + TEST_NPC_SELECTOR + " @s",
+        Until.screen(DIALOG_SCREEN_ID),
+        Until.widgetPresent(By.text("Close")));
+    client.await(Until.ticksElapsed(TYPEWRITER_REVEAL_TICKS));
   }
 
   @Test
