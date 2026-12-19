@@ -35,16 +35,13 @@ public record SwimDepthRange(double lowestY, double highestY) {
   private static final int VERTICAL_SCAN_RANGE = 36;
 
   public static SwimDepthRange of(Mob mob, BlockPos waterColumnPosition) {
-    if (!(mob instanceof NavigationDataCapable<?> navigationData)) {
+    if (!(mob instanceof NavigationDataCapable<?> navigationData)
+        || !navigationData.hasSwimDepthLimit()) {
       return UNRESTRICTED;
     }
 
     double depthBelowSurface = navigationData.getSwimDepthBelowSurface();
     double heightAboveFloor = navigationData.getSwimHeightAboveFloor();
-    if (depthBelowSurface <= 0.0D && heightAboveFloor <= 0.0D) {
-      return UNRESTRICTED;
-    }
-
     Level level = mob.level();
     if (depthBelowSurface <= 0.0D) {
       double floorLevel = getFloorY(level, waterColumnPosition) + heightAboveFloor;

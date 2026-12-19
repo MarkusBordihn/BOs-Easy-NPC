@@ -24,7 +24,6 @@ import de.markusbordihn.easynpc.entity.easynpc.ai.control.JumpEasyNPCMoveControl
 import de.markusbordihn.easynpc.entity.easynpc.data.NavigationDataCapable;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.pathfinder.Path;
@@ -32,33 +31,28 @@ import net.minecraft.world.phys.Vec3;
 
 public class MoveBackToHomeGoal<T extends EasyNPC<?>> extends Goal {
 
-  private static final int DEFAULT_INTERVAL = 60;
+  public static final int IDLE_TICKS_BEFORE_RETURN = 200;
+  private static final int MAX_IDLE_CHECK_GAP_TICKS = 4;
   private static final int PATHFINDING_RANGE = 48;
   private static final float MIN_VERTICAL_ARRIVAL_DISTANCE = 2.0F;
   private static final int TICKS_WITHOUT_PROGRESS_LIMIT = 60;
   private static final double PROGRESS_DISTANCE = 0.5D;
-  private static final int RETRY_DELAY_TICKS = 40;
 
   private final float stopDistance;
   private final NavigationDataCapable<?> navigationData;
   private final Mob mob;
   private final double speedModifier;
-  private final int interval;
   private final boolean canJump;
   private BlockPos homeTargetPos;
+  private JumpEasyNPCMoveControl jumpMoveControl;
   private Vec3 lastProgressPosition;
   private int ticksWithoutProgress;
-  private int nextAttemptTick;
+  private int idleSinceTick;
+  private int lastIdleCheckTick;
 
   public MoveBackToHomeGoal(T easyNPCEntity, double speedModifier, float stopDistance) {
-    this(easyNPCEntity, speedModifier, stopDistance, DEFAULT_INTERVAL);
-  }
-
-  public MoveBackToHomeGoal(
-      T easyNPCEntity, double speedModifier, float stopDistance, int interval) {
     this.stopDistance = stopDistance;
     this.speedModifier = speedModifier;
-    this.interval = interval;
     this.navigationData = easyNPCEntity.getEasyNPCNavigationData();
     this.mob = easyNPCEntity.getMob();
     this.canJump = this.navigationData.canJump();
@@ -67,17 +61,29 @@ public class MoveBackToHomeGoal<T extends EasyNPC<?>> extends Goal {
 
   @Override
   public boolean canUse() {
-    if (this.mob.isVehicle()
-        || this.mob.tickCount < this.nextAttemptTick
-        || this.mob.getRandom().nextInt(reducedTickDelay(this.interval)) != 0
-        || this.navigationData == null
+    if (!this.hasBeenIdleLongEnough()
+        || this.mob.isVehicle()
         || !this.navigationData.hasHomePosition()) {
       return false;
     }
 
+    this.idleSinceTick = this.mob.tickCount;
     this.homeTargetPos =
         GroundTargetResolver.resolveGroundTarget(this.mob, this.navigationData.getHomePosition());
     return !this.reachedHome();
+  }
+
+  private boolean hasBeenIdleLongEnough() {
+    int tickCount = this.mob.tickCount;
+    boolean noOtherGoalActiveSinceLastCheck =
+        tickCount - this.lastIdleCheckTick <= MAX_IDLE_CHECK_GAP_TICKS;
+    this.lastIdleCheckTick = tickCount;
+    if (!noOtherGoalActiveSinceLastCheck || !this.mob.getNavigation().isDone()) {
+      this.idleSinceTick = tickCount;
+      return false;
+    }
+
+    return tickCount - this.idleSinceTick >= IDLE_TICKS_BEFORE_RETURN;
   }
 
   @Override
@@ -87,9 +93,9 @@ public class MoveBackToHomeGoal<T extends EasyNPC<?>> extends Goal {
 
   @Override
   public boolean canContinueToUse() {
-    return !this.mob.getNavigation().isDone()
+    return (this.jumpMoveControl != null || !this.mob.getNavigation().isDone())
         && !this.mob.isVehicle()
-        && this.ticksWithoutProgress < TICKS_WITHOUT_PROGRESS_LIMIT
+        && this.ticksWithoutProgress < this.getTicksWithoutProgressLimit()
         && !this.reachedHome();
   }
 
@@ -97,13 +103,12 @@ public class MoveBackToHomeGoal<T extends EasyNPC<?>> extends Goal {
   public void start() {
     this.ticksWithoutProgress = 0;
     this.lastProgressPosition = this.mob.position();
+    this.jumpMoveControl =
+        this.canJump && this.mob.getMoveControl() instanceof JumpEasyNPCMoveControl moveControl
+            ? moveControl
+            : null;
 
-    if (this.canJump
-        && this.mob.getMoveControl() instanceof JumpEasyNPCMoveControl jumpMoveControl) {
-      double dx = this.homeTargetPos.getX() + 0.5 - this.mob.getX();
-      double dz = this.homeTargetPos.getZ() + 0.5 - this.mob.getZ();
-      jumpMoveControl.setDirection((float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F, false);
-      jumpMoveControl.setWantedMovement(this.speedModifier);
+    if (this.jumpMoveControl != null) {
       return;
     }
 
@@ -113,8 +118,22 @@ public class MoveBackToHomeGoal<T extends EasyNPC<?>> extends Goal {
     }
   }
 
+  private int getTicksWithoutProgressLimit() {
+    return this.jumpMoveControl != null
+        ? JumpEasyNPCMoveControl.MAX_TICKS_PER_JUMP
+        : TICKS_WITHOUT_PROGRESS_LIMIT;
+  }
+
   @Override
   public void tick() {
+    if (this.jumpMoveControl != null) {
+      this.jumpMoveControl.jumpTowards(
+          this.homeTargetPos.getX() + 0.5D,
+          this.homeTargetPos.getZ() + 0.5D,
+          this.speedModifier,
+          false);
+    }
+
     Vec3 position = this.mob.position();
     if (position.distanceToSqr(this.lastProgressPosition) > PROGRESS_DISTANCE * PROGRESS_DISTANCE) {
       this.lastProgressPosition = position;
@@ -127,15 +146,13 @@ public class MoveBackToHomeGoal<T extends EasyNPC<?>> extends Goal {
 
   @Override
   public void stop() {
-    if (!this.reachedHome()) {
-      this.nextAttemptTick = this.mob.tickCount + RETRY_DELAY_TICKS;
-    }
+    this.idleSinceTick = this.mob.tickCount;
     this.mob.getNavigation().stop();
     super.stop();
   }
 
   private boolean reachedHome() {
-    if (this.navigationData == null || !this.navigationData.hasHomePosition()) {
+    if (!this.navigationData.hasHomePosition()) {
       return true;
     }
 
@@ -149,7 +166,17 @@ public class MoveBackToHomeGoal<T extends EasyNPC<?>> extends Goal {
       return false;
     }
 
-    return Math.abs(blockPos.getY() - position.y)
-        <= Math.max(this.stopDistance, MIN_VERTICAL_ARRIVAL_DISTANCE);
+    return this.hasHeightSetByMovementSettings()
+        || Math.abs(blockPos.getY() - position.y)
+            <= Math.max(this.stopDistance, MIN_VERTICAL_ARRIVAL_DISTANCE);
+  }
+
+  private boolean hasHeightSetByMovementSettings() {
+    if (this.navigationData.canFly()) {
+      return this.navigationData.getHoverHeight() > 0.0D
+          || this.navigationData.getMinHoverHeight() > 0.0D;
+    }
+
+    return this.navigationData.canSwim() && this.navigationData.hasSwimDepthLimit();
   }
 }

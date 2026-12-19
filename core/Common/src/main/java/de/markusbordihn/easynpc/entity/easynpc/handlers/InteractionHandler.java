@@ -83,7 +83,7 @@ public class InteractionHandler {
               TextComponent.getTranslatedText(
                   "armourers_workshop.no_support",
                   skinData.getSkinModel().name(),
-                  easyNPC.toString()));
+                  easyNPC.getEntity().getName().getString()));
         }
       } else {
         log.debug(

@@ -92,7 +92,7 @@ public class ShoulderObjective extends Command {
       return sendFailureMessage(
           context,
           "Sitting on the owner's shoulder is disabled for "
-              + easyNPC
+              + nameOf(easyNPC)
               + ", enable it first with /easy_npc shoulder enable!");
     }
 
@@ -109,7 +109,7 @@ public class ShoulderObjective extends Command {
     return sendSuccessMessage(
         context,
         "Owner shoulder objective for "
-            + easyNPC
+            + nameOf(easyNPC)
             + " set to start distance "
             + startDistance
             + ", cooldown "

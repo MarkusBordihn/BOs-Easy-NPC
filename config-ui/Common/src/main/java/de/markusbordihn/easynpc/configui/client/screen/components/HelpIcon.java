@@ -19,27 +19,16 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.network.components.TextComponent;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.narration.NarratedElementType;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
-public class HelpIcon extends AbstractWidget {
+public class HelpIcon extends LabelIcon {
 
-  private static final int DEFAULT_SIZE = 12;
   private static final int SPRITE_X = 105;
-  // The sprite sheet has the green (highlight) variant on top and the gray variant below it.
-  // The muted gray variant is the resting state; hovering switches to the green highlight.
-  private static final int SPRITE_Y_HOVER = 81;
-  private static final int SPRITE_Y = SPRITE_Y_HOVER + DEFAULT_SIZE;
+  private static final int SPRITE_Y = 81;
 
   public HelpIcon(int left, int top, Component tooltip) {
-    super(left, top, DEFAULT_SIZE, DEFAULT_SIZE, Component.empty());
-    this.setTooltip(Tooltip.create(tooltip));
+    super(left, top, SPRITE_X, SPRITE_Y, tooltip);
   }
 
   public HelpIcon(int left, int top, String tooltipTranslationKey) {
@@ -47,24 +36,7 @@ public class HelpIcon extends AbstractWidget {
   }
 
   @Override
-  protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    guiGraphics.blit(
-        Constants.TEXTURE_CONFIGURATION,
-        this.getX(),
-        this.getY(),
-        SPRITE_X,
-        this.isHovered() ? SPRITE_Y_HOVER : SPRITE_Y,
-        this.width,
-        this.height);
-  }
-
-  @Override
-  protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-    narrationElementOutput.add(NarratedElementType.HINT, this.getMessage());
-  }
-
-  @Override
-  public boolean mouseClicked(double mouseX, double mouseY, int button) {
-    return false;
+  protected boolean usesActiveSprite() {
+    return this.isHovered();
   }
 }

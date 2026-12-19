@@ -21,9 +21,11 @@ package de.markusbordihn.easynpc.data.dialog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -71,6 +73,37 @@ class DialogOptionsDataTest {
     assertEquals(original.avatarLeft(), loaded.avatarLeft());
     assertEquals(original.avatarScale(), loaded.avatarScale());
     assertEquals(original.buttonConditionMode(), loaded.buttonConditionMode());
+  }
+
+  @Test
+  @DisplayName("Should round-trip avatar type, source and side and omit them when default")
+  void testAvatarAppearanceRoundTrip() {
+    DialogOptionsData original =
+        new DialogOptionsData(
+            true,
+            true,
+            true,
+            null,
+            null,
+            null,
+            DialogButtonConditionMode.LOCK,
+            DialogAvatarType.ITEM,
+            ResourceLocation.withDefaultNamespace("diamond"),
+            DialogAvatarSide.RIGHT);
+    DialogOptionsData loaded = DialogOptionsData.load(original.createTag());
+
+    assertEquals(original, loaded);
+    assertFalse(loaded.isDefault());
+
+    CompoundTag legacyTag = DialogOptionsData.DEFAULT.createTag();
+    assertFalse(legacyTag.contains(DialogOptionsData.DATA_AVATAR_TYPE_TAG));
+    assertFalse(legacyTag.contains(DialogOptionsData.DATA_AVATAR_SOURCE_TAG));
+    assertFalse(legacyTag.contains(DialogOptionsData.DATA_AVATAR_SIDE_TAG));
+
+    DialogOptionsData legacy = DialogOptionsData.load(legacyTag);
+    assertEquals(DialogAvatarType.ENTITY, legacy.avatarType());
+    assertNull(legacy.avatarSource());
+    assertEquals(DialogAvatarSide.LEFT, legacy.avatarSide());
   }
 
   @Test

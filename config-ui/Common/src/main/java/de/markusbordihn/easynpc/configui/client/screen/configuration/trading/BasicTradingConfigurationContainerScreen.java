@@ -86,7 +86,7 @@ public class BasicTradingConfigurationContainerScreen<T extends ConfigurationMen
     this.resetsEveryMinEditBox.setMaxLength(3);
     this.resetsEveryMinEditBox.setValue(tradingDataSet.getResetsEveryMin() + "");
     this.resetsEveryMinEditBox.setResponder(this::onResetsEveryMinEditBoxChanged);
-    this.resetsEveryMinEditBox.setFilter(ValueUtils::isPositiveNumericValueOrZero);
+    this.resetsEveryMinEditBox.setFilter(ValueUtils::isPositiveNumericInput);
     this.addRenderableWidget(this.resetsEveryMinEditBox);
 
     this.maxUsesEditBox =
@@ -98,7 +98,6 @@ public class BasicTradingConfigurationContainerScreen<T extends ConfigurationMen
     this.maxUsesEditBox.setMaxLength(4);
     this.maxUsesEditBox.setValue(tradingDataSet.getMaxUses() + "");
     this.maxUsesEditBox.setResponder(this::onMaxUsesEditBoxChanged);
-    this.maxUsesEditBox.setFilter(ValueUtils::isPositiveNumericValueOrZero);
     this.addRenderableWidget(this.maxUsesEditBox);
 
     this.rewardExpEditBox =
@@ -110,7 +109,7 @@ public class BasicTradingConfigurationContainerScreen<T extends ConfigurationMen
     this.rewardExpEditBox.setMaxLength(3);
     this.rewardExpEditBox.setValue(tradingDataSet.getRewardedXP() + "");
     this.rewardExpEditBox.setResponder(this::onRewardExpEditBoxChanged);
-    this.rewardExpEditBox.setFilter(ValueUtils::isPositiveNumericValueOrZero);
+    this.rewardExpEditBox.setFilter(ValueUtils::isPositiveNumericInput);
     this.addRenderableWidget(this.rewardExpEditBox);
 
     this.addRenderableWidget(

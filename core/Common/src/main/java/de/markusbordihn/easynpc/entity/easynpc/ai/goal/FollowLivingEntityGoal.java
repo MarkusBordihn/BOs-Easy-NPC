@@ -45,9 +45,12 @@ public class FollowLivingEntityGoal extends Goal {
 
   private static final int COMBAT_COOLDOWN_DURATION = 3 * 20;
   private static final int PATH_RECALCULATION_DELAY = 10;
-  private static final int PATH_FAILURE_COOLDOWN_TICKS = 20;
   private static final int TELEPORT_ATTEMPTS = 10;
   private static final float NO_DISTANCE_LIMIT = 0.0F;
+  private static final double PROGRESS_DISTANCE = 0.5D;
+  public static final float RESUME_DISTANCE_MARGIN = 2.0F;
+  public static final int TICKS_WITHOUT_PROGRESS_LIMIT = 40;
+  public static final int UNREACHABLE_RETRY_TICKS = 60;
 
   private final EasyNPC<?> easyNPC;
   private final Mob mob;
@@ -55,6 +58,7 @@ public class FollowLivingEntityGoal extends Goal {
   private final Supplier<LivingEntity> targetSupplier;
   private final double speedModifier;
   private final float stopDistance;
+  private final float resumeDistance;
   private final float maxFollowDistance;
   private final float teleportDistance;
   private final Vec3 followOffset;
@@ -62,8 +66,15 @@ public class FollowLivingEntityGoal extends Goal {
   private final LevelReader level;
   private float oldWaterCost;
   private int timeToRecalcPath;
+  private boolean hasPathToTarget;
+  private JumpEasyNPCMoveControl jumpMoveControl;
   private int combatCooldownTicks = 0;
-  private int pathFailureCooldownTicks = 0;
+  private boolean isMovingToTarget;
+  private double closestDistanceToTarget;
+  private Vec3 targetPositionAtLastProgress;
+  private int ticksWithoutProgress;
+  private Vec3 unreachableTargetPosition;
+  private int unreachableRetryTicks;
   private LivingEntity livingEntity;
 
   public FollowLivingEntityGoal(
@@ -101,6 +112,7 @@ public class FollowLivingEntityGoal extends Goal {
     this.targetSupplier = targetSupplier;
     this.speedModifier = speedModifier;
     this.stopDistance = stopDistance;
+    this.resumeDistance = stopDistance + RESUME_DISTANCE_MARGIN;
     this.maxFollowDistance =
         maxFollowDistance > stopDistance ? maxFollowDistance : NO_DISTANCE_LIMIT;
     this.teleportDistance = teleportDistance;
@@ -149,11 +161,6 @@ public class FollowLivingEntityGoal extends Goal {
       return false;
     }
 
-    if (this.pathFailureCooldownTicks > 0) {
-      this.pathFailureCooldownTicks--;
-      return false;
-    }
-
     this.livingEntity = this.targetSupplier.get();
     if (this.livingEntity == null || !this.livingEntity.isAlive() || !this.mob.isAlive()) {
       return false;
@@ -164,32 +171,89 @@ public class FollowLivingEntityGoal extends Goal {
       return false;
     }
 
-    double distanceSq = this.distanceToTargetSqr();
-    if (distanceSq <= this.stopDistance * this.stopDistance) {
-      return false;
-    }
-
-    return this.maxFollowDistance <= NO_DISTANCE_LIMIT
-        || distanceSq < this.maxFollowDistance * this.maxFollowDistance;
+    return this.isWithinMaxFollowDistance();
   }
 
   @Override
   public boolean canContinueToUse() {
-    if (this.isOnCombatCooldown()) {
+    if (this.isOnCombatCooldown()
+        || this.livingEntity == null
+        || !this.livingEntity.isAlive()
+        || this.livingEntity.level() != this.mob.level()
+        || this.livingEntity != this.targetSupplier.get()) {
       return false;
     }
 
-    if (this.livingEntity == null || this.livingEntity.level() != this.mob.level()) {
+    return this.isWithinMaxFollowDistance();
+  }
+
+  @Override
+  public boolean requiresUpdateEveryTick() {
+    return true;
+  }
+
+  public boolean isMovingToTarget() {
+    return this.isMovingToTarget;
+  }
+
+  private void startMovingToTarget(double distance, Vec3 targetPosition) {
+    this.isMovingToTarget = true;
+    this.timeToRecalcPath = 0;
+    this.unreachableTargetPosition = null;
+    this.closestDistanceToTarget = distance;
+    this.targetPositionAtLastProgress = targetPosition;
+    this.ticksWithoutProgress = 0;
+  }
+
+  private void stopMovingToTarget(Vec3 unreachableTargetPosition) {
+    this.unreachableTargetPosition = unreachableTargetPosition;
+    this.unreachableRetryTicks = UNREACHABLE_RETRY_TICKS;
+    if (this.isMovingToTarget) {
+      this.isMovingToTarget = false;
+      this.mob.getNavigation().stop();
+    }
+  }
+
+  private boolean waitsForTarget(double distance, Vec3 targetPosition) {
+    if (this.unreachableTargetPosition == null) {
+      return distance <= this.resumeDistance;
+    }
+
+    return --this.unreachableRetryTicks > 0
+        && this.unreachableTargetPosition.distanceTo(targetPosition) <= RESUME_DISTANCE_MARGIN;
+  }
+
+  private boolean hasStoppedGettingCloser(double distance, Vec3 targetPosition) {
+    if (distance < this.closestDistanceToTarget - PROGRESS_DISTANCE
+        || this.targetPositionAtLastProgress.distanceTo(targetPosition) > PROGRESS_DISTANCE) {
+      this.closestDistanceToTarget = distance;
+      this.targetPositionAtLastProgress = targetPosition;
+      this.ticksWithoutProgress = 0;
       return false;
     }
 
-    return !this.mob.getNavigation().isDone()
-        && this.distanceToTargetSqr() > this.stopDistance * this.stopDistance;
+    int ticksWithoutProgressLimit =
+        this.jumpMoveControl != null
+            ? JumpEasyNPCMoveControl.MAX_TICKS_PER_JUMP
+            : TICKS_WITHOUT_PROGRESS_LIMIT;
+    return ++this.ticksWithoutProgress >= ticksWithoutProgressLimit;
+  }
+
+  private boolean isWithinMaxFollowDistance() {
+    return this.maxFollowDistance <= NO_DISTANCE_LIMIT
+        || this.distanceToTargetSqr() < this.maxFollowDistance * this.maxFollowDistance;
   }
 
   @Override
   public void start() {
     this.timeToRecalcPath = 0;
+    this.isMovingToTarget = false;
+    this.unreachableTargetPosition = null;
+    this.jumpMoveControl =
+        this.navigationData.canJump()
+                && this.mob.getMoveControl() instanceof JumpEasyNPCMoveControl moveControl
+            ? moveControl
+            : null;
     if (this.mob instanceof PathfinderMob pathfinderMob) {
       this.oldWaterCost = pathfinderMob.getPathfindingMalus(PathType.WATER);
       pathfinderMob.setPathfindingMalus(PathType.WATER, 0.0F);
@@ -207,48 +271,55 @@ public class FollowLivingEntityGoal extends Goal {
   @Override
   public void tick() {
     this.mob.getLookControl().setLookAt(this.livingEntity, 10.0F, this.mob.getMaxHeadXRot());
-    if (--this.timeToRecalcPath > 0) {
+    Vec3 targetPosition = this.getTargetPosition();
+    double distance = this.mob.position().distanceTo(targetPosition);
+    if (distance <= this.stopDistance) {
+      this.stopMovingToTarget(null);
       return;
     }
 
-    this.timeToRecalcPath = this.adjustedTickDelay(PATH_RECALCULATION_DELAY);
+    boolean shouldTeleport =
+        this.teleportDistance > NO_DISTANCE_LIMIT && distance >= this.teleportDistance;
+    if (!this.isMovingToTarget) {
+      if (!shouldTeleport && this.waitsForTarget(distance, targetPosition)) {
+        return;
+      }
+      this.startMovingToTarget(distance, targetPosition);
+    } else if (!shouldTeleport && this.hasStoppedGettingCloser(distance, targetPosition)) {
+      this.stopMovingToTarget(targetPosition);
+      return;
+    }
+
     if (this.mob.isLeashed() || this.mob.isPassenger()) {
       return;
     }
 
-    Vec3 targetPosition = this.getTargetPosition();
-    if (this.teleportDistance > NO_DISTANCE_LIMIT
-        && this.mob.position().distanceToSqr(targetPosition)
-            >= this.teleportDistance * this.teleportDistance) {
-      this.teleportTo(targetPosition);
-      return;
+    if (--this.timeToRecalcPath <= 0) {
+      this.timeToRecalcPath = PATH_RECALCULATION_DELAY;
+      if (shouldTeleport) {
+        this.teleportTo(targetPosition);
+        return;
+      }
+
+      this.hasPathToTarget = this.jumpMoveControl == null && this.startPathTo(targetPosition);
     }
 
-    if (this.navigationData.canJump()
-        && this.mob.getMoveControl() instanceof JumpEasyNPCMoveControl jumpMoveControl) {
-      double dx = targetPosition.x - this.mob.getX();
-      double dz = targetPosition.z - this.mob.getZ();
-      jumpMoveControl.setDirection((float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F, false);
-      jumpMoveControl.setWantedMovement(this.speedModifier);
-      return;
-    }
-
-    if (this.mob
-        .getNavigation()
-        .moveTo(targetPosition.x, targetPosition.y, targetPosition.z, this.speedModifier)) {
-      return;
-    }
-
-    if (this.navigationData.canFly()) {
+    if (this.jumpMoveControl != null) {
+      this.jumpMoveControl.jumpTowards(
+          targetPosition.x, targetPosition.z, this.speedModifier, false);
+    } else if (!this.hasPathToTarget && this.navigationData.canFly()) {
       // A flying NPC regularly has no path through open air, so steer it directly instead.
       this.mob
           .getMoveControl()
           .setWantedPosition(
               targetPosition.x, targetPosition.y, targetPosition.z, this.speedModifier);
-      return;
     }
+  }
 
-    this.pathFailureCooldownTicks = PATH_FAILURE_COOLDOWN_TICKS;
+  private boolean startPathTo(Vec3 targetPosition) {
+    return this.mob
+        .getNavigation()
+        .moveTo(targetPosition.x, targetPosition.y, targetPosition.z, this.speedModifier);
   }
 
   private void followIntoTargetDimension() {

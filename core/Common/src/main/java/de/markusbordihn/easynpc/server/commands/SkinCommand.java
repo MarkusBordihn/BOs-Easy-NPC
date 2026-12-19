@@ -134,11 +134,11 @@ public class SkinCommand extends Command {
 
     if (!SkinHandler.setSkin(easyNPC, SkinDataEntry.createDefaultSkin(variant))) {
       return sendFailureMessage(
-          context, "Failed to set skin variant " + variant + " for EasyNPC " + easyNPC);
+          context, "Failed to set skin variant " + variant + " for EasyNPC " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "Successfully set skin variant " + variant + " for EasyNPC " + easyNPC);
+        context, "Successfully set skin variant " + variant + " for EasyNPC " + nameOf(easyNPC));
   }
 
   private static int setCustomSkin(

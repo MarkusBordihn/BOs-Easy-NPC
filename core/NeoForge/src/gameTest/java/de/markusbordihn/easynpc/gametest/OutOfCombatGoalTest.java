@@ -47,8 +47,51 @@ public class OutOfCombatGoalTest {
   }
 
   @GameTest(template = "easy_npc:gametest.3x3x3")
-  public void testMoveBackToHomeGoalWaitsBeforeRetry(GameTestHelper helper) {
-    OutOfCombatGoalTestHelper.assertMoveBackToHomeGoalWaitsBeforeRetry(helper, humanoid());
+  public void testMoveBackToHomeGoalWaitsForIdleTime(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertMoveBackToHomeGoalWaitsForIdleTime(helper, humanoid());
+    helper.succeed();
+  }
+
+  @GameTest(template = "easy_npc:gametest.3x3x3")
+  public void testFollowGoalWaitsBetweenStopAndResumeDistance(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertFollowGoalWaitsBetweenStopAndResumeDistance(
+        helper, humanoid());
+    helper.succeed();
+  }
+
+  @GameTest(template = "easy_npc:gametest.3x3x3")
+  public void testFollowGoalWaitsWhileTargetIsUnreachable(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertFollowGoalWaitsWhileTargetIsUnreachable(helper, humanoid());
+    helper.succeed();
+  }
+
+  @GameTest(template = "easy_npc:gametest.3x3x3", timeoutTicks = 300)
+  public void testFollowerClimbsStepAfterJumpIsEnabledAgain(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertFollowerClimbsStepAfterJumpIsEnabledAgain(helper, humanoid());
+  }
+
+  @GameTest(template = "easy_npc:gametest.3x3x3")
+  public void testMoveBackToHomeIgnoresHeightOnlyWithHoverHeight(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertMoveBackToHomeIgnoresHeightOnlyWithHoverHeight(
+        helper, humanoid());
+    helper.succeed();
+  }
+
+  @GameTest(template = "easy_npc:gametest.3x3x3")
+  public void testWalkingMoveControlTurnsInSmallSteps(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertWalkingMoveControlTurnsInSmallSteps(helper, humanoid());
+    helper.succeed();
+  }
+
+  @GameTest(template = "easy_npc:gametest.3x3x3")
+  public void testFollowGoalEndsWhenAnotherTargetIsCloser(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertFollowGoalEndsWhenAnotherTargetIsCloser(helper, humanoid());
+    helper.succeed();
+  }
+
+  @GameTest(template = "easy_npc:gametest.3x3x3")
+  public void testJumpingNPCKeepsJumpingTowardsItsTarget(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertJumpingNPCKeepsJumpingTowardsItsTarget(helper, slime());
     helper.succeed();
   }
 

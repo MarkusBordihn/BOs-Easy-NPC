@@ -123,11 +123,11 @@ public class FollowObjective extends Command {
 
     if (!EasyNPCObjectiveHandler.removeObjective(easyNPC, objectiveType)) {
       return sendFailureMessage(
-          context, "Error removing follow objective " + objectiveType + " for " + easyNPC);
+          context, "Error removing follow objective " + objectiveType + " for " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "Removed follow objective " + objectiveType + " for " + easyNPC);
+        context, "Removed follow objective " + objectiveType + " for " + nameOf(easyNPC));
   }
 
   public static int list(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -136,7 +136,7 @@ public class FollowObjective extends Command {
       return Command.FAILURE;
     }
 
-    sendSuccessMessage(context, "Follow objectives for " + easyNPC + ":");
+    sendSuccessMessage(context, "Follow objectives for " + nameOf(easyNPC) + ":");
     objectiveData
         .getObjectiveEntry(ObjectiveType.FOLLOW_OWNER)
         .ifPresent(objective ->
@@ -176,7 +176,7 @@ public class FollowObjective extends Command {
       return sendFailureMessage(context, "Error adding or updating follow owner objective!");
     }
 
-    return sendSuccessMessage(context, "Follow owner objective added for " + easyNPC);
+    return sendSuccessMessage(context, "Follow owner objective added for " + nameOf(easyNPC));
   }
 
   public static int setFollowPlayer(
@@ -194,7 +194,10 @@ public class FollowObjective extends Command {
 
     return sendSuccessMessage(
         context,
-        "Follow player " + serverPlayer.getName().getString() + " objective added for " + easyNPC);
+        "Follow player "
+            + serverPlayer.getName().getString()
+            + " objective added for "
+            + nameOf(easyNPC));
   }
 
   public static int setFollowNearestPlayer(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -208,7 +211,8 @@ public class FollowObjective extends Command {
           context, "Error adding or updating follow nearest player objective!");
     }
 
-    return sendSuccessMessage(context, "Follow nearest player objective added for " + easyNPC);
+    return sendSuccessMessage(
+        context, "Follow nearest player objective added for " + nameOf(easyNPC));
   }
 
   public static int setFollowEntity(CommandSourceStack context, EasyNPC<?> easyNPC, Entity entity) {
@@ -230,7 +234,10 @@ public class FollowObjective extends Command {
 
     return sendSuccessMessage(
         context,
-        "Follow entity " + entity.getName().getString() + " objective added for " + easyNPC);
+        "Follow entity "
+            + entity.getName().getString()
+            + " objective added for "
+            + nameOf(easyNPC));
   }
 
   private static ObjectiveDataCapable<?> getObjectiveData(

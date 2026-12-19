@@ -179,10 +179,11 @@ public class RenderCommand extends Command {
 
     if (!RenderHandler.setRenderType(easyNPC, renderType)) {
       return sendFailureMessage(
-          context, "Failed to set render type " + renderType + " for EasyNPC " + easyNPC);
+          context, "Failed to set render type " + renderType + " for EasyNPC " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Set render type " + renderType + " for EasyNPC " + easyNPC);
+    return sendSuccessMessage(
+        context, "Set render type " + renderType + " for EasyNPC " + nameOf(easyNPC));
   }
 
   private static int setRenderEntityType(
@@ -200,12 +201,19 @@ public class RenderCommand extends Command {
 
     if (!RenderHandler.setRenderEntity(easyNPC, entityType)) {
       return sendFailureMessage(
-          context, "Failed to set render entity " + entityType + " for EasyNPC " + easyNPC);
+          context,
+          "Failed to set render entity "
+              + EntityType.getKey(entityType)
+              + " for EasyNPC "
+              + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
         context,
-        "Set render entity " + entityType + " for EasyNPC with UUID " + easyNPC.getEntityUUID());
+        "Set render entity "
+            + EntityType.getKey(entityType)
+            + " for EasyNPC with UUID "
+            + easyNPC.getEntityUUID());
   }
 
   private static int setRenderEntityModel(
@@ -223,7 +231,7 @@ public class RenderCommand extends Command {
 
     if (!RenderHandler.setRenderEntityModel(easyNPC, speciesId)) {
       return sendFailureMessage(
-          context, "Failed to set species " + speciesId + " for EasyNPC " + easyNPC);
+          context, "Failed to set species " + speciesId + " for EasyNPC " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
@@ -246,11 +254,12 @@ public class RenderCommand extends Command {
 
     if (!ModelTextureAPI.setTexture(easyNPC, slot, texture, blend)) {
       return sendFailureMessage(
-          context, "Failed to set texture " + texture + " for slot " + slot + " of " + easyNPC);
+          context,
+          "Failed to set texture " + texture + " for slot " + slot + " of " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "Set texture " + texture + " for slot " + slot + " of EasyNPC " + easyNPC);
+        context, "Set texture " + texture + " for slot " + slot + " of EasyNPC " + nameOf(easyNPC));
   }
 
   private static int clearTexture(CommandSourceStack context, EasyNPC<?> easyNPC, String slot) {
@@ -260,11 +269,11 @@ public class RenderCommand extends Command {
 
     if (!ModelTextureAPI.clearTexture(easyNPC, slot)) {
       return sendFailureMessage(
-          context, "No texture set for slot " + slot + " of EasyNPC " + easyNPC);
+          context, "No texture set for slot " + slot + " of EasyNPC " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "Cleared texture for slot " + slot + " of EasyNPC " + easyNPC);
+        context, "Cleared texture for slot " + slot + " of EasyNPC " + nameOf(easyNPC));
   }
 
   private static int clearTextures(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -273,10 +282,10 @@ public class RenderCommand extends Command {
     }
 
     if (!ModelTextureAPI.clearTextures(easyNPC)) {
-      return sendFailureMessage(context, "No textures set for EasyNPC " + easyNPC);
+      return sendFailureMessage(context, "No textures set for EasyNPC " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Cleared all textures for EasyNPC " + easyNPC);
+    return sendSuccessMessage(context, "Cleared all textures for EasyNPC " + nameOf(easyNPC));
   }
 
   private static int queryTextures(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -291,7 +300,7 @@ public class RenderCommand extends Command {
 
     ModelTextureSetting textureSetting = ModelTextureAPI.getTextureSetting(easyNPC);
     if (textureSetting.isEmpty()) {
-      return sendSuccessMessage(context, "No texture override set for EasyNPC " + easyNPC);
+      return sendSuccessMessage(context, "No texture override set for EasyNPC " + nameOf(easyNPC));
     }
 
     textureSetting

@@ -61,7 +61,7 @@ abstract class ClientTestBase {
         .withSuiteName(SUITE_NAME)
         .withWindowSize(1280, 720)
         .withGuiScale(2)
-        .withAllowedCommands("easy_npc_config_ui", "easy_npc", "armourers")
+        .withAllowedCommands("easy_npc_config_ui", "easy_npc", "armourers", "data")
         .withWorld()
         .withLayoutChecksOnScreenshot();
   }
@@ -83,8 +83,10 @@ abstract class ClientTestBase {
   }
 
   static void runCommandAndAwaitFeedback(String command, String expectedFeedback) {
-    client.closeScreen();
-    client.await(Until.noScreen());
+    if (!client.checkState(Until.noScreen()).passed()) {
+      client.closeScreen();
+      client.await(Until.noScreen());
+    }
     client.clearChat();
     try (TemporaryChange commandFeedback =
         client.setGameRule(SEND_COMMAND_FEEDBACK_GAME_RULE, true)) {

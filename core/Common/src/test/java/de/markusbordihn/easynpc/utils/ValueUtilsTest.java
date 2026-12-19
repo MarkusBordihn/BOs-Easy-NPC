@@ -153,6 +153,18 @@ class ValueUtilsTest {
   }
 
   @ParameterizedTest
+  @ValueSource(strings = {"", "-", "-5", "5"})
+  void testIsNumericInput_valid(String value) {
+    assertTrue(ValueUtils.isNumericInput(value));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"--", "5-", "abc"})
+  void testIsNumericInput_invalid(String value) {
+    assertFalse(ValueUtils.isNumericInput(value));
+  }
+
+  @ParameterizedTest
   @NullAndEmptySource
   void testValidationMethods_nullHandling(String value) {
     assertFalse(ValueUtils.isDegreeValue(value));

@@ -21,11 +21,9 @@ package de.markusbordihn.easynpc.clienttest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.GameClient.TemporaryChange;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.CompareOptions;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Parameters;
-import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Weather;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureCrop;
 import java.time.Duration;
 import java.util.Locale;
@@ -40,7 +38,6 @@ class HiddenModelPartsWhileWalkingClientTest extends ClientTestBase {
   private static final int PLATFORM_Y = 100;
   private static final int VIEW_Y = PLATFORM_Y + 1;
   private static final int PLAYER_STAND_Z = 10;
-  private static final long NOON_DAY_TIME = 6000;
   private static final long WALKWAY_LIGHTING_TICKS = 40;
   private static final double MID_WALK_DISTANCE = 6.0;
   private static final Duration WALK_TIMEOUT = Duration.ofSeconds(10);
@@ -112,22 +109,19 @@ class HiddenModelPartsWhileWalkingClientTest extends ClientTestBase {
   @ValueSource(strings = {"DEFAULT", "NONE"})
   @DisplayName("Hidden head stays hidden while walking with a non-smart animation behavior")
   void hiddenHeadStaysHiddenWhileWalking(String animationBehavior) {
-    try (TemporaryChange noon = client.setDayTime(NOON_DAY_TIME);
-        TemporaryChange clearWeather = client.setWeather(Weather.CLEAR)) {
-      String emptyWalkwayFrame = retainEmptyWalkwayFrame();
-      double visibleHeadTopWidth =
-          walkingNPCTopWidthRatio(emptyWalkwayFrame, animationBehavior, "", "visible_head");
-      double hiddenHeadTopWidth =
-          walkingNPCTopWidthRatio(
-              emptyWalkwayFrame, animationBehavior, HIDDEN_HEAD_MODEL_DATA, "hidden_head");
+    String emptyWalkwayFrame = retainEmptyWalkwayFrame();
+    double visibleHeadTopWidth =
+        walkingNPCTopWidthRatio(emptyWalkwayFrame, animationBehavior, "", "visible_head");
+    double hiddenHeadTopWidth =
+        walkingNPCTopWidthRatio(
+            emptyWalkwayFrame, animationBehavior, HIDDEN_HEAD_MODEL_DATA, "hidden_head");
 
-      assertTrue(
-          hiddenHeadTopWidth >= visibleHeadTopWidth * MINIMUM_HIDDEN_HEAD_TOP_WIDTH_FACTOR,
-          animationBehavior
-              + " walking NPC with hidden head has a top width ratio of "
-              + hiddenHeadTopWidth
-              + ", with visible head "
-              + visibleHeadTopWidth);
-    }
+    assertTrue(
+        hiddenHeadTopWidth >= visibleHeadTopWidth * MINIMUM_HIDDEN_HEAD_TOP_WIDTH_FACTOR,
+        animationBehavior
+            + " walking NPC with hidden head has a top width ratio of "
+            + hiddenHeadTopWidth
+            + ", with visible head "
+            + visibleHeadTopWidth);
   }
 }

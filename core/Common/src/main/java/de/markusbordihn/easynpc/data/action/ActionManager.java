@@ -19,6 +19,7 @@
 
 package de.markusbordihn.easynpc.data.action;
 
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -62,8 +63,9 @@ public class ActionManager {
     return playerList.contains(serverPlayer);
   }
 
-  public static void removePlayer(Mob mob, ActionGroup actionGroup, ServerPlayer serverPlayer) {
-    if (mob == null || actionGroup == null || serverPlayer == null) {
+  public static void retainPlayers(
+      Mob mob, ActionGroup actionGroup, Collection<ServerPlayer> serverPlayers) {
+    if (mob == null || actionGroup == null || serverPlayers == null) {
       return;
     }
 
@@ -73,15 +75,8 @@ public class ActionManager {
     }
 
     HashSet<ServerPlayer> playerList = actionGroupPlayer.get(actionGroup);
-    if (playerList == null || !playerList.remove(serverPlayer)) {
-      return;
-    }
-
-    if (playerList.isEmpty()) {
-      actionGroupPlayer.remove(actionGroup);
-    }
-    if (actionGroupPlayer.isEmpty()) {
-      actionGroupPlayerMap.remove(mob);
+    if (playerList != null) {
+      playerList.retainAll(serverPlayers);
     }
   }
 

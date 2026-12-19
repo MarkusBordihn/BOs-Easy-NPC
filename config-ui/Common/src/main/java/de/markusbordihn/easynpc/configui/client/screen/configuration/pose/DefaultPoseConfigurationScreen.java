@@ -163,6 +163,7 @@ public class DefaultPoseConfigurationScreen<T extends ConfigurationMenu>
                 button -> {
                   NetworkMessageHandlerManager.getServerHandler()
                       .poseChange(this.getEasyNPCUUID(), Pose.STANDING);
+                  this.getEasyNPCEntity().setPose(Pose.STANDING);
                   this.modelData.setModelPose(ModelPose.VANILLA);
                   this.modelData.setModelPoseName("");
                   this.modelData.setModelPartRotation(new EnumMap<>(ModelPartType.class));

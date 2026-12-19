@@ -312,11 +312,11 @@ public class FactionCommand extends Command {
     }
 
     if (!FactionHandler.setFaction(easyNPC, factionName)) {
-      return sendFailureMessage(context, "Failed to set faction for " + easyNPC);
+      return sendFailureMessage(context, "Failed to set faction for " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "Faction of " + easyNPC + " was changed to '" + factionName + "'.");
+        context, "Faction of " + nameOf(easyNPC) + " was changed to '" + factionName + "'.");
   }
 
   private static int getNPCFaction(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -326,11 +326,11 @@ public class FactionCommand extends Command {
 
     FactionDataCapable<?> factionData = easyNPC.getEasyNPCFactionData();
     if (factionData == null || !factionData.hasFactionName()) {
-      return sendFailureMessage(context, "No faction assigned to " + easyNPC);
+      return sendFailureMessage(context, "No faction assigned to " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, easyNPC + " is member of faction '" + factionData.getFactionName() + "'.");
+        context, nameOf(easyNPC) + " is member of faction '" + factionData.getFactionName() + "'.");
   }
 
   private static int clearNPCFaction(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -339,9 +339,9 @@ public class FactionCommand extends Command {
     }
 
     if (!FactionHandler.removeFaction(easyNPC)) {
-      return sendFailureMessage(context, "Failed to remove faction from " + easyNPC);
+      return sendFailureMessage(context, "Failed to remove faction from " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Faction of " + easyNPC + " was removed.");
+    return sendSuccessMessage(context, "Faction of " + nameOf(easyNPC) + " was removed.");
   }
 }

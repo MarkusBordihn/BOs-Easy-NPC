@@ -102,6 +102,7 @@ public class GameTestRegistration {
         WaterStateAccessTest.class,
         RenderEntityTypeTest.class,
         ObjectiveApiTest.class,
+        AddonDataTest.class,
         AssistOwnerTest.class,
         ProjectileTest.class,
         SmartAttackTest.class,

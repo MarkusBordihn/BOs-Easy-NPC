@@ -47,6 +47,7 @@
   "entity.easy_npc.zombie_villager": "Aldeano Zombi",
   "entity.easy_npc.zombified_piglin": "Piglin zombificado",
   "item.easy_npc.custom_data_test": "Objeto de prueba de datos personalizados",
+  "item.easy_npc.easy_model_entities_npc_spawn_egg": "Generar Easy Model NPC",
   "item.easy_npc.easy_npc_preset": "Preajuste de NPC",
   "item.easy_npc.easy_npc_preset_empty": "Preajuste de NPC Vacío",
   "item.easy_npc.epic_fight_spawn_egg": "Huevo generador de Epic Fight %s",

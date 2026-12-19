@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.item;
 
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
+import de.markusbordihn.easynpc.entity.easynpc.npc.easymodelentities.EasyModelNPC;
 import de.markusbordihn.easynpc.handler.OwnerHandler;
 import de.markusbordihn.easynpc.network.components.TextComponent;
 import java.util.ArrayList;
@@ -53,6 +54,9 @@ import org.apache.logging.log4j.Logger;
 public class ModSpawnEggItem extends SpawnEggItem {
 
   public static final String SUFFIX = "_spawn_egg";
+  // The type name "Easy Model NPC" already contains the "NPC" of the generic spawn egg name.
+  private static final String EASY_MODEL_NPC_SPAWN_EGG =
+      Constants.ITEM_PREFIX + EasyModelNPC.ID + SUFFIX;
   protected static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
   private static final List<ModSpawnEggItem> SPAWN_EGG_ITEMS = new ArrayList<>();
   private final Supplier<? extends EntityType<? extends Mob>> typeSupplier;
@@ -81,7 +85,7 @@ public class ModSpawnEggItem extends SpawnEggItem {
   @Override
   public Component getName(ItemStack itemStack) {
     String descriptionId = this.getDescriptionId();
-    if (descriptionId.contains(SUFFIX)) {
+    if (descriptionId.contains(SUFFIX) && !descriptionId.equals(EASY_MODEL_NPC_SPAWN_EGG)) {
       return TextComponent.getTranslatedTextRaw(
           Constants.ITEM_PREFIX + "spawn_egg",
           TextComponent.getTranslatedTextRaw(

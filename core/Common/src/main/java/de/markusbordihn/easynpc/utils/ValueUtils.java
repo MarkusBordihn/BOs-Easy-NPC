@@ -96,6 +96,31 @@ public class ValueUtils {
     return text != null && (text.isEmpty() || (text.matches("^-?\\d+$")));
   }
 
+  public static boolean isNumericInput(String text) {
+    return isNumericValue(text) || "-".equals(text);
+  }
+
+  public static boolean isPositiveNumericInput(String text) {
+    return text != null && (text.isEmpty() || isPositiveNumericValueOrZero(text));
+  }
+
+  public static boolean isIncompleteNumber(String text, double min, double max) {
+    if (text == null || (text.startsWith("-") && min >= 0)) {
+      return false;
+    }
+
+    if (text.isEmpty() || text.equals("-")) {
+      return true;
+    }
+
+    if (!text.matches(SIGNED_DECIMAL_PATTERN)) {
+      return false;
+    }
+
+    double value = Double.parseDouble(text);
+    return text.startsWith("-") ? value > max : value < min;
+  }
+
   public static boolean isPositionValueInRange(String text, double min, double max) {
     return text != null
         && !text.isEmpty()

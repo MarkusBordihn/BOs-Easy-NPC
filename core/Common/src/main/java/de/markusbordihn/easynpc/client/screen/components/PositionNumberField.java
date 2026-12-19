@@ -34,6 +34,8 @@ public class PositionNumberField extends TextField {
       double minValue,
       double maxValue) {
     super(font, x, y, width, height, value);
-    this.setFilter(text -> ValueUtils.isPositionValueInRange(text, minValue, maxValue));
+    this.setFilter(text ->
+        ValueUtils.isPositionValueInRange(text, minValue, maxValue)
+            || ValueUtils.isIncompleteNumber(text, minValue, maxValue));
   }
 }

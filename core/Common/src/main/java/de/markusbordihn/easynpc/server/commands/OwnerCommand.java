@@ -31,8 +31,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 public class OwnerCommand extends Command {
-  private static final String EASY_NPC_PREFIX = "EasyNPC ";
-
   private OwnerCommand() {}
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
@@ -76,10 +74,12 @@ public class OwnerCommand extends Command {
     }
 
     if (!OwnerHandler.setOwner(easyNPC, serverPlayer)) {
-      return sendFailureMessage(context, "Failed to set owner for " + easyNPC);
+      return sendFailureMessage(context, "Failed to set owner for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Owner of " + easyNPC + " was changed to " + serverPlayer);
+    return sendSuccessMessage(
+        context,
+        "Owner of " + nameOf(easyNPC) + " was changed to " + serverPlayer.getName().getString());
   }
 
   private static int getOwner(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -92,9 +92,16 @@ public class OwnerCommand extends Command {
       return sendFailureMessageNoOwnerData(context, easyNPC);
     }
 
+    if (!ownerData.hasNPCOwner()) {
+      return sendSuccessMessage(context, nameOf(easyNPC) + " has no owner.");
+    }
+
+    String ownerName = ownerData.getNPCOwnerName();
     return sendSuccessMessage(
         context,
-        EASY_NPC_PREFIX + easyNPC.getEntityUUID() + " is owned by " + ownerData.getOwner());
+        nameOf(easyNPC)
+            + " is owned by "
+            + (ownerName.isEmpty() ? ownerData.getOwnerUUID() : ownerName));
   }
 
   private static int removeOwner(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -103,9 +110,9 @@ public class OwnerCommand extends Command {
     }
 
     if (!OwnerHandler.removeOwner(easyNPC)) {
-      return sendFailureMessage(context, "Failed to remove owner for " + easyNPC);
+      return sendFailureMessage(context, "Failed to remove owner for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Owner of " + easyNPC + " was removed.");
+    return sendSuccessMessage(context, "Owner of " + nameOf(easyNPC) + " was removed.");
   }
 }

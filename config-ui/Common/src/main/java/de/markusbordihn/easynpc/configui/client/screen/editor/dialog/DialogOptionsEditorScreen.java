@@ -28,22 +28,51 @@ import de.markusbordihn.easynpc.configui.client.screen.EditorScreen;
 import de.markusbordihn.easynpc.configui.client.screen.components.CancelButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
 import de.markusbordihn.easynpc.configui.client.screen.components.DialogButton;
+import de.markusbordihn.easynpc.configui.client.screen.components.LabelIcon;
 import de.markusbordihn.easynpc.configui.client.screen.components.SaveButton;
+import de.markusbordihn.easynpc.configui.client.screen.components.SelectBox;
+import de.markusbordihn.easynpc.configui.client.screen.components.SelectOption;
 import de.markusbordihn.easynpc.configui.menu.editor.EditorMenu;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
+import de.markusbordihn.easynpc.data.dialog.DialogAvatarSide;
+import de.markusbordihn.easynpc.data.dialog.DialogAvatarType;
 import de.markusbordihn.easynpc.data.dialog.DialogButtonConditionMode;
 import de.markusbordihn.easynpc.data.dialog.DialogDataEntry;
 import de.markusbordihn.easynpc.data.dialog.DialogOptionsData;
 import de.markusbordihn.easynpc.network.components.TextComponent;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Items;
 
 public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScreen<T> {
 
   private static final int SLIDER_WIDTH = 250;
   private static final int SLIDER_HEIGHT = 14;
+  private static final int SELECT_BOX_HEIGHT = 16;
+  private static final int LABEL_ICON_SPACE = 14;
+  private static final int LABEL_ICON_SPRITE_X = 132;
+  private static final int AVATAR_TYPE_ICON_SPRITE_Y = 0;
+  private static final int AVATAR_SIDE_ICON_SPRITE_Y = 24;
+  private static final int SEARCH_ICON_SPRITE_X = 93;
+  private static final int SEARCH_ICON_SPRITE_Y = 30;
+  private static final int HALF_SELECT_BOX_WIDTH = 150;
+  private static final int ICON_SELECT_BOX_WIDTH = HALF_SELECT_BOX_WIDTH - LABEL_ICON_SPACE;
+  private static final int FULL_SELECT_BOX_WIDTH = 304;
+  private static final int AVATAR_SCALE_TOP = 113;
+  private static final int AVATAR_TOP_TOP = 143;
+  private static final int AVATAR_LEFT_TOP = 173;
+  private static final int SLIDER_LABEL_OFFSET = 8;
 
   protected Button homeButton;
   protected Button dialogButton;
@@ -56,6 +85,15 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
   protected RangeSliderButton avatarScaleSlider;
   protected RangeSliderButton avatarTopSlider;
   protected RangeSliderButton avatarLeftSlider;
+  protected LabelIcon avatarTypeIcon;
+  protected LabelIcon avatarSideIcon;
+  protected LabelIcon avatarSourceIcon;
+  protected SelectBox<DialogAvatarType> avatarTypeSelectBox;
+  protected SelectBox<DialogAvatarSide> avatarSideSelectBox;
+  protected SelectBox<ResourceLocation> avatarSourceSelectBox;
+  private DialogAvatarType avatarTypeValue = DialogAvatarType.ENTITY;
+  private DialogAvatarSide avatarSideValue = DialogAvatarSide.LEFT;
+  private ResourceLocation avatarSourceValue;
   private boolean allowEscCloseValue = true;
   private boolean showCloseButtonValue = true;
   private boolean displayAvatarValue = true;
@@ -76,45 +114,140 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
         .openDialogEditor(this.getEasyNPCUUID(), this.getDialogUUID());
   }
 
-  private void setAvatarSlidersActive(boolean active) {
+  private static <E extends Enum<E>> List<SelectOption<E>> createOptions(
+      E[] values, String translationPrefix) {
+    return Arrays.stream(values)
+        .map(
+            value ->
+                SelectOption.of(
+                    TextComponent.getTranslatedConfigText(
+                            translationPrefix + value.name().toLowerCase(Locale.ROOT))
+                        .getString(),
+                    value))
+        .toList();
+  }
+
+  private static List<SelectOption<ResourceLocation>> getAvatarSourceOptions(
+      DialogAvatarType avatarType, ResourceLocation selectedAvatarSource) {
+    List<SelectOption<ResourceLocation>> avatarSourceOptions = new ArrayList<>();
+    if (avatarType == DialogAvatarType.TEXTURE) {
+      Minecraft.getInstance()
+          .getResourceManager()
+          .listResources("textures", texture -> texture.getPath().endsWith(".png"))
+          .keySet()
+          .stream()
+          .sorted(Comparator.comparing(ResourceLocation::toString))
+          .map(SelectOption::of)
+          .forEach(avatarSourceOptions::add);
+    } else if (avatarType == DialogAvatarType.ITEM) {
+      BuiltInRegistries.ITEM.keySet().stream()
+          .filter(item -> BuiltInRegistries.ITEM.get(item) != Items.AIR)
+          .sorted(Comparator.comparing(ResourceLocation::toString))
+          .map(
+              item ->
+                  SelectOption.of(
+                      item + " (" + BuiltInRegistries.ITEM.get(item).getDescription().getString()
+                          + ")",
+                      item))
+          .forEach(avatarSourceOptions::add);
+    }
+    if (selectedAvatarSource != null
+        && avatarSourceOptions.stream()
+            .noneMatch(option -> selectedAvatarSource.equals(option.value()))) {
+      avatarSourceOptions.add(0, SelectOption.of(selectedAvatarSource));
+    }
+    return avatarSourceOptions;
+  }
+
+  private static SelectOption<ResourceLocation> createCustomAvatarSourceOption(String searchText) {
+    ResourceLocation avatarSource = ResourceLocation.tryParse(searchText);
+    if (avatarSource == null || avatarSource.getPath().isEmpty()) {
+      return null;
+    }
+
+    return SelectOption.of(avatarSource);
+  }
+
+  private void setAvatarWidgetsActive(boolean active) {
     this.avatarScaleSlider.active = active;
     this.avatarTopSlider.active = active;
     this.avatarLeftSlider.active = active;
+    this.avatarTypeSelectBox.active = active;
+    this.avatarTypeIcon.active = active;
+    this.avatarSideSelectBox.active = active;
+    this.avatarSideIcon.active = active;
+    boolean hasAvatarSource = this.getCurrentAvatarType() != DialogAvatarType.ENTITY;
+    this.avatarSourceIcon.visible = hasAvatarSource;
+    this.avatarSourceIcon.active = active;
+    this.avatarSourceSelectBox.visible = hasAvatarSource;
+    this.avatarSourceSelectBox.active = active;
+  }
+
+  private void onAvatarTypeChanged(DialogAvatarType avatarType) {
+    this.avatarSourceSelectBox.setOptions(getAvatarSourceOptions(avatarType, null));
+    this.avatarSourceSelectBox.selectByValue(null);
+    this.setAvatarWidgetsActive(this.displayAvatarCheckbox.selected());
+  }
+
+  private DialogAvatarType getCurrentAvatarType() {
+    return Objects.requireNonNullElse(
+        this.avatarTypeSelectBox.getSelectedValue(), DialogAvatarType.ENTITY);
+  }
+
+  private DialogAvatarSide getCurrentAvatarSide() {
+    return Objects.requireNonNullElse(
+        this.avatarSideSelectBox.getSelectedValue(), DialogAvatarSide.LEFT);
+  }
+
+  private ResourceLocation getCurrentAvatarSource() {
+    if (this.getCurrentAvatarType() == DialogAvatarType.ENTITY) {
+      return null;
+    }
+
+    return this.avatarSourceSelectBox.getSelectedValue();
+  }
+
+  private boolean hasAvatarAppearanceChanged() {
+    return this.getCurrentAvatarType() != this.avatarTypeValue
+        || this.getCurrentAvatarSide() != this.avatarSideValue
+        || !Objects.equals(this.getCurrentAvatarSource(), this.avatarSourceValue);
+  }
+
+  private boolean haveAvatarSlidersChanged() {
+    return Math.round(this.avatarScaleSlider.getTargetValue()) != this.avatarScaleInitialValue
+        || Math.round(this.avatarTopSlider.getTargetValue()) != this.avatarTopInitialValue
+        || Math.round(this.avatarLeftSlider.getTargetValue()) != this.avatarLeftInitialValue;
+  }
+
+  private boolean hasChanged() {
+    return this.allowEscCloseCheckbox.selected() != this.allowEscCloseValue
+        || this.showCloseButtonCheckbox.selected() != this.showCloseButtonValue
+        || this.displayAvatarCheckbox.selected() != this.displayAvatarValue
+        || this.hideUnavailableButtonsCheckbox.selected() != this.hideUnavailableButtonsValue
+        || (this.displayAvatarCheckbox.selected() && this.haveAvatarSlidersChanged())
+        || this.hasAvatarAppearanceChanged();
   }
 
   private void saveDialogData() {
-    boolean currentAllowEscClose = this.allowEscCloseCheckbox.selected();
-    boolean currentShowCloseButton = this.showCloseButtonCheckbox.selected();
-    boolean currentDisplayAvatar = this.displayAvatarCheckbox.selected();
-    boolean currentHideUnavailableButtons = this.hideUnavailableButtonsCheckbox.selected();
     int currentScale = Math.round(this.avatarScaleSlider.getTargetValue());
     int currentTop = Math.round(this.avatarTopSlider.getTargetValue());
     int currentLeft = Math.round(this.avatarLeftSlider.getTargetValue());
 
-    boolean hasChanged =
-        currentAllowEscClose != this.allowEscCloseValue
-            || currentShowCloseButton != this.showCloseButtonValue
-            || currentDisplayAvatar != this.displayAvatarValue
-            || currentHideUnavailableButtons != this.hideUnavailableButtonsValue
-            || currentScale != this.avatarScaleInitialValue
-            || currentTop != this.avatarTopInitialValue
-            || currentLeft != this.avatarLeftInitialValue;
-    if (!hasChanged) {
-      return;
-    }
-
     DialogDataEntry dialogDataEntry = this.getDialogData();
     dialogDataEntry.setDialogOptions(
         new DialogOptionsData(
-            currentAllowEscClose,
-            currentShowCloseButton,
-            currentDisplayAvatar,
+            this.allowEscCloseCheckbox.selected(),
+            this.showCloseButtonCheckbox.selected(),
+            this.displayAvatarCheckbox.selected(),
             currentTop != this.npcDefaultTop ? currentTop : null,
             currentLeft != this.npcDefaultLeft ? currentLeft : null,
             currentScale != this.npcDefaultScale ? currentScale : null,
-            currentHideUnavailableButtons
+            this.hideUnavailableButtonsCheckbox.selected()
                 ? DialogButtonConditionMode.HIDE
-                : DialogButtonConditionMode.LOCK));
+                : DialogButtonConditionMode.LOCK,
+            this.getCurrentAvatarType(),
+            this.getCurrentAvatarSource(),
+            this.getCurrentAvatarSide()));
 
     NetworkMessageHandlerManager.getServerHandler()
         .saveDialog(this.getEasyNPCUUID(), this.getDialogUUID(), dialogDataEntry);
@@ -180,7 +313,7 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
                 TextComponent.getTranslatedConfigText("dialog.display_avatar"),
                 this.displayAvatarValue,
                 true,
-                checkbox -> this.setAvatarSlidersActive(checkbox.selected())));
+                checkbox -> this.setAvatarWidgetsActive(checkbox.selected())));
 
     this.hideUnavailableButtonsValue =
         dialogOptions.buttonConditionMode() == DialogButtonConditionMode.HIDE;
@@ -194,13 +327,76 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
                 true,
                 null));
 
+    this.avatarTypeValue = dialogOptions.avatarType();
+    this.avatarSideValue = dialogOptions.avatarSide();
+    this.avatarSourceValue = dialogOptions.avatarSource();
+    this.avatarTypeIcon =
+        this.addRenderableWidget(
+            new LabelIcon(
+                this.leftPos + 10,
+                this.topPos + 75,
+                LABEL_ICON_SPRITE_X,
+                AVATAR_TYPE_ICON_SPRITE_Y,
+                "dialog.avatar_type"));
+    this.avatarTypeSelectBox =
+        this.addRenderableWidget(
+            new SelectBox<>(
+                this.leftPos + 10 + LABEL_ICON_SPACE,
+                this.topPos + 73,
+                ICON_SELECT_BOX_WIDTH,
+                SELECT_BOX_HEIGHT,
+                createOptions(DialogAvatarType.values(), "dialog.avatar_type."),
+                this::onAvatarTypeChanged));
+    this.avatarTypeSelectBox.selectByValue(this.avatarTypeValue);
+
+    this.avatarSideIcon =
+        this.addRenderableWidget(
+            new LabelIcon(
+                this.leftPos + 164,
+                this.topPos + 75,
+                LABEL_ICON_SPRITE_X,
+                AVATAR_SIDE_ICON_SPRITE_Y,
+                "dialog.avatar_side"));
+    this.avatarSideSelectBox =
+        this.addRenderableWidget(
+            new SelectBox<>(
+                this.leftPos + 164 + LABEL_ICON_SPACE,
+                this.topPos + 73,
+                ICON_SELECT_BOX_WIDTH,
+                SELECT_BOX_HEIGHT,
+                createOptions(DialogAvatarSide.values(), "dialog.avatar_side."),
+                avatarSide -> {}));
+    this.avatarSideSelectBox.selectByValue(this.avatarSideValue);
+
+    this.avatarSourceIcon =
+        this.addRenderableWidget(
+            new LabelIcon(
+                this.leftPos + 10,
+                this.topPos + 95,
+                SEARCH_ICON_SPRITE_X,
+                SEARCH_ICON_SPRITE_Y,
+                "dialog.avatar_source"));
+    this.avatarSourceSelectBox =
+        this.addRenderableWidget(
+            new SelectBox<>(
+                this.leftPos + 10 + LABEL_ICON_SPACE,
+                this.topPos + 93,
+                FULL_SELECT_BOX_WIDTH - LABEL_ICON_SPACE,
+                SELECT_BOX_HEIGHT,
+                getAvatarSourceOptions(this.avatarTypeValue, this.avatarSourceValue),
+                avatarSource -> {}));
+    this.avatarSourceSelectBox.setSearchable(true);
+    this.avatarSourceSelectBox.setCustomValueFactory(
+        DialogOptionsEditorScreen::createCustomAvatarSourceOption);
+    this.avatarSourceSelectBox.selectByValue(this.avatarSourceValue);
+
     this.avatarScaleInitialValue =
         dialogOptions.hasAvatarScale() ? dialogOptions.avatarScale() : this.npcDefaultScale;
     this.avatarScaleSlider =
         this.addRenderableWidget(
             new RangeSliderButton(
                 this.leftPos + 10,
-                this.topPos + 87,
+                this.topPos + AVATAR_SCALE_TOP + SLIDER_LABEL_OFFSET,
                 SLIDER_WIDTH,
                 SLIDER_HEIGHT,
                 this.avatarScaleInitialValue,
@@ -219,7 +415,7 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
         this.addRenderableWidget(
             new RangeSliderButton(
                 this.leftPos + 10,
-                this.topPos + 117,
+                this.topPos + AVATAR_TOP_TOP + SLIDER_LABEL_OFFSET,
                 SLIDER_WIDTH,
                 SLIDER_HEIGHT,
                 this.avatarTopInitialValue,
@@ -238,7 +434,7 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
         this.addRenderableWidget(
             new RangeSliderButton(
                 this.leftPos + 10,
-                this.topPos + 147,
+                this.topPos + AVATAR_LEFT_TOP + SLIDER_LABEL_OFFSET,
                 SLIDER_WIDTH,
                 SLIDER_HEIGHT,
                 this.avatarLeftInitialValue,
@@ -250,7 +446,7 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
                 true,
                 sliderButton -> {}));
 
-    this.setAvatarSlidersActive(this.displayAvatarValue);
+    this.setAvatarWidgetsActive(this.displayAvatarValue);
 
     this.saveButton =
         this.addRenderableWidget(
@@ -279,19 +475,7 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
     super.updateTick();
 
     if (this.saveButton != null) {
-      boolean avatarSlidersChanged =
-          this.displayAvatarCheckbox.selected()
-              && (Math.round(this.avatarScaleSlider.getTargetValue())
-                      != this.avatarScaleInitialValue
-                  || Math.round(this.avatarTopSlider.getTargetValue()) != this.avatarTopInitialValue
-                  || Math.round(this.avatarLeftSlider.getTargetValue())
-                      != this.avatarLeftInitialValue);
-      this.saveButton.active =
-          this.allowEscCloseCheckbox.selected() != this.allowEscCloseValue
-              || this.showCloseButtonCheckbox.selected() != this.showCloseButtonValue
-              || this.displayAvatarCheckbox.selected() != this.displayAvatarValue
-              || this.hideUnavailableButtonsCheckbox.selected() != this.hideUnavailableButtonsValue
-              || avatarSlidersChanged;
+      this.saveButton.active = this.hasChanged();
     }
   }
 
@@ -304,7 +488,7 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
         this.font,
         "dialog.avatar_scale",
         this.leftPos + 10,
-        this.topPos + 79,
+        this.topPos + AVATAR_SCALE_TOP,
         Constants.FONT_COLOR_BLACK);
 
     Text.drawConfigString(
@@ -312,7 +496,7 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
         this.font,
         "dialog.avatar_top",
         this.leftPos + 10,
-        this.topPos + 109,
+        this.topPos + AVATAR_TOP_TOP,
         Constants.FONT_COLOR_BLACK);
 
     Text.drawConfigString(
@@ -320,7 +504,7 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
         this.font,
         "dialog.avatar_left",
         this.leftPos + 10,
-        this.topPos + 139,
+        this.topPos + AVATAR_LEFT_TOP,
         Constants.FONT_COLOR_BLACK);
   }
 }

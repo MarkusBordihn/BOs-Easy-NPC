@@ -31,6 +31,7 @@ import de.markusbordihn.easynpc.compat.IntegrationRegistry;
 import de.markusbordihn.easynpc.condition.ClientConditionEvaluator;
 import de.markusbordihn.easynpc.config.ClientDialogConfig;
 import de.markusbordihn.easynpc.data.action.ActionEventType;
+import de.markusbordihn.easynpc.data.dialog.DialogAvatarSide;
 import de.markusbordihn.easynpc.data.dialog.DialogButtonConditionMode;
 import de.markusbordihn.easynpc.data.dialog.DialogButtonEntry;
 import de.markusbordihn.easynpc.data.dialog.DialogDataEntry;
@@ -48,8 +49,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import org.lwjgl.glfw.GLFW;
@@ -58,6 +61,12 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
 
   private static final int MAX_NUMBER_OF_DIALOG_LINES = 10;
   private static final int MAX_TOTAL_DIALOG_LINES = 100;
+  private static final int SPEECH_BUBBLE_FILL_LEFT = 82;
+  private static final int SPEECH_BUBBLE_FILL_WIDTH = 197;
+  private static final int SPEECH_BUBBLE_TEXT_PADDING = 2;
+  private static final int AVATAR_CENTER_LEFT = 40;
+  private static final int PORTRAIT_CENTER_TOP = 60;
+  private static final int BACKGROUND_MIRROR_SPAN = 296;
   private static DialogScreenLayout dialogScreenLayout = DialogScreenLayout.UNKNOWN;
   protected final ArrayList<Button> dialogButtons = new ArrayList<>();
   protected final ArrayList<DialogButtonEntry> dialogButtonEntries = new ArrayList<>();
@@ -73,6 +82,7 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
   private int[] cachedLineLengths = new int[0];
   private boolean hasConditionalButtons = false;
   private DialogOptionsData cachedDialogOptions = DialogOptionsData.DEFAULT;
+  private DialogPortrait dialogPortrait;
   private boolean typewriterEnabled;
   private int charsPerSecond;
   private long pageStartTimeMillis;
@@ -94,8 +104,25 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
     DialogScreen.dialogScreenLayout = dialogScreenLayout;
   }
 
+  private boolean isAvatarOnRightSide() {
+    return this.cachedDialogOptions.avatarSide() == DialogAvatarSide.RIGHT;
+  }
+
+  private int getSideAwareLeftOffset(int leftOffset, int width) {
+    return this.isAvatarOnRightSide() ? BACKGROUND_MIRROR_SPAN - leftOffset - width : leftOffset;
+  }
+
+  private void moveToAvatarSide(AbstractWidget widget) {
+    widget.setX(
+        this.leftPos + this.getSideAwareLeftOffset(widget.getX() - this.leftPos, widget.getWidth()));
+  }
+
   protected void renderDialog(GuiGraphics guiGraphics) {
     int dialogTopPosition = this.topPos + 20;
+    int dialogTextLeft =
+        this.leftPos
+            + this.getSideAwareLeftOffset(SPEECH_BUBBLE_FILL_LEFT, SPEECH_BUBBLE_FILL_WIDTH)
+            + SPEECH_BUBBLE_TEXT_PADDING;
 
     if (this.cachedDialogComponents.isEmpty()) {
       return;
@@ -115,7 +142,7 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
               ? this.cachedDialogComponents.get(line)
               : Text.limit(this.cachedDialogComponents.get(line), show);
       Text.drawString(
-          guiGraphics, this.font, formattedCharSequence, this.leftPos + 87, textTopPosition, 0);
+          guiGraphics, this.font, formattedCharSequence, dialogTextLeft, textTopPosition, 0);
       consumed += lineLength;
     }
   }
@@ -278,6 +305,9 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
           this.getDialogDataSet(),
           this.numberOfDialogLines);
     }
+    if (this.isAvatarOnRightSide()) {
+      visibleDialogButtons.forEach(this::moveToAvatarSide);
+    }
   }
 
   private void defineDialogNavigationButtons() {
@@ -337,6 +367,11 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
                   }
                 }));
     this.dialogBackwardButton.active = this.dialogPageIndex > 0;
+
+    if (this.isAvatarOnRightSide()) {
+      this.moveToAvatarSide(this.dialogForwardButton);
+      this.moveToAvatarSide(this.dialogBackwardButton);
+    }
   }
 
   @Override
@@ -345,6 +380,11 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
       this.cachedDialogOptions = this.getDialogData().getDialogOptions();
       if (!this.cachedDialogOptions.showCloseButton()) {
         this.showCloseButton = false;
+      }
+      if (this.cachedDialogOptions.displayAvatar()) {
+        this.dialogPortrait =
+            DialogPortrait.resolve(
+                this.cachedDialogOptions.avatarType(), this.cachedDialogOptions.avatarSource());
       }
     }
 
@@ -414,12 +454,14 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
 
     super.render(guiGraphics, x, y, partialTicks);
 
-    if (!this.cachedDialogOptions.displayAvatar()) {
-      this.renderDialog(guiGraphics);
-      this.renderDialogButtonLocks(guiGraphics, x, y);
-      return;
+    if (this.cachedDialogOptions.displayAvatar()) {
+      this.renderAvatar(guiGraphics);
     }
+    this.renderDialog(guiGraphics);
+    this.renderDialogButtonLocks(guiGraphics, x, y);
+  }
 
+  private void renderAvatar(GuiGraphics guiGraphics) {
     int entityTop =
         this.cachedDialogOptions.hasAvatarTop()
             ? this.cachedDialogOptions.avatarTop()
@@ -433,6 +475,13 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
             ? this.cachedDialogOptions.avatarScale()
             : this.getEasyNPC().getEasyNPCDialogData().getEntityDialogScaling();
 
+    int left = this.leftPos + this.getSideAwareLeftOffset(AVATAR_CENTER_LEFT + entityLeft, 1);
+    if (this.dialogPortrait != null) {
+      this.dialogPortrait.render(
+          guiGraphics, left, this.topPos + PORTRAIT_CENTER_TOP + entityTop, scale);
+      return;
+    }
+
     guiGraphics.pose().pushPose();
     guiGraphics.pose().translate(0, 0, 1000);
 
@@ -440,16 +489,12 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
     EntityScreenRenderer.renderEntity(
         guiGraphics,
         this.getEasyNPC(),
-        EntityRenderConfig.dialog(
-            this.leftPos + 40 + entityLeft, this.topPos + 80 + entityTop, scale),
+        EntityRenderConfig.dialog(left, this.topPos + 80 + entityTop, scale),
         this.xMouse,
         this.yMouse);
     IntegrationRegistry.setGuiPreviewMode(false);
 
     guiGraphics.pose().popPose();
-
-    this.renderDialog(guiGraphics);
-    this.renderDialogButtonLocks(guiGraphics, x, y);
   }
 
   @Override
@@ -539,6 +584,7 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
 
   @Override
   protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
+    boolean rightSide = this.isAvatarOnRightSide();
     switch (dialogScreenLayout) {
       case UNKNOWN:
         break;
@@ -546,47 +592,37 @@ public class DialogScreen<T extends DialogMenu> extends Screen<T, AdditionalScre
       COMPACT_TEXT_WITH_ONE_BUTTON,
       COMPACT_TEXT_WITH_TWO_BUTTONS,
       COMPACT_TEXT_WITH_TWO_LARGE_BUTTONS:
-        Graphics.blit(
+        this.renderSceneBackground(
             guiGraphics,
-            Constants.TEXTURE_DIALOG_SCENE_SMALL,
-            this.leftPos,
-            this.topPos,
-            1,
-            1,
-            295,
-            176,
-            512,
-            256);
+            rightSide
+                ? Constants.TEXTURE_DIALOG_SCENE_SMALL_RIGHT
+                : Constants.TEXTURE_DIALOG_SCENE_SMALL,
+            176);
         break;
       case COMPACT_TEXT_WITH_THREE_BUTTONS,
       COMPACT_TEXT_WITH_FOUR_BUTTONS,
       COMPACT_TEXT_WITH_FIVE_BUTTONS,
       COMPACT_TEXT_WITH_SIX_BUTTONS:
-        Graphics.blit(
+        this.renderSceneBackground(
             guiGraphics,
-            Constants.TEXTURE_DIALOG_SCENE_MEDIUM,
-            this.leftPos,
-            this.topPos,
-            1,
-            1,
-            295,
-            216,
-            512,
-            256);
+            rightSide
+                ? Constants.TEXTURE_DIALOG_SCENE_MEDIUM_RIGHT
+                : Constants.TEXTURE_DIALOG_SCENE_MEDIUM,
+            216);
         break;
       default:
-        Graphics.blit(
+        this.renderSceneBackground(
             guiGraphics,
-            Constants.TEXTURE_DIALOG_SCENE_LARGE,
-            this.leftPos,
-            this.topPos,
-            1,
-            1,
-            295,
-            216,
-            512,
-            256);
+            rightSide
+                ? Constants.TEXTURE_DIALOG_SCENE_LARGE_RIGHT
+                : Constants.TEXTURE_DIALOG_SCENE_LARGE,
+            216);
     }
+  }
+
+  private void renderSceneBackground(
+      GuiGraphics guiGraphics, ResourceLocation texture, int height) {
+    Graphics.blit(guiGraphics, texture, this.leftPos, this.topPos, 1, 1, 295, height, 512, 256);
   }
 
   @Override

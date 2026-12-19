@@ -81,7 +81,7 @@ public class ConfigurationTypeHelper {
       if (modelData.getModelPose() == ModelPose.CUSTOM) {
         if (modelData.hasChangedModelScale()) {
           return ConfigurationType.CUSTOM_POSE;
-        } else if (modelData.hasChangedModelRotation()) {
+        } else if (modelData.hasChangedModelRotation() || modelData.hasChangedModelPosition()) {
           return ConfigurationType.ADVANCED_POSE;
         }
 
