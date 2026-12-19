@@ -27,7 +27,7 @@ import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.entity.easynpc.data.StateDataCapable;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class StateSuggestions {
 
@@ -40,7 +40,7 @@ public class StateSuggestions {
       return builder.buildFuture();
     }
 
-    return SharedSuggestionProvider.suggest(
+    return SuggestionContext.suggest(
         stateData.getStateDataSet().keys().stream().map(Object::toString).toList(), builder);
   }
 

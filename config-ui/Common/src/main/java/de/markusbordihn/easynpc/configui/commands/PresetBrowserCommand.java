@@ -22,9 +22,9 @@ package de.markusbordihn.easynpc.configui.commands;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.configui.data.custom.CustomMenuType;
 import de.markusbordihn.easynpc.configui.menu.MenuManager;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
 
 public class PresetBrowserCommand {
 
@@ -34,8 +34,7 @@ public class PresetBrowserCommand {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal(COMMAND_NAME)
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .executes(context -> {
           MenuManager.getMenuHandler()
               .openCustomMenu(

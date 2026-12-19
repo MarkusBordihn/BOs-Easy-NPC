@@ -28,7 +28,7 @@ import de.markusbordihn.easynpc.io.DefaultPresetDataFiles;
 import de.markusbordihn.easynpc.io.WorldPresetDataFiles;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class PresetSuggestions {
 
@@ -50,20 +50,20 @@ public class PresetSuggestions {
       CustomPresetDataFiles.refreshPresetIdentifiers();
       lastCustomRefreshTime = currentTime;
     }
-    return SharedSuggestionProvider.suggestResource(
+    return SuggestionContext.suggestResource(
         CustomPresetDataFiles.getPresetIdentifiers(), suggestionsBuilder);
   }
 
   public static CompletableFuture<Suggestions> suggestData(
       CommandContext<CommandSourceStack> context, SuggestionsBuilder suggestionsBuilder) {
-    return SharedSuggestionProvider.suggestResource(
+    return SuggestionContext.suggestResource(
         DataPresetDataFiles.getUsablePresetIdentifiers(context.getSource().getServer()),
         suggestionsBuilder);
   }
 
   public static CompletableFuture<Suggestions> suggestDefault(
       CommandContext<CommandSourceStack> context, SuggestionsBuilder suggestionsBuilder) {
-    return SharedSuggestionProvider.suggestResource(
+    return SuggestionContext.suggestResource(
         DefaultPresetDataFiles.getPresetIdentifiers(context.getSource().getServer()),
         suggestionsBuilder);
   }
@@ -75,7 +75,7 @@ public class PresetSuggestions {
       WorldPresetDataFiles.refreshPresetIdentifiers();
       lastWorldRefreshTime = currentTime;
     }
-    return SharedSuggestionProvider.suggestResource(
+    return SuggestionContext.suggestResource(
         WorldPresetDataFiles.getPresetIdentifiers(), suggestionsBuilder);
   }
 }

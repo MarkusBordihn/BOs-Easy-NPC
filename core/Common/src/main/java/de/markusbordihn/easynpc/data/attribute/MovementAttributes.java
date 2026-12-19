@@ -20,7 +20,6 @@
 package de.markusbordihn.easynpc.data.attribute;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 
 public record MovementAttributes(
     boolean canOpenDoor,
@@ -90,7 +89,7 @@ public record MovementAttributes(
   }
 
   private static double clampDistance(double distance, double maxDistance) {
-    return Double.isNaN(distance) ? 0.0D : Mth.clamp(distance, 0.0D, maxDistance);
+    return Double.isNaN(distance) ? 0.0D : Math.clamp(distance, 0.0D, maxDistance);
   }
 
   public static MovementAttributes decode(CompoundTag compoundTag) {

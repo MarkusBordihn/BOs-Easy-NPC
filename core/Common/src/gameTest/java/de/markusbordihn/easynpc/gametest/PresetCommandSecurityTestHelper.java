@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.gametest;
 
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.data.action.ActionEventType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
@@ -123,10 +122,8 @@ public class PresetCommandSecurityTestHelper {
             + " "
             + ownerArgument
             + "~ ~1 ~";
-    CommandDispatcher<CommandSourceStack> commandDispatcher =
-        helper.getLevel().getServer().getCommands().getDispatcher();
     try {
-      int result = commandDispatcher.execute(commandDispatcher.parse(command, commandSourceStack));
+      int result = GameTestHelpers.executeCommandOrThrow(helper, commandSourceStack, command);
       if (result == 0) {
         helper.fail("Preset import command failed for " + commandSourceStack.getTextName());
       }

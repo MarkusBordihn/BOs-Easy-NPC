@@ -29,7 +29,7 @@ import de.markusbordihn.easynpc.Constants;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -484,7 +484,7 @@ public class TradingUtils {
   }
 
   public static MerchantOffers parseMerchantOffers(
-      CompoundTag compoundTag, String offersTag, HolderLookup.Provider provider, String context) {
+      CompoundTag compoundTag, String offersTag, HolderGetter.Provider provider, String context) {
     Tag rawTag = compoundTag.get(offersTag);
     if (rawTag == null) {
       return null;

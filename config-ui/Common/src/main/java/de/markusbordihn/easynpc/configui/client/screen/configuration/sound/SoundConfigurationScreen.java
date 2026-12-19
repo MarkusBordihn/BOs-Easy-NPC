@@ -49,6 +49,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -96,7 +97,7 @@ public class SoundConfigurationScreen<T extends ConfigurationMenu> extends Confi
         .getSoundManager()
         .play(
             SimpleSoundInstance.forUI(
-                SoundEvent.createVariableRangeEvent(soundLocation), pitch, volume));
+                Holder.direct(SoundEvent.createVariableRangeEvent(soundLocation)), pitch, volume));
   }
 
   private static List<SelectOption<String>> getSoundOptions(String soundName) {
@@ -384,9 +385,11 @@ public class SoundConfigurationScreen<T extends ConfigurationMenu> extends Confi
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    int x = guiGraphics.mouseX();
+    int y = guiGraphics.mouseY();
+    float partialTicks = guiGraphics.partialTicks();
+    super.extractRenderState(guiGraphics);
 
     if (!this.soundEntryRows.isEmpty()) {
       Text.drawConfigString(

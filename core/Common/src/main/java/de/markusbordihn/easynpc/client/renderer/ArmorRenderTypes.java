@@ -19,13 +19,14 @@
 
 package de.markusbordihn.easynpc.client.renderer;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.compat.iris.IrisManager;
 import java.util.function.Function;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -35,9 +36,14 @@ import net.minecraft.util.Util;
 /** Translucent armor render type, which was removed from vanilla with Minecraft 26.3. */
 public final class ArmorRenderTypes {
 
+  private static final RenderPipeline ARMOR_CUTOUT_NO_CULL_PIPELINE =
+      RenderPipelines.entity(
+          new RenderPipelines.EntityParameters(
+              EntityRenderPipelineVariant.ARMOR_CUTOUT_NO_CULL, null));
+
   private static final RenderPipeline ARMOR_TRANSLUCENT_PIPELINE =
       RenderPipelineCopy.builder(
-              RenderPipelines.ARMOR_CUTOUT_NO_CULL,
+              ARMOR_CUTOUT_NO_CULL_PIPELINE,
               Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pipeline/armor_translucent"))
           .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
           .build();
@@ -46,7 +52,7 @@ public final class ArmorRenderTypes {
       Util.memoize(texture ->
           RenderType.create(
               Constants.MOD_PREFIX_ID + "armor_translucent",
-              RenderSetup.builder(ARMOR_TRANSLUCENT_PIPELINE)
+              RenderSetup.nonOitBuilder(ARMOR_TRANSLUCENT_PIPELINE)
                   .withTexture(RenderTypeTextureAccessor.PRIMARY_TEXTURE_SAMPLER, texture)
                   .useLightmap()
                   .useOverlay()
@@ -57,7 +63,7 @@ public final class ArmorRenderTypes {
                   .createRenderSetup()));
 
   static {
-    IrisManager.copyShaderMapping(RenderPipelines.ARMOR_CUTOUT_NO_CULL, ARMOR_TRANSLUCENT_PIPELINE);
+    IrisManager.copyShaderMapping(ARMOR_CUTOUT_NO_CULL_PIPELINE, ARMOR_TRANSLUCENT_PIPELINE);
   }
 
   private ArmorRenderTypes() {}

@@ -25,11 +25,11 @@ import de.markusbordihn.easynpc.network.components.TextComponent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -118,15 +118,17 @@ public class Checkbox extends AbstractButton {
   }
 
   @Override
-  public void extractContents(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+  public void extractContents(GuiGraphicsExtractor guiGraphics) {
+    int mouseX = guiGraphics.mouseX();
+    int mouseY = guiGraphics.mouseY();
+    float partialTicks = guiGraphics.partialTicks();
     this.renderButton(guiGraphics, mouseX, mouseY, partialTicks);
   }
 
   public void renderButton(
       GuiGraphicsExtractor guiGraphics, int left, int top, float partialTicks) {
     guiGraphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         TEXTURE,
         this.getX(),
         this.getY(),
@@ -152,7 +154,7 @@ public class Checkbox extends AbstractButton {
       return 32;
     }
 
-    if (this.isHoveredOrFocused()) {
+    if (this.isHighlighted()) {
       return 16;
     }
 

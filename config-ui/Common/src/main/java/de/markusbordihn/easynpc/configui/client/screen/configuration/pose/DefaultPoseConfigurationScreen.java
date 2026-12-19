@@ -163,6 +163,7 @@ public class DefaultPoseConfigurationScreen<T extends ConfigurationMenu>
                 button -> {
                   NetworkMessageHandlerManager.getServerHandler()
                       .poseChange(this.getEasyNPCUUID(), Pose.STANDING);
+                  this.getEasyNPCEntity().setPose(Pose.STANDING);
                   this.modelData.setModelPose(ModelPose.VANILLA);
                   this.modelData.setModelPoseName("");
                   this.modelData.setModelPartRotation(new EnumMap<>(ModelPartType.class));
@@ -237,9 +238,8 @@ public class DefaultPoseConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     boolean entityInvisible = this.getEasyNPCEntity().isInvisible();
 
@@ -277,9 +277,8 @@ public class DefaultPoseConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    super.extractBackground(guiGraphics);
 
     guiGraphics.fill(
         this.contentLeftPos,

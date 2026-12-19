@@ -218,7 +218,7 @@ public class ColorPickerPopup extends Popup {
         0xFF000000 | previewColor,
         0xFF000000);
 
-    this.hexField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    this.hexField.extractRenderState(guiGraphics);
   }
 
   @Override

@@ -19,25 +19,26 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import de.markusbordihn.easynpc.commands.Command;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.entity.ModCustomEntityType;
 import de.markusbordihn.easynpc.entity.ModEntityTypeProvider;
 import de.markusbordihn.easynpc.entity.ModNPCEntityType;
 import de.markusbordihn.easynpc.entity.ModRawEntityType;
 import java.util.Locale;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
@@ -54,8 +55,7 @@ public class TestCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("test")
-        .requires(commandSource ->
-            commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(
             Commands.literal("spawn")
                 .then(
@@ -63,16 +63,16 @@ public class TestCommand extends Command {
                         .executes(context ->
                             spawnAllEntities(context.getSource(), ModRawEntityType.class))
                         .then(
-                            Commands.argument(TYPE_ARG, StringArgumentType.word())
-                                .suggests((context, builder) -> {
+                            Commands.argument(TYPE_ARG, StringArgument.word())
+                                .suggests(ServerSuggestionProvider.of((context, builder) -> {
                                   for (ModRawEntityType type : ModRawEntityType.values()) {
                                     builder.suggest(type.name().toLowerCase(Locale.ROOT));
                                   }
                                   return builder.buildFuture();
-                                })
+                                }))
                                 .executes(context -> {
                                   String input =
-                                      StringArgumentType.getString(context, TYPE_ARG)
+                                      StringArgument.getString(context, TYPE_ARG)
                                           .toUpperCase(Locale.ROOT);
                                   ModRawEntityType type;
                                   try {
@@ -89,16 +89,16 @@ public class TestCommand extends Command {
                         .executes(context ->
                             spawnAllEntities(context.getSource(), ModNPCEntityType.class))
                         .then(
-                            Commands.argument(TYPE_ARG, StringArgumentType.word())
-                                .suggests((context, builder) -> {
+                            Commands.argument(TYPE_ARG, StringArgument.word())
+                                .suggests(ServerSuggestionProvider.of((context, builder) -> {
                                   for (ModNPCEntityType type : ModNPCEntityType.values()) {
                                     builder.suggest(type.name().toLowerCase(Locale.ROOT));
                                   }
                                   return builder.buildFuture();
-                                })
+                                }))
                                 .executes(context -> {
                                   String input =
-                                      StringArgumentType.getString(context, TYPE_ARG)
+                                      StringArgument.getString(context, TYPE_ARG)
                                           .toUpperCase(Locale.ROOT);
                                   ModNPCEntityType type;
                                   try {
@@ -115,16 +115,16 @@ public class TestCommand extends Command {
                         .executes(context ->
                             spawnAllEntities(context.getSource(), ModCustomEntityType.class))
                         .then(
-                            Commands.argument(TYPE_ARG, StringArgumentType.word())
-                                .suggests((context, builder) -> {
+                            Commands.argument(TYPE_ARG, StringArgument.word())
+                                .suggests(ServerSuggestionProvider.of((context, builder) -> {
                                   for (ModCustomEntityType type : ModCustomEntityType.values()) {
                                     builder.suggest(type.name().toLowerCase(Locale.ROOT));
                                   }
                                   return builder.buildFuture();
-                                })
+                                }))
                                 .executes(context -> {
                                   String input =
-                                      StringArgumentType.getString(context, TYPE_ARG)
+                                      StringArgument.getString(context, TYPE_ARG)
                                           .toUpperCase(Locale.ROOT);
                                   ModCustomEntityType type;
                                   try {

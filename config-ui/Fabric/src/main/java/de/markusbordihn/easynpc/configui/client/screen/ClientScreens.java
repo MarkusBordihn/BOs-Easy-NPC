@@ -92,197 +92,212 @@ import de.markusbordihn.easynpc.configui.menu.configuration.inventory.InventoryC
 import de.markusbordihn.easynpc.configui.menu.configuration.trading.AdvancedTradingConfigurationMenu;
 import de.markusbordihn.easynpc.configui.menu.configuration.trading.BasicTradingConfigurationMenu;
 import de.markusbordihn.easynpc.configui.menu.editor.EditorMenu;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 
 public class ClientScreens {
 
   private ClientScreens() {}
 
   public static void registerScreens() {
-    MenuScreens.register(
+    register(
         ModMenuTypes.ABILITIES_ATTRIBUTE_CONFIGURATION_MENU,
         AbilitiesAttributeConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.ACTION_DATA_EDITOR_MENU, ActionDataEditorContainerScreen<EditorMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.ACTION_DATA_ENTRY_EDITOR_MENU,
         ActionDataEntryEditorContainerScreen<EditorMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.CONDITION_DATA_EDITOR_MENU,
         ConditionDataEditorContainerScreen<EditorMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.CONDITION_DATA_ENTRY_EDITOR_MENU,
         ConditionDataEntryEditorContainerScreen<EditorMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.ADVANCED_DIALOG_CONFIGURATION_MENU,
         AdvancedDialogConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.ADVANCED_POSE_CONFIGURATION_MENU,
         AdvancedPoseConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.ADVANCED_TRADING_CONFIGURATION_MENU,
         AdvancedTradingConfigurationContainerScreen<AdvancedTradingConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.ATTACK_OBJECTIVE_CONFIGURATION_MENU,
         AttackObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.TARGET_OBJECTIVE_CONFIGURATION_MENU,
         TargetObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.FLEE_OBJECTIVE_CONFIGURATION_MENU,
         FleeObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.BASE_ATTRIBUTE_CONFIGURATION_MENU,
         BaseAttributeConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.BASIC_ACTION_CONFIGURATION_MENU,
         BasicActionConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.BASIC_DIALOG_CONFIGURATION_MENU,
         BasicDialogConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.BASIC_OBJECTIVE_CONFIGURATION_MENU,
         BasicObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.BASIC_POSE_CONFIGURATION_MENU,
         BasicPoseConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.BASIC_TRADING_CONFIGURATION_MENU,
         BasicTradingConfigurationContainerScreen<BasicTradingConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.BASIC_SOUND_CONFIGURATION_MENU,
         BasicSoundConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.COMBAT_ATTRIBUTE_CONFIGURATION_MENU,
         CombatAttributeConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.PROJECTILE_ATTRIBUTE_CONFIGURATION_MENU,
         ProjectileAttributeConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.BOSS_BAR_ATTRIBUTE_CONFIGURATION_MENU,
         BossBarAttributeConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.COMBAT_SOUND_CONFIGURATION_MENU,
         CombatSoundConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.CUSTOM_EXPORT_PRESET_CONFIGURATION_MENU,
         ExportCustomPresetConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.LOCAL_EXPORT_PRESET_CONFIGURATION_MENU,
         ExportLocalPresetConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.CUSTOM_IMPORT_PRESET_CONFIGURATION_MENU,
         ImportCustomPresetConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.CUSTOM_POSE_CONFIGURATION_MENU,
         CustomPoseConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.CUSTOM_SKIN_CONFIGURATION_MENU,
         CustomSkinConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.CUSTOM_TRADING_CONFIGURATION_MENU,
         CustomTradingConfigurationContainerScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.COBBLEMON_MODEL_CONFIGURATION_MENU,
         CobblemonModelConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.CUSTOM_MODEL_CONFIGURATION_MENU,
         CustomModelConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.EASY_MODEL_ENTITIES_MODEL_CONFIGURATION_MENU,
         EasyModelEntitiesModelConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.DEFAULT_IMPORT_PRESET_CONFIGURATION_MENU,
         ImportDefaultPresetConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.DEFAULT_MODEL_CONFIGURATION_MENU,
         DefaultModelConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.DEFAULT_POSE_CONFIGURATION_MENU,
         DefaultPoseConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.DEFAULT_POSITION_CONFIGURATION_MENU,
         DefaultPositionConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.DEFAULT_ROTATION_CONFIGURATION_MENU,
         DefaultRotationConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.DEFAULT_SKIN_CONFIGURATION_MENU,
         DefaultSkinConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.DIALOG_ACTION_CONFIGURATION_MENU,
         DialogActionConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.DIALOG_BUTTON_EDITOR_MENU, DialogButtonEditorScreen<EditorMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.DIALOG_OPTIONS_EDITOR_MENU, DialogOptionsEditorScreen<EditorMenu>::new);
-    MenuScreens.register(ModMenuTypes.DIALOG_EDITOR_MENU, DialogEditorScreen<EditorMenu>::new);
-    MenuScreens.register(
+    register(ModMenuTypes.DIALOG_EDITOR_MENU, DialogEditorScreen<EditorMenu>::new);
+    register(
         ModMenuTypes.DIALOG_TEXT_EDITOR_MENU, DialogTextEditorScreen<EditorMenu>::new);
-    MenuScreens.register(ModMenuTypes.FACTION_EDITOR_MENU, FactionEditorScreen<EditorMenu>::new);
-    MenuScreens.register(ModMenuTypes.FACTIONS_EDITOR_MENU, FactionsEditorScreen<EditorMenu>::new);
-    MenuScreens.register(
+    register(ModMenuTypes.FACTION_EDITOR_MENU, FactionEditorScreen<EditorMenu>::new);
+    register(ModMenuTypes.FACTIONS_EDITOR_MENU, FactionsEditorScreen<EditorMenu>::new);
+    register(
         ModMenuTypes.DISPLAY_ATTRIBUTE_CONFIGURATION_MENU,
         DisplayAttributeConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.DISTANCE_ACTION_CONFIGURATION_MENU,
         DistanceActionConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.INTERACTION_SOUND_CONFIGURATION_MENU,
         InteractionSoundConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.TRADE_SOUND_CONFIGURATION_MENU,
         TradeSoundConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.INTERVAL_ACTION_CONFIGURATION_MENU,
         IntervalActionConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.EQUIPMENT_CONFIGURATION_MENU,
         EquipmentConfigurationContainerScreen<EquipmentConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.INVENTORY_CONFIGURATION_MENU,
         InventoryConfigurationContainerScreen<InventoryConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.FOLLOW_OBJECTIVE_CONFIGURATION_MENU,
         FollowObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.LOCAL_IMPORT_PRESET_CONFIGURATION_MENU,
         ImportLocalPresetConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.LOOK_OBJECTIVE_CONFIGURATION_MENU,
         LookObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.MAIN_CONFIGURATION_MENU, MainConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.MISC_ATTRIBUTE_CONFIGURATION_MENU,
         MiscAttributeConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.NONE_DIALOG_CONFIGURATION_MENU,
         NoneDialogConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.ADVANCED_SKIN_CONFIGURATION_MENU,
         AdvancedSkinConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.NONE_TRADING_CONFIGURATION_MENU,
         NoneTradingConfigurationContainerScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.PLAYER_SKIN_CONFIGURATION_MENU,
         PlayerSkinConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(ModMenuTypes.PRESET_BROWSER_MENU, PresetBrowserScreen::new);
-    MenuScreens.register(
+    register(ModMenuTypes.PRESET_BROWSER_MENU, PresetBrowserScreen::new);
+    register(
         ModMenuTypes.SCALING_CONFIGURATION_MENU,
         ScalingConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.URL_SKIN_CONFIGURATION_MENU,
         UrlSkinConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.WORLD_EXPORT_PRESET_CONFIGURATION_MENU,
         ExportWorldPresetConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.WORLD_IMPORT_PRESET_CONFIGURATION_MENU,
         ImportWorldPresetConfigurationScreen<ConfigurationMenu>::new);
-    MenuScreens.register(
+    register(
         ModMenuTypes.YES_NO_DIALOG_CONFIGURATION_MENU,
         YesNoDialogConfigurationScreen<ConfigurationMenu>::new);
+  }
+
+  private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+      MenuType<? extends M> menuType, MenuScreens.ScreenConstructor<M, U> screenConstructor) {
+    Registry.register(
+        BuiltInClientRegistries.MENU_SCREEN,
+        BuiltInRegistries.MENU.getKey(menuType),
+        screenConstructor);
   }
 }

@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.gametest;
 
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.data.saveddata.FactionData;
@@ -37,6 +36,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
@@ -217,13 +217,24 @@ public final class GameTestHelpers {
 
   public static int executeCommand(
       GameTestHelper helper, CommandSourceStack commandSourceStack, String command) {
-    CommandDispatcher<CommandSourceStack> commandDispatcher =
-        helper.getLevel().getServer().getCommands().getDispatcher();
     try {
-      return commandDispatcher.execute(commandDispatcher.parse(command, commandSourceStack));
+      return executeCommandOrThrow(helper, commandSourceStack, command);
     } catch (CommandSyntaxException e) {
       return 0;
     }
+  }
+
+  public static int executeCommandOrThrow(
+      GameTestHelper helper, CommandSourceStack commandSourceStack, String command)
+      throws CommandSyntaxException {
+    return helper
+        .getLevel()
+        .getServer()
+        .getCommands()
+        .parseBox()
+        .parse(command, ParseContext.of(commandSourceStack))
+        .unpack()
+        .executeAll(commandSourceStack, (context, success, result) -> {});
   }
 
   public static void assertEquals(

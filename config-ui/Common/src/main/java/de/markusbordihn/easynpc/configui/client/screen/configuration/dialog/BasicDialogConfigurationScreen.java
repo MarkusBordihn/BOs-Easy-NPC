@@ -87,9 +87,8 @@ public class BasicDialogConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     Text.drawConfigString(
         guiGraphics, this.font, "dialog_text", this.contentLeftPos, this.topPos + 50);

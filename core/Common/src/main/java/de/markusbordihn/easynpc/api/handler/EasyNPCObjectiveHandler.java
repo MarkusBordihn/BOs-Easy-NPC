@@ -23,9 +23,15 @@ import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataEntry;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataSet;
 import de.markusbordihn.easynpc.data.objective.ObjectiveType;
+import de.markusbordihn.easynpc.data.objective.ObjectiveUtils;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.ObjectiveDataCapable;
 import java.util.Set;
+import java.util.function.Predicate;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -105,6 +111,33 @@ public class EasyNPCObjectiveHandler {
 
     ObjectiveDataSet objectiveDataSet = objectiveData.getObjectiveDataSet();
     return objectiveDataSet != null ? objectiveDataSet.getObjectives() : Set.of();
+  }
+
+  public static Predicate<LivingEntity> getAttackTargetSelector(EasyNPC<?> easyNPC) {
+    Predicate<LivingEntity> combinedTargetSelector = targetEntity -> false;
+    for (ObjectiveDataEntry objectiveDataEntry : getObjectives(easyNPC)) {
+      Predicate<LivingEntity> targetSelector =
+          ObjectiveUtils.createObjectiveTargetSelector(objectiveDataEntry, easyNPC);
+      if (targetSelector != null) {
+        combinedTargetSelector = combinedTargetSelector.or(targetSelector);
+      }
+    }
+
+    Predicate<LivingEntity> attackTargetSelector = combinedTargetSelector;
+    TargetingConditions targetingConditions =
+        TargetingConditions.forCombat()
+            .ignoreLineOfSight()
+            .selector((targetEntity, serverLevel) -> attackTargetSelector.test(targetEntity));
+    Mob mob = easyNPC != null ? easyNPC.getMob() : null;
+    return targetEntity ->
+        mob != null
+            && mob.level() instanceof ServerLevel serverLevel
+            && targetEntity != null
+            && targetingConditions.test(serverLevel, mob, targetEntity);
+  }
+
+  public static boolean isValidAttackTarget(EasyNPC<?> easyNPC, LivingEntity targetEntity) {
+    return getAttackTargetSelector(easyNPC).test(targetEntity);
   }
 
   private static ObjectiveDataCapable<?> getServerObjectiveData(EasyNPC<?> easyNPC) {

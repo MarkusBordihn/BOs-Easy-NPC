@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.api.texture.ModelTextureAPI;
 import de.markusbordihn.easynpc.commands.Command;
@@ -27,6 +26,7 @@ import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.commands.arguments.EntityTypeArgument;
 import de.markusbordihn.easynpc.commands.suggestion.RenderModelSuggestions;
 import de.markusbordihn.easynpc.commands.suggestion.RenderTypeSuggestions;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationData;
 import de.markusbordihn.easynpc.data.render.ModelTextureBlend;
 import de.markusbordihn.easynpc.data.render.ModelTextureSetting;
@@ -35,12 +35,13 @@ import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.ConfigurationDataCapable;
 import de.markusbordihn.easynpc.handler.RenderHandler;
 import java.util.List;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
@@ -60,15 +61,15 @@ public class RenderCommand extends Command {
                         .then(
                             Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                                 .then(
-                                    Commands.argument(TYPE_ARG, StringArgumentType.string())
-                                        .suggests(RenderTypeSuggestions::suggest)
+                                    Commands.argument(TYPE_ARG, StringArgument.string())
+                                        .suggests(ServerSuggestionProvider.of(RenderTypeSuggestions::suggest))
                                         .executes(context ->
                                             setRenderType(
                                                 context.getSource(),
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
                                                 RenderType.get(
-                                                    StringArgumentType.getString(
+                                                    StringArgument.getString(
                                                         context, TYPE_ARG)))))))
                 .then(
                     Commands.literal("model")
@@ -85,32 +86,30 @@ public class RenderCommand extends Command {
                                                     context, ENTITY_ARG))))))
                 .then(
                     Commands.literal("species")
-                        .requires(
-                            cs -> cs.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(
                             Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                                 .then(
-                                    Commands.argument(SPECIES_ARG, StringArgumentType.string())
-                                        .suggests(RenderModelSuggestions::suggest)
+                                    Commands.argument(SPECIES_ARG, StringArgument.string())
+                                        .suggests(ServerSuggestionProvider.of(RenderModelSuggestions::suggest))
                                         .executes(context ->
                                             setRenderEntityModel(
                                                 context.getSource(),
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
-                                                StringArgumentType.getString(
+                                                StringArgument.getString(
                                                     context, SPECIES_ARG)))))))
         .then(textureArguments());
   }
 
   private static ArgumentBuilder<CommandSourceStack, ?> textureArguments() {
     return Commands.literal("texture")
-        .requires(cs -> true)
         .then(
             Commands.literal("set")
                 .then(
                     Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                         .then(
-                            Commands.argument(SLOT_ARG, StringArgumentType.word())
+                            Commands.argument(SLOT_ARG, StringArgument.word())
                                 .then(
                                     Commands.argument(TEXTURE_ARG, IdentifierArgument.id())
                                         .executes(context ->
@@ -118,27 +117,27 @@ public class RenderCommand extends Command {
                                                 context.getSource(),
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
-                                                StringArgumentType.getString(context, SLOT_ARG),
+                                                StringArgument.getString(context, SLOT_ARG),
                                                 IdentifierArgument.getId(context, TEXTURE_ARG),
                                                 ModelTextureBlend.DEFAULT))
                                         .then(
-                                            Commands.argument(BLEND_ARG, StringArgumentType.word())
-                                                .suggests((context, builder) ->
-                                                    SharedSuggestionProvider.suggest(
+                                            Commands.argument(BLEND_ARG, StringArgument.word())
+                                                .suggests(ServerSuggestionProvider.of((context, builder) ->
+                                                    SuggestionContext.suggest(
                                                         ModelTextureBlend.serializedNames(),
-                                                        builder))
+                                                        builder)))
                                                 .executes(context ->
                                                     setTexture(
                                                         context.getSource(),
                                                         EasyNPCArgument.getEntityWithAccess(
                                                             context, NPC_TARGET_ARG),
-                                                        StringArgumentType.getString(
+                                                        StringArgument.getString(
                                                             context, SLOT_ARG),
                                                         IdentifierArgument.getId(
                                                             context, TEXTURE_ARG),
                                                         textureBlend(
                                                             context.getSource(),
-                                                            StringArgumentType.getString(
+                                                            StringArgument.getString(
                                                                 context, BLEND_ARG)))))))))
         .then(
             Commands.literal("clear")
@@ -149,13 +148,13 @@ public class RenderCommand extends Command {
                                 context.getSource(),
                                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG)))
                         .then(
-                            Commands.argument(SLOT_ARG, StringArgumentType.word())
+                            Commands.argument(SLOT_ARG, StringArgument.word())
                                 .executes(context ->
                                     clearTexture(
                                         context.getSource(),
                                         EasyNPCArgument.getEntityWithAccess(
                                             context, NPC_TARGET_ARG),
-                                        StringArgumentType.getString(context, SLOT_ARG))))))
+                                        StringArgument.getString(context, SLOT_ARG))))))
         .then(
             Commands.literal("query")
                 .then(
@@ -174,10 +173,11 @@ public class RenderCommand extends Command {
 
     if (!RenderHandler.setRenderType(easyNPC, renderType)) {
       return sendFailureMessage(
-          context, "Failed to set render type " + renderType + " for EasyNPC " + easyNPC);
+          context, "Failed to set render type " + renderType + " for EasyNPC " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Set render type " + renderType + " for EasyNPC " + easyNPC);
+    return sendSuccessMessage(
+        context, "Set render type " + renderType + " for EasyNPC " + nameOf(easyNPC));
   }
 
   private static int setRenderEntityType(
@@ -195,12 +195,19 @@ public class RenderCommand extends Command {
 
     if (!RenderHandler.setRenderEntity(easyNPC, entityType)) {
       return sendFailureMessage(
-          context, "Failed to set render entity " + entityType + " for EasyNPC " + easyNPC);
+          context,
+          "Failed to set render entity "
+              + EntityType.getKey(entityType)
+              + " for EasyNPC "
+              + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
         context,
-        "Set render entity " + entityType + " for EasyNPC with UUID " + easyNPC.getEntityUUID());
+        "Set render entity "
+            + EntityType.getKey(entityType)
+            + " for EasyNPC with UUID "
+            + easyNPC.getEntityUUID());
   }
 
   private static int setRenderEntityModel(
@@ -218,7 +225,7 @@ public class RenderCommand extends Command {
 
     if (!RenderHandler.setRenderEntityModel(easyNPC, speciesId)) {
       return sendFailureMessage(
-          context, "Failed to set species " + speciesId + " for EasyNPC " + easyNPC);
+          context, "Failed to set species " + speciesId + " for EasyNPC " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
@@ -241,11 +248,12 @@ public class RenderCommand extends Command {
 
     if (!ModelTextureAPI.setTexture(easyNPC, slot, texture, blend)) {
       return sendFailureMessage(
-          context, "Failed to set texture " + texture + " for slot " + slot + " of " + easyNPC);
+          context,
+          "Failed to set texture " + texture + " for slot " + slot + " of " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "Set texture " + texture + " for slot " + slot + " of EasyNPC " + easyNPC);
+        context, "Set texture " + texture + " for slot " + slot + " of EasyNPC " + nameOf(easyNPC));
   }
 
   private static int clearTexture(CommandSourceStack context, EasyNPC<?> easyNPC, String slot) {
@@ -255,11 +263,11 @@ public class RenderCommand extends Command {
 
     if (!ModelTextureAPI.clearTexture(easyNPC, slot)) {
       return sendFailureMessage(
-          context, "No texture set for slot " + slot + " of EasyNPC " + easyNPC);
+          context, "No texture set for slot " + slot + " of EasyNPC " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "Cleared texture for slot " + slot + " of EasyNPC " + easyNPC);
+        context, "Cleared texture for slot " + slot + " of EasyNPC " + nameOf(easyNPC));
   }
 
   private static int clearTextures(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -268,10 +276,10 @@ public class RenderCommand extends Command {
     }
 
     if (!ModelTextureAPI.clearTextures(easyNPC)) {
-      return sendFailureMessage(context, "No textures set for EasyNPC " + easyNPC);
+      return sendFailureMessage(context, "No textures set for EasyNPC " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Cleared all textures for EasyNPC " + easyNPC);
+    return sendSuccessMessage(context, "Cleared all textures for EasyNPC " + nameOf(easyNPC));
   }
 
   private static int queryTextures(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -286,7 +294,7 @@ public class RenderCommand extends Command {
 
     ModelTextureSetting textureSetting = ModelTextureAPI.getTextureSetting(easyNPC);
     if (textureSetting.isEmpty()) {
-      return sendSuccessMessage(context, "No texture override set for EasyNPC " + easyNPC);
+      return sendSuccessMessage(context, "No texture override set for EasyNPC " + nameOf(easyNPC));
     }
 
     textureSetting

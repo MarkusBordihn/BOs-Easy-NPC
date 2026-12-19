@@ -20,7 +20,6 @@
 package de.markusbordihn.easynpc.data.attribute;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public record InteractionAttributes(
@@ -68,7 +67,7 @@ public record InteractionAttributes(
   private static double clampShoulderOffset(double shoulderOffset) {
     return Double.isNaN(shoulderOffset)
         ? 0.0D
-        : Mth.clamp(shoulderOffset, -MAX_SHOULDER_OFFSET, MAX_SHOULDER_OFFSET);
+        : Math.clamp(shoulderOffset, -MAX_SHOULDER_OFFSET, MAX_SHOULDER_OFFSET);
   }
 
   public static InteractionAttributes decode(CompoundTag compoundTag) {

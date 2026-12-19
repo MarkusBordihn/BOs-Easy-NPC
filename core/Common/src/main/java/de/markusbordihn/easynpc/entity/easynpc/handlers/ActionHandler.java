@@ -182,6 +182,7 @@ public interface ActionHandler<E extends Mob> extends EasyNPC<E> {
         continue;
       }
 
+      ActionManager.retainPlayers(mob, actionGroup, listOfPlayers);
       ActionDataSet actionDataSet = actionEventData.getActionDataSet(actionEventType);
       ActionContext actionContext = ActionContext.of(actionEventType, null, listOfPlayers);
       for (ServerPlayer serverPlayer : listOfPlayers) {

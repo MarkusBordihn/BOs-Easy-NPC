@@ -69,6 +69,13 @@ public class InteractBlockEntry extends ActionEntryWidget {
   }
 
   @Override
+  public boolean isValid() {
+    return isCoordinate(this.blockPosXTextField)
+        && isCoordinate(this.blockPosYTextField)
+        && isCoordinate(this.blockPosZTextField);
+  }
+
+  @Override
   public boolean hasChanged() {
     boolean hasActionData = this.hasActionData(ActionDataType.INTERACT_BLOCK);
     BlockPos blockPos = hasActionData ? this.actionDataEntry.blockPos() : BlockPos.ZERO;

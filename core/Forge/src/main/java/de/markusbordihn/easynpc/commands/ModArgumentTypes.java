@@ -25,52 +25,28 @@ import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.commands.arguments.EntityTypeArgument;
 import de.markusbordihn.easynpc.commands.arguments.EquipmentSlotArgument;
 import de.markusbordihn.easynpc.commands.arguments.StateArgument;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 public class ModArgumentTypes {
 
-  public static final DeferredRegister<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPES =
+  public static final DeferredRegister<SerializableArgument.Type<?>> COMMAND_ARGUMENT_TYPES =
       DeferredRegister.create(ForgeRegistries.COMMAND_ARGUMENT_TYPES, Constants.MOD_ID);
 
-  public static final RegistryObject<SingletonArgumentInfo<DialogArgument>> DIALOG_ARGUMENT =
-      COMMAND_ARGUMENT_TYPES.register(
-          "dialog",
-          () ->
-              ArgumentTypeInfos.registerByClass(
-                  DialogArgument.class, SingletonArgumentInfo.contextFree(DialogArgument::new)));
-  public static final RegistryObject<SingletonArgumentInfo<EasyNPCArgument>> EASY_NPC_ARGUMENT =
-      COMMAND_ARGUMENT_TYPES.register(
-          "easy_npc",
-          () ->
-              ArgumentTypeInfos.registerByClass(
-                  EasyNPCArgument.class, SingletonArgumentInfo.contextFree(EasyNPCArgument::new)));
-  public static final RegistryObject<SingletonArgumentInfo<EntityTypeArgument>>
+  public static final RegistryObject<SerializableArgument.Type<DialogArgument>> DIALOG_ARGUMENT =
+      COMMAND_ARGUMENT_TYPES.register("dialog", () -> DialogArgument.TYPE);
+  public static final RegistryObject<SerializableArgument.Type<EasyNPCArgument>>
+      EASY_NPC_ARGUMENT = COMMAND_ARGUMENT_TYPES.register("easy_npc", () -> EasyNPCArgument.TYPE);
+  public static final RegistryObject<SerializableArgument.Type<EntityTypeArgument>>
       ENTITY_TYPE_ARGUMENT =
-          COMMAND_ARGUMENT_TYPES.register(
-              "entity_type",
-              () ->
-                  ArgumentTypeInfos.registerByClass(
-                      EntityTypeArgument.class,
-                      SingletonArgumentInfo.contextFree(EntityTypeArgument::new)));
-  public static final RegistryObject<SingletonArgumentInfo<EquipmentSlotArgument>>
+          COMMAND_ARGUMENT_TYPES.register("entity_type", () -> EntityTypeArgument.TYPE);
+  public static final RegistryObject<SerializableArgument.Type<EquipmentSlotArgument>>
       EQUIPMENT_SLOT_ARGUMENT =
-          COMMAND_ARGUMENT_TYPES.register(
-              "equipment_slot",
-              () ->
-                  ArgumentTypeInfos.registerByClass(
-                      EquipmentSlotArgument.class,
-                      SingletonArgumentInfo.contextFree(EquipmentSlotArgument::new)));
-  public static final RegistryObject<SingletonArgumentInfo<StateArgument>> STATE_ARGUMENT =
-      COMMAND_ARGUMENT_TYPES.register(
-          "state",
-          () ->
-              ArgumentTypeInfos.registerByClass(
-                  StateArgument.class, SingletonArgumentInfo.contextFree(StateArgument::new)));
+          COMMAND_ARGUMENT_TYPES.register("equipment_slot", () -> EquipmentSlotArgument.TYPE);
+  public static final RegistryObject<SerializableArgument.Type<StateArgument>> STATE_ARGUMENT =
+      COMMAND_ARGUMENT_TYPES.register("state", () -> StateArgument.TYPE);
 
   private ModArgumentTypes() {}
 }

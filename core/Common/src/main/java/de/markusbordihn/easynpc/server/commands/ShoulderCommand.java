@@ -19,8 +19,7 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.api.handler.EasyNPCAttributeHandler;
 import de.markusbordihn.easynpc.api.handler.EasyNPCShoulderHandler;
@@ -34,7 +33,9 @@ import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.phys.Vec3;
@@ -47,7 +48,6 @@ public class ShoulderCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("shoulder")
-        .requires(commandSourceStack -> true)
         .then(
             Commands.literal("sit")
                 .then(
@@ -99,8 +99,8 @@ public class ShoulderCommand extends Command {
   }
 
   private static ArgumentBuilder<CommandSourceStack, ?> registerOffset() {
-    DoubleArgumentType offsetArgument =
-        DoubleArgumentType.doubleArg(
+    ArgumentType<Double> offsetArgument =
+        DoubleArgument.doubleArg(
             -InteractionAttributes.MAX_SHOULDER_OFFSET, InteractionAttributes.MAX_SHOULDER_OFFSET);
     return Commands.literal("offset")
         .then(
@@ -124,9 +124,9 @@ public class ShoulderCommand extends Command {
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
                                                 new Vec3(
-                                                    DoubleArgumentType.getDouble(context, X_ARG),
-                                                    DoubleArgumentType.getDouble(context, Y_ARG),
-                                                    DoubleArgumentType.getDouble(
+                                                    DoubleArgument.getDouble(context, X_ARG),
+                                                    DoubleArgument.getDouble(context, Y_ARG),
+                                                    DoubleArgument.getDouble(
                                                         context, Z_ARG))))))));
   }
 
@@ -140,13 +140,13 @@ public class ShoulderCommand extends Command {
                 shoulderSide,
                 0))
         .then(
-            Commands.argument(COOLDOWN_TICKS_ARG, IntegerArgumentType.integer(0))
+            Commands.argument(COOLDOWN_TICKS_ARG, IntegerArgument.integer(0))
                 .executes(context ->
                     dismount(
                         context.getSource(),
                         EntityArgument.getPlayer(context, PLAYER_ARG),
                         shoulderSide,
-                        IntegerArgumentType.getInteger(context, COOLDOWN_TICKS_ARG))));
+                        IntegerArgument.getInteger(context, COOLDOWN_TICKS_ARG))));
   }
 
   private static int sit(CommandSourceStack context, EasyNPC<?> easyNPC, ServerPlayer player) {
@@ -157,11 +157,16 @@ public class ShoulderCommand extends Command {
     if (!EasyNPCShoulderHandler.sitOnShoulder(easyNPC, player)) {
       return sendFailureMessage(
           context,
-          "Unable to put " + easyNPC + " on a shoulder of " + player.getName().getString() + "!");
+          "Unable to put "
+              + nameOf(easyNPC)
+              + " on a shoulder of "
+              + player.getName().getString()
+              + "!");
     }
 
     return sendSuccessMessage(
-        context, "Put " + easyNPC + " on a shoulder of " + player.getName().getString() + " !");
+        context,
+        "Put " + nameOf(easyNPC) + " on a shoulder of " + player.getName().getString() + " !");
   }
 
   private static int dismount(CommandSourceStack context, ServerPlayer player) {
@@ -231,23 +236,24 @@ public class ShoulderCommand extends Command {
     if (!EasyNPCAttributeHandler.setInteractionAttribute(
         easyNPC, InteractionAttributeType.CAN_SIT_ON_SHOULDER, enabled)) {
       return sendFailureMessage(
-          context, "Unable to change sitting on shoulders for " + easyNPC + "!");
+          context, "Unable to change sitting on shoulders for " + nameOf(easyNPC) + "!");
     }
 
     return sendSuccessMessage(
         context,
-        (enabled ? "Enabled" : "Disabled") + " sitting on shoulders for " + easyNPC + " !");
+        (enabled ? "Enabled" : "Disabled") + " sitting on shoulders for " + nameOf(easyNPC) + " !");
   }
 
   private static int setOffset(
       CommandSourceStack context, EasyNPC<?> easyNPC, Vec3 shoulderOffset) {
     if (!EasyNPCAttributeHandler.setShoulderOffset(easyNPC, shoulderOffset)) {
       return sendFailureMessage(
-          context, "Unable to change the shoulder offset of " + easyNPC + "!");
+          context, "Unable to change the shoulder offset of " + nameOf(easyNPC) + "!");
     }
 
     return sendSuccessMessage(
-        context, "Changed the shoulder offset of " + easyNPC + " to " + shoulderOffset + " !");
+        context,
+        "Changed the shoulder offset of " + nameOf(easyNPC) + " to " + shoulderOffset + " !");
   }
 
   private static boolean canControlPlayer(CommandSourceStack context, ServerPlayer player) {

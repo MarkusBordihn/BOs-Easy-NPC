@@ -77,10 +77,9 @@ public class UpDownButton extends AbstractWidget {
   }
 
   @Override
-  public void extractWidgetRenderState(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    this.upButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-    this.downButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+    this.upButton.extractRenderState(guiGraphics);
+    this.downButton.extractRenderState(guiGraphics);
   }
 
   @Override
@@ -94,12 +93,12 @@ public class UpDownButton extends AbstractWidget {
 
   public void enableUpButton(boolean enable) {
     this.upButton.active = enable;
-    this.upButton.visible = enable;
+    this.upButton.setVisible(enable);
   }
 
   public void enableDownButton(boolean enable) {
     this.downButton.active = enable;
-    this.downButton.visible = enable;
+    this.downButton.setVisible(enable);
   }
 
   @Override

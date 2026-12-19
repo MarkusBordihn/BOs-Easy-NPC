@@ -26,6 +26,7 @@ import de.markusbordihn.easynpc.client.screen.components.TextField;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
@@ -38,7 +39,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
 
@@ -92,9 +92,9 @@ public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
     return true;
   }
 
-  private static boolean containsLabel(List<? extends SelectOption<?>> options, String label) {
+  private static boolean containsValue(List<? extends SelectOption<?>> options, Object value) {
     for (SelectOption<?> option : options) {
-      if (option.label().equalsIgnoreCase(label)) {
+      if (Objects.equals(option.value(), value)) {
         return true;
       }
     }
@@ -219,14 +219,14 @@ public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
           this.filteredOptions.add(option);
         }
       }
-      if (this.customValueFactory != null && !containsLabel(this.filteredOptions, searchText)) {
+      if (this.customValueFactory != null) {
         SelectOption<T> customOption = this.customValueFactory.apply(searchText);
-        if (customOption != null) {
+        if (customOption != null && !containsValue(this.filteredOptions, customOption.value())) {
           this.filteredOptions.add(0, customOption);
         }
       }
     }
-    this.scrollOffset = Mth.clamp(this.scrollOffset, 0, this.getMaxScrollOffset());
+    this.scrollOffset = Math.clamp(this.scrollOffset, 0, this.getMaxScrollOffset());
   }
 
   private void selectOption(SelectOption<T> option) {
@@ -236,10 +236,11 @@ public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
       optionIndex = this.options.size() - 1;
     }
 
+    boolean hasChanged = optionIndex != this.selectedIndex;
     this.selectedIndex = optionIndex;
     this.closeDropdown();
     this.playDownSound(Minecraft.getInstance().getSoundManager());
-    if (this.onChange != null) {
+    if (hasChanged && this.onChange != null) {
       this.onChange.accept(option.value());
     }
   }
@@ -304,7 +305,7 @@ public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
     }
 
     this.scrollOffset =
-        Mth.clamp(this.scrollOffset - (int) Math.signum(scrollY), 0, this.getMaxScrollOffset());
+        Math.clamp(this.scrollOffset - (int) Math.signum(scrollY), 0, this.getMaxScrollOffset());
     return true;
   }
 
@@ -328,8 +329,7 @@ public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
   }
 
   @Override
-  protected void extractWidgetRenderState(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+  protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
     Font font = Minecraft.getInstance().font;
     int borderColor = this.active ? COLOR_BORDER : COLOR_BORDER_INACTIVE;
     int textColor = this.active ? COLOR_TEXT : COLOR_TEXT_INACTIVE;
@@ -395,7 +395,7 @@ public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
     if (this.searchField != null) {
       this.searchField.setX(this.getX() + 5);
       this.searchField.setY(dropdownTop + 4);
-      this.searchField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+      this.searchField.extractRenderState(guiGraphics);
       guiGraphics.fill(
           this.getX() + 1,
           dropdownTop + this.getSearchHeight(),

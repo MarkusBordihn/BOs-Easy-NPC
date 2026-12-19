@@ -147,12 +147,9 @@ public class ActionDataListEntry extends ObjectSelectionList.Entry<ActionDataLis
   }
 
   @Override
-  public void extractContent(
-      GuiGraphicsExtractor guiGraphics,
-      int mouseX,
-      int mouseY,
-      boolean isHovered,
-      float partialTicks) {
+  public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isHovered) {
+    int mouseX = guiGraphics.mouseX();
+    int mouseY = guiGraphics.mouseY();
 
     int top = this.getY();
     int entryHeight = this.getHeight();
@@ -185,14 +182,14 @@ public class ActionDataListEntry extends ObjectSelectionList.Entry<ActionDataLis
 
     int buttonsTop = top + 3;
     this.upAndDownButton.setY(buttonsTop);
-    this.upAndDownButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    this.upAndDownButton.extractRenderState(guiGraphics);
     this.upAndDownButton.enableUpButton(this.entryIndex > 0);
     this.upAndDownButton.enableDownButton(this.entryIndex < this.actionDataEntriesSize - 1);
 
     this.editButton.setY(buttonsTop);
-    this.editButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    this.editButton.extractRenderState(guiGraphics);
     this.deleteButton.setY(buttonsTop);
-    this.deleteButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    this.deleteButton.extractRenderState(guiGraphics);
 
     if (this.actionDataEntry != null
         && this.actionDataEntry.conditionDataSet() != null

@@ -66,7 +66,7 @@ public class InventoryConfigurationMenu extends ConfigurationMenu {
                 this.npcInventory,
                 column + row * COLUMNS,
                 NPC_INVENTORY_START_POSITION_X + column * SLOT_SIZE,
-                NPC_INVENTORY_START_POSITION_Y + row * SLOT_SIZE));
+                NPC_INVENTORY_START_POSITION_Y + row * SLOT_SIZE, Slot.Section.CONTAINER));
       }
     }
 
@@ -77,7 +77,7 @@ public class InventoryConfigurationMenu extends ConfigurationMenu {
                 playerInventory,
                 column + row * COLUMNS + COLUMNS,
                 PLAYER_INVENTORY_START_POSITION_X + column * SLOT_SIZE,
-                PLAYER_INVENTORY_START_POSITION_Y + row * SLOT_SIZE));
+                PLAYER_INVENTORY_START_POSITION_Y + row * SLOT_SIZE, Slot.Section.INVENTORY));
       }
     }
 
@@ -87,7 +87,7 @@ public class InventoryConfigurationMenu extends ConfigurationMenu {
               playerInventory,
               column,
               PLAYER_INVENTORY_START_POSITION_X + column * SLOT_SIZE,
-              HOTBAR_START_POSITION_Y));
+              HOTBAR_START_POSITION_Y, Slot.Section.HOTBAR));
     }
   }
 

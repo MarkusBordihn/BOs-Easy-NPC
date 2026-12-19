@@ -21,8 +21,8 @@
   },
   "depends": {
     "fabricloader": ">=0.18.6",
-    "fabric-api": ">=0.161.0+26.3",
-    "minecraft": "26.3",
+    "fabric-api": ">=0.169.3+26.4",
+    "minecraft": "26.4",
     "java": ">=25",
     "easy_npc": ">=${version} <${nextMajorVersion}",
     "easy_npc_config_ui": ">=${version} <${nextMajorVersion}"

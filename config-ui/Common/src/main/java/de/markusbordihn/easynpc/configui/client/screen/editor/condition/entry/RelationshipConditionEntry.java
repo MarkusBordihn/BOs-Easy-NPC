@@ -86,7 +86,7 @@ public class RelationshipConditionEntry extends ConditionEntryWidget {
         editorTop + 4,
         Constants.FONT_COLOR_BLACK);
 
-    if (this.factionNameTextField == null || !this.factionNameTextField.visible) {
+    if (this.factionNameTextField == null || !this.factionNameTextField.isVisible()) {
       return;
     }
 
@@ -125,7 +125,7 @@ public class RelationshipConditionEntry extends ConditionEntryWidget {
 
   private void updateFactionNameVisibility() {
     if (this.factionNameTextField != null) {
-      this.factionNameTextField.visible = this.getRelationshipType().isFactionRelation();
+      this.factionNameTextField.setVisible(this.getRelationshipType().isFactionRelation());
     }
   }
 }

@@ -115,7 +115,7 @@ public abstract class LookAtTargetGoal<T extends EasyNPC<?>> extends Goal {
     float bodyRot = this.livingEntity.yBodyRot;
     float clamped =
         bodyRot
-            + Mth.clamp(
+            + Math.clamp(
                 Mth.wrapDegrees(targetAngle - bodyRot), -MAX_HEAD_ROTATION, MAX_HEAD_ROTATION);
     float delta = Mth.wrapDegrees(clamped - this.livingEntity.yHeadRot);
     this.livingEntity.yHeadRot += delta * LOOK_SPEED;

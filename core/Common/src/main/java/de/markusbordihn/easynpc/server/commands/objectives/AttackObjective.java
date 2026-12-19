@@ -1,11 +1,11 @@
 package de.markusbordihn.easynpc.server.commands.objectives;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import de.markusbordihn.easynpc.api.handler.EasyNPCObjectiveHandler;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataEntry;
 import de.markusbordihn.easynpc.data.objective.ObjectiveGroup;
 import de.markusbordihn.easynpc.data.objective.ObjectiveType;
@@ -22,7 +22,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class AttackObjective extends Command {
 
@@ -38,7 +39,7 @@ public class AttackObjective extends Command {
       new LinkedHashMap<>();
   private static final SuggestionProvider<CommandSourceStack> SUGGEST_ATTACK_TARGETS =
       (context, builder) ->
-          SharedSuggestionProvider.suggest(
+          SuggestionContext.suggest(
               Arrays.stream(ObjectiveType.values())
                   .filter(BuiltInObjectiveFactories::isTargetObjective)
                   .map(AttackObjective::getFriendlyTargetName)
@@ -46,11 +47,11 @@ public class AttackObjective extends Command {
               builder);
   private static final SuggestionProvider<CommandSourceStack> SUGGEST_ATTACK_TYPES =
       (context, builder) ->
-          SharedSuggestionProvider.suggest(
+          SuggestionContext.suggest(
               ATTACK_TYPE_OPTIONS.stream().map(ObjectiveType::getFriendlyName), builder);
   private static final SuggestionProvider<CommandSourceStack> SUGGEST_ATTACK_TYPE_LIST =
       (context, builder) ->
-          SharedSuggestionProvider.suggest(
+          SuggestionContext.suggest(
               ATTACK_TYPE_OPTIONS.stream().map(ObjectiveType::getFriendlyName),
               builder.createOffset(
                   builder.getStart() + builder.getRemaining().lastIndexOf(' ') + 1));
@@ -75,23 +76,23 @@ public class AttackObjective extends Command {
         .then(
             Commands.literal("type")
                 .then(
-                    Commands.argument(TYPE_ARGUMENT, StringArgumentType.word())
-                        .suggests(SUGGEST_ATTACK_TYPES)
+                    Commands.argument(TYPE_ARGUMENT, StringArgument.word())
+                        .suggests(ServerSuggestionProvider.of(SUGGEST_ATTACK_TYPES))
                         .executes(context ->
                             removeAttackTypeObjective(
                                 context.getSource(),
                                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
-                                StringArgumentType.getString(context, TYPE_ARGUMENT)))))
+                                StringArgument.getString(context, TYPE_ARGUMENT)))))
         .then(
             Commands.literal("target")
                 .then(
-                    Commands.argument(TARGET_ARGUMENT, StringArgumentType.word())
-                        .suggests(SUGGEST_ATTACK_TARGETS)
+                    Commands.argument(TARGET_ARGUMENT, StringArgument.word())
+                        .suggests(ServerSuggestionProvider.of(SUGGEST_ATTACK_TARGETS))
                         .executes(context ->
                             removeAttackTargetObjective(
                                 context.getSource(),
                                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
-                                StringArgumentType.getString(context, TARGET_ARGUMENT)))))
+                                StringArgument.getString(context, TARGET_ARGUMENT)))))
         .executes(context ->
             remove(
                 context.getSource(), EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG)));
@@ -115,23 +116,23 @@ public class AttackObjective extends Command {
         .then(
             Commands.literal("type")
                 .then(
-                    Commands.argument(TYPE_ARGUMENT, StringArgumentType.greedyString())
-                        .suggests(SUGGEST_ATTACK_TYPE_LIST)
+                    Commands.argument(TYPE_ARGUMENT, StringArgument.greedyString())
+                        .suggests(ServerSuggestionProvider.of(SUGGEST_ATTACK_TYPE_LIST))
                         .executes(context ->
                             setAttackTypeObjectives(
                                 context.getSource(),
                                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
-                                StringArgumentType.getString(context, TYPE_ARGUMENT)))))
+                                StringArgument.getString(context, TYPE_ARGUMENT)))))
         .then(
             Commands.literal("target")
                 .then(
-                    Commands.argument(TARGET_ARGUMENT, StringArgumentType.word())
-                        .suggests(SUGGEST_ATTACK_TARGETS)
+                    Commands.argument(TARGET_ARGUMENT, StringArgument.word())
+                        .suggests(ServerSuggestionProvider.of(SUGGEST_ATTACK_TARGETS))
                         .executes(context ->
                             setAttackTargetObjective(
                                 context.getSource(),
                                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
-                                StringArgumentType.getString(context, TARGET_ARGUMENT)))))
+                                StringArgument.getString(context, TARGET_ARGUMENT)))))
         .executes(context -> set(context.getSource()));
   }
 
@@ -152,9 +153,9 @@ public class AttackObjective extends Command {
     }
 
     if (removedAny) {
-      return sendSuccessMessage(context, "Removed all attack objectives for " + easyNPC);
+      return sendSuccessMessage(context, "Removed all attack objectives for " + nameOf(easyNPC));
     } else {
-      return sendFailureMessage(context, "No attack objectives found for " + easyNPC);
+      return sendFailureMessage(context, "No attack objectives found for " + nameOf(easyNPC));
     }
   }
 
@@ -172,10 +173,11 @@ public class AttackObjective extends Command {
 
     if (!EasyNPCObjectiveHandler.removeObjective(easyNPC, objectiveType)) {
       return sendFailureMessage(
-          context, "Error removing attack target " + targetName + " for " + easyNPC);
+          context, "Error removing attack target " + targetName + " for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Removed attack target " + targetName + " for " + easyNPC);
+    return sendSuccessMessage(
+        context, "Removed attack target " + targetName + " for " + nameOf(easyNPC));
   }
 
   public static int list(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -191,8 +193,11 @@ public class AttackObjective extends Command {
             .collect(Collectors.joining(", "));
     sendSuccessMessage(
         context,
-        "Attack types for " + easyNPC + ": " + (attackTypes.isEmpty() ? "none" : attackTypes));
-    sendSuccessMessage(context, "Attack targets for " + easyNPC + ":");
+        "Attack types for "
+            + nameOf(easyNPC)
+            + ": "
+            + (attackTypes.isEmpty() ? "none" : attackTypes));
+    sendSuccessMessage(context, "Attack targets for " + nameOf(easyNPC) + ":");
 
     for (ObjectiveType objectiveType : ObjectiveType.values()) {
       if (BuiltInObjectiveFactories.isTargetObjective(objectiveType)
@@ -277,7 +282,8 @@ public class AttackObjective extends Command {
 
     String attackTypeNames =
         attackTypes.stream().map(ObjectiveType::getFriendlyName).collect(Collectors.joining(", "));
-    return sendSuccessMessage(context, "Set attack types " + attackTypeNames + " for " + easyNPC);
+    return sendSuccessMessage(
+        context, "Set attack types " + attackTypeNames + " for " + nameOf(easyNPC));
   }
 
   public static int removeAttackTypeObjective(
@@ -292,10 +298,12 @@ public class AttackObjective extends Command {
     }
 
     if (!EasyNPCObjectiveHandler.removeObjective(easyNPC, attackType)) {
-      return sendFailureMessage(context, "Attack type " + typeName + " not set for " + easyNPC);
+      return sendFailureMessage(
+          context, "Attack type " + typeName + " not set for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Removed attack type " + typeName + " for " + easyNPC);
+    return sendSuccessMessage(
+        context, "Removed attack type " + typeName + " for " + nameOf(easyNPC));
   }
 
   public static int setAttackTargetObjective(
@@ -315,7 +323,8 @@ public class AttackObjective extends Command {
       return sendFailureMessage(context, "Error adding or updating attack target!");
     }
 
-    return sendSuccessMessage(context, "Attack target " + targetName + " added for " + easyNPC);
+    return sendSuccessMessage(
+        context, "Attack target " + targetName + " added for " + nameOf(easyNPC));
   }
 
   private static ObjectiveDataCapable<?> getObjectiveData(

@@ -9,6 +9,9 @@ import net.minecraft.world.entity.ai.control.MoveControl;
 
 public class JumpEasyNPCMoveControl extends MoveControl {
 
+  // The largest magma cubes wait up to 116 ticks on the ground before their next jump.
+  public static final int MAX_TICKS_PER_JUMP = 140;
+
   private static final int DEFAULT_JUMP_DELAY = 10;
   private static final float AGGRESSIVE_JUMP_DELAY_FACTOR = 3.0F;
   private static final float ROTATION_TOLERANCE_DEGREES = 1.0F;
@@ -17,35 +20,26 @@ public class JumpEasyNPCMoveControl extends MoveControl {
   private int jumpDelay;
   private boolean isAggressive;
   private boolean isRotationPending;
-  private boolean followsWantedPosition;
 
   public JumpEasyNPCMoveControl(Mob mob) {
     super(mob);
     this.yRot = mob.getYRot();
   }
 
-  public void setDirection(float yRot, boolean isAggressive) {
-    this.yRot = yRot;
+  public void jumpTowards(double x, double z, double speedModifier, boolean isAggressive) {
+    this.setWantedPosition(x, this.mob.getY(), z, speedModifier);
     this.isAggressive = isAggressive;
-    this.isRotationPending = true;
-    this.followsWantedPosition = false;
   }
 
   @Override
   public void setWantedPosition(double x, double y, double z, double speedModifier) {
     super.setWantedPosition(x, y, z, speedModifier);
     this.isRotationPending = true;
-    this.followsWantedPosition = true;
-  }
-
-  public void setWantedMovement(double speedModifier) {
-    this.speedModifier = speedModifier;
-    this.operation = MoveControl.Operation.MOVE_TO;
   }
 
   @Override
   public void tick() {
-    if (this.operation == MoveControl.Operation.MOVE_TO && this.followsWantedPosition) {
+    if (this.operation == MoveControl.Operation.MOVE_TO) {
       this.yRot =
           (float)
                   (Mth.atan2(this.wantedZ - this.mob.getZ(), this.wantedX - this.mob.getX())

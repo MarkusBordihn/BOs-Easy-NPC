@@ -72,7 +72,8 @@ public class NPCInventoryMenu extends EasyNPCMenu {
               this.npcInventory,
               slotIndex,
               SLOTS_LEFT + slotIndex % COLUMNS * SLOT_SIZE,
-              NPC_SLOTS_TOP + slotIndex / COLUMNS * SLOT_SIZE));
+              NPC_SLOTS_TOP + slotIndex / COLUMNS * SLOT_SIZE,
+              Slot.Section.CONTAINER));
     }
 
     int playerInventoryTop =
@@ -84,7 +85,8 @@ public class NPCInventoryMenu extends EasyNPCMenu {
                 playerInventory,
                 column + row * COLUMNS + COLUMNS,
                 SLOTS_LEFT + column * SLOT_SIZE,
-                playerInventoryTop + row * SLOT_SIZE));
+                playerInventoryTop + row * SLOT_SIZE,
+                Slot.Section.INVENTORY));
       }
     }
     for (int column = 0; column < COLUMNS; column++) {
@@ -93,7 +95,8 @@ public class NPCInventoryMenu extends EasyNPCMenu {
               playerInventory,
               column,
               SLOTS_LEFT + column * SLOT_SIZE,
-              playerInventoryTop + HOTBAR_OFFSET));
+              playerInventoryTop + HOTBAR_OFFSET,
+              Slot.Section.HOTBAR));
     }
   }
 

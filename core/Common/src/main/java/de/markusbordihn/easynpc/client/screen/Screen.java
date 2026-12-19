@@ -20,6 +20,7 @@
 package de.markusbordihn.easynpc.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.client.screen.components.CloseButton;
 import de.markusbordihn.easynpc.client.screen.components.OverlayWidget;
@@ -151,17 +152,21 @@ public class Screen<
 
   @Override
   public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
+    Window window = Minecraft.getInstance().getWindow();
     setFormerMousePosition(
-        Minecraft.getInstance().mouseHandler.xpos(), Minecraft.getInstance().mouseHandler.ypos());
+        mouseButtonEvent.x() * window.getScreenWidth() / window.getGuiScaledWidth(),
+        mouseButtonEvent.y() * window.getScreenHeight() / window.getGuiScaledHeight());
     return super.mouseClicked(mouseButtonEvent, doubleClick);
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    int x = guiGraphics.mouseX();
+    int y = guiGraphics.mouseY();
+    float partialTicks = guiGraphics.partialTicks();
     this.xMouse = x;
     this.yMouse = y;
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+    super.extractRenderState(guiGraphics);
     if (!this.deferOverlayRendering) {
       this.extractOverlayRenderState(guiGraphics, x, y, partialTicks);
     }
@@ -184,10 +189,12 @@ public class Screen<
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    int x = guiGraphics.mouseX();
+    int y = guiGraphics.mouseY();
+    float partialTicks = guiGraphics.partialTicks();
     if (this.renderBackground) {
-      super.extractBackground(guiGraphics, x, y, partialTicks);
+      super.extractBackground(guiGraphics);
     }
     this.renderBg(guiGraphics, partialTicks, x, y);
     this.renderLabels(guiGraphics, x, y);

@@ -19,16 +19,16 @@
 
 package de.markusbordihn.easynpc.configui.server.commands;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.LogLevelCommand;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.debug.DebugManager;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.commands.arguments.BooleanArgument;
 
 public class DebugCommand extends Command {
 
@@ -36,17 +36,16 @@ public class DebugCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("debug")
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(
             Commands.literal("config")
                 .then(LogLevelCommand.register(Constants.LOG_NAME, Constants.MOD_NAME))
                 .then(
-                    Commands.argument("enable", BoolArgumentType.bool())
+                    Commands.argument("enable", BooleanArgument.bool())
                         .executes(context ->
                             setDebug(
                                 context.getSource(),
-                                BoolArgumentType.getBool(context, "enable")))));
+                                BooleanArgument.getBool(context, "enable")))));
   }
 
   public static int setDebug(CommandSourceStack commandSourceStack, boolean enable) {

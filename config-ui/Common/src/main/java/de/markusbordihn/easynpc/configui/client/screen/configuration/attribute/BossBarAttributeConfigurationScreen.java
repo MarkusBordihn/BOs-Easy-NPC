@@ -55,7 +55,7 @@ public class BossBarAttributeConfigurationScreen<T extends ConfigurationMenu>
   private static final int AUTO_HIDE_TOP_OFFSET = 110;
   private static final int AUTO_HIDE_HINT_TOP_OFFSET = 135;
   private static final int AUTO_HIDE_HINT_WIDTH = 300;
-  private static final int HINT_COLOR = 0x555555;
+  private static final int HINT_COLOR = 0xFF555555;
 
   private EditBox rangeBox;
   private EditBox autoHideBox;
@@ -174,9 +174,8 @@ public class BossBarAttributeConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     if (this.rangeBox == null || this.autoHideBox == null) {
       return;

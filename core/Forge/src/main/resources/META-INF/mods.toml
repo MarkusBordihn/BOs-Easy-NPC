@@ -23,14 +23,14 @@ side = "BOTH"
 [[dependencies.easy_npc]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[26.3]"
+versionRange = "[26.4]"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.easy_npc]]
 modId = "easy_model_entities"
 mandatory = false
-versionRange = "[2.6.0,3.0.0)"
+versionRange = "[2.7.0,3.0.0)"
 ordering = "AFTER"
 side = "BOTH"
 

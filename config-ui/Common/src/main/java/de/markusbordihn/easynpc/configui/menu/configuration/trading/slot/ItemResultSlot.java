@@ -29,7 +29,7 @@ public class ItemResultSlot extends Slot {
 
   public ItemResultSlot(
       TradingConfigurationMenu menu, Container container, int index, int x, int y) {
-    super(container, index, x, y);
+    super(container, index, x, y, Slot.Section.RESULT);
     this.menu = menu;
   }
 

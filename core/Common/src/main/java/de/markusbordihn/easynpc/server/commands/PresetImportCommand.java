@@ -19,13 +19,13 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.suggestion.PresetSuggestions;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.preset.PresetType;
 import de.markusbordihn.easynpc.handler.PresetFeedback;
 import de.markusbordihn.easynpc.handler.PresetHandler;
@@ -38,6 +38,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
@@ -154,7 +155,7 @@ class PresetImportCommand extends Command {
         .then(matchingBranch(presetType, true))
         .then(
             Commands.argument(PRESET_ARG, IdentifierArgument.id())
-                .suggests(suggestions)
+                .suggests(ServerSuggestionProvider.of(suggestions))
                 .executes(context ->
                     presetImporter.importPreset(
                         context.getSource(),
@@ -191,7 +192,7 @@ class PresetImportCommand extends Command {
         .then(matchingBranch(presetType, false))
         .then(
             Commands.argument(PRESET_ARG, IdentifierArgument.id())
-                .suggests(suggestions)
+                .suggests(ServerSuggestionProvider.of(suggestions))
                 .executes(context ->
                     presetImporter.importPreset(
                         context.getSource(),
@@ -217,7 +218,7 @@ class PresetImportCommand extends Command {
     return Commands.literal(presetType)
         .then(
             Commands.argument(PRESET_ARG, IdentifierArgument.id())
-                .suggests(suggestions)
+                .suggests(ServerSuggestionProvider.of(suggestions))
                 .then(
                     Commands.argument(PLAYER_ARG, EntityArgument.player())
                         .then(
@@ -234,7 +235,7 @@ class PresetImportCommand extends Command {
   private static ArgumentBuilder<CommandSourceStack, ?> matchingBranch(
       PresetType presetType, boolean keepIdentity) {
     RequiredArgumentBuilder<CommandSourceStack, String> patternArgument =
-        Commands.argument(PATTERN_ARG, StringArgumentType.string())
+        Commands.argument(PATTERN_ARG, StringArgument.string())
             .executes(context -> importMatching(context, presetType, keepIdentity, false, false))
             .then(
                 Commands.literal(CONFIRM_ARG)
@@ -267,7 +268,7 @@ class PresetImportCommand extends Command {
     return PresetBatchImportCommand.importMatching(
         context.getSource(),
         presetType,
-        StringArgumentType.getString(context, PATTERN_ARG),
+        StringArgument.getString(context, PATTERN_ARG),
         position,
         keepIdentity,
         confirmed);

@@ -106,7 +106,7 @@ public class InventoryScreenHandler {
   private static void submitEntityRenderState(
       GuiGraphicsExtractor guiGraphics,
       EntityRenderState renderState,
-      int size,
+      float size,
       Vector3f translation,
       Quaternionf rotation,
       Quaternionf entityRotation,
@@ -123,7 +123,7 @@ public class InventoryScreenHandler {
     renderState.shadowPieces.clear();
 
     guiGraphics.entity(
-        renderState, (float) size, translation, rotation, entityRotation, left, top, right, bottom);
+        renderState, size, translation, rotation, entityRotation, left, top, right, bottom);
   }
 
   public static boolean onRenderEntityInInventoryFollowsMouse(
@@ -132,7 +132,7 @@ public class InventoryScreenHandler {
       int top,
       int right,
       int bottom,
-      int size,
+      float size,
       float yOffset,
       float mouseX,
       float mouseY,
@@ -185,7 +185,7 @@ public class InventoryScreenHandler {
       int top,
       int right,
       int bottom,
-      int size,
+      float size,
       float yOffset,
       float mouseX,
       float mouseY,
@@ -224,7 +224,7 @@ public class InventoryScreenHandler {
       int top,
       int right,
       int bottom,
-      int size,
+      float size,
       float yOffset,
       float mouseX,
       float mouseY,
@@ -282,7 +282,7 @@ public class InventoryScreenHandler {
       int top,
       int right,
       int bottom,
-      int size,
+      float size,
       float yOffset,
       float mouseX,
       float mouseY,

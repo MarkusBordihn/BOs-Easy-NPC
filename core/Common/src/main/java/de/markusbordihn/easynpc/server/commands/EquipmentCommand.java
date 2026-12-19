@@ -25,7 +25,6 @@ import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.commands.arguments.EquipmentSlotArgument;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.handler.EquipmentHandler;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.item.ItemArgument;
@@ -36,7 +35,7 @@ import net.minecraft.world.item.Items;
 
 public class EquipmentCommand extends Command {
 
-  public static ArgumentBuilder<CommandSourceStack, ?> register(CommandBuildContext buildContext) {
+  public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("equipment")
         .then(
             Commands.literal("set")
@@ -45,7 +44,7 @@ public class EquipmentCommand extends Command {
                         .then(
                             Commands.argument(SLOT_ARG, EquipmentSlotArgument.slot())
                                 .then(
-                                    Commands.argument(ITEM_ARG, ItemArgument.item(buildContext))
+                                    Commands.argument(ITEM_ARG, ItemArgument.item())
                                         .executes(context ->
                                             setItemSlot(
                                                 context.getSource(),
@@ -81,11 +80,15 @@ public class EquipmentCommand extends Command {
     if (!EquipmentHandler.setEquipmentSlotItem(easyNPC, equipmentSlot, itemStack)) {
       return sendFailureMessage(
           context,
-          easyNPC + " failed to set item stack " + itemStack + " for slot " + equipmentSlot);
+          nameOf(easyNPC)
+              + " failed to set item stack "
+              + itemStack
+              + " for slot "
+              + equipmentSlot);
     }
 
     return sendSuccessMessage(
-        context, easyNPC + " set item stack " + itemStack + " for slot " + equipmentSlot);
+        context, nameOf(easyNPC) + " set item stack " + itemStack + " for slot " + equipmentSlot);
   }
 
   private static int removeItemSlot(

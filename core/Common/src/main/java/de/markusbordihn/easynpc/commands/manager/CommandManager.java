@@ -87,7 +87,7 @@ public class CommandManager {
             .then(DeleteCommand.register())
             .then(DespawnCommand.register())
             .then(DialogCommand.register())
-            .then(EquipmentCommand.register(context))
+            .then(EquipmentCommand.register())
             .then(FactionCommand.register())
             .then(InfoCommand.register())
             .then(InteractCommand.register())

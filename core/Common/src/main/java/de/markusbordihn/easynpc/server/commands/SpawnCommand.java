@@ -19,18 +19,20 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.api.handler.EasyNPCEntityHandler;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.suggestion.DespawnedNPCSuggestions;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.npc.NPCEntityMetadata;
 import de.markusbordihn.easynpc.data.saveddata.NPCEntityData;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -50,36 +52,29 @@ public class SpawnCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("spawn")
-        .requires(commandSourceStack -> true)
         .then(
-            Commands.argument(UUID_ARG, StringArgumentType.string())
-                .suggests(DespawnedNPCSuggestions::suggest)
+            Commands.argument(UUID_ARG, StringArgument.string())
+                .suggests(ServerSuggestionProvider.of(DespawnedNPCSuggestions::suggest))
                 .executes(context ->
                     spawn(
                         context.getSource(),
-                        StringArgumentType.getString(context, UUID_ARG),
+                        StringArgument.getString(context, UUID_ARG),
                         false))
                 .then(
                     Commands.literal(FORCE_LITERAL)
-                        .requires(commandSourceStack ->
-                            commandSourceStack
-                                .permissions()
-                                .hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(context ->
                             spawn(
                                 context.getSource(),
-                                StringArgumentType.getString(context, UUID_ARG),
+                                StringArgument.getString(context, UUID_ARG),
                                 true)))
                 .then(
                     Commands.argument(POSITION_ARG, Vec3Argument.vec3())
-                        .requires(commandSourceStack ->
-                            commandSourceStack
-                                .permissions()
-                                .hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(context ->
                             spawnAtPosition(
                                 context.getSource(),
-                                StringArgumentType.getString(context, UUID_ARG),
+                                StringArgument.getString(context, UUID_ARG),
                                 Vec3Argument.getVec3(context, POSITION_ARG),
                                 false))
                         .then(
@@ -87,7 +82,7 @@ public class SpawnCommand extends Command {
                                 .executes(context ->
                                     spawnAtPosition(
                                         context.getSource(),
-                                        StringArgumentType.getString(context, UUID_ARG),
+                                        StringArgument.getString(context, UUID_ARG),
                                         Vec3Argument.getVec3(context, POSITION_ARG),
                                         true)))));
   }

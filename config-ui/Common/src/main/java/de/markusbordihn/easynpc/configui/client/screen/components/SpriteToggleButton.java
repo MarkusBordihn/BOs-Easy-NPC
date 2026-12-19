@@ -22,8 +22,8 @@ package de.markusbordihn.easynpc.configui.client.screen.components;
 import de.markusbordihn.easynpc.client.screen.components.CustomButton;
 import de.markusbordihn.easynpc.configui.Constants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -86,7 +86,7 @@ public class SpriteToggleButton extends CustomButton {
       GuiGraphicsExtractor guiGraphics, int left, int top, float partialTicks) {
     super.renderButton(guiGraphics, left, top, partialTicks);
     guiGraphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         Constants.TEXTURE_CONFIGURATION,
         this.getX() + SPRITE_INSET,
         this.getY() + SPRITE_INSET,
@@ -97,7 +97,7 @@ public class SpriteToggleButton extends CustomButton {
         TEXTURE_SIZE,
         TEXTURE_SIZE);
 
-    if (this.isHoveredOrFocused()) {
+    if (this.isHighlighted()) {
       guiGraphics.outline(this.getX(), this.getY(), this.width, this.height, HOVERED_BORDER_COLOR);
     } else if (this.selected) {
       guiGraphics.outline(this.getX(), this.getY(), this.width, this.height, SELECTED_BORDER_COLOR);

@@ -120,9 +120,8 @@ public abstract class ModelPartPoseConfigurationScreen<T extends ConfigurationMe
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     EntityRenderConfig renderConfig =
         EntityRenderConfig.guiScaled(
@@ -147,9 +146,8 @@ public abstract class ModelPartPoseConfigurationScreen<T extends ConfigurationMe
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    super.extractBackground(guiGraphics);
 
     int backgroundTopPos = this.contentTopPos + 30;
     guiGraphics.fill(

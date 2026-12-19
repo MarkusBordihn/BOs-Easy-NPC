@@ -362,14 +362,16 @@ public class FactionEditorScreen<T extends EditorMenu> extends EditorScreen<T> {
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    int x = guiGraphics.mouseX();
+    int y = guiGraphics.mouseY();
+    float partialTicks = guiGraphics.partialTicks();
     // While the color picker popup covers the pointer, report the pointer off-screen to the
     // underlying screen so the widgets below the popup do not render a hover highlight.
     if (this.colorPickerPopup != null && this.colorPickerPopup.isMouseOver(x, y)) {
-      super.extractRenderState(guiGraphics, -1, -1, partialTicks);
+      super.extractRenderState(guiGraphics);
     } else {
-      super.extractRenderState(guiGraphics, x, y, partialTicks);
+      super.extractRenderState(guiGraphics);
     }
 
     Text.drawConfigString(

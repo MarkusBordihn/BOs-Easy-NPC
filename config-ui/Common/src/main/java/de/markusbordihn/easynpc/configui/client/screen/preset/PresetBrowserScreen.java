@@ -256,8 +256,8 @@ public class PresetBrowserScreen extends CustomScreen<PresetBrowserMenu, Additio
   public void selectEntry(PresetListEntry entry) {
     this.selectedEntry = entry;
     this.spawnAsNewButton.active = entry != null;
-    this.spawnAsNewButton.visible = entry != null;
-    this.spawnWithOriginalButton.visible = entry != null;
+    this.spawnAsNewButton.setVisible(entry != null);
+    this.spawnWithOriginalButton.setVisible(entry != null);
     this.updateRestoreButton(entry);
   }
 
@@ -602,17 +602,18 @@ public class PresetBrowserScreen extends CustomScreen<PresetBrowserMenu, Additio
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    int mouseX = guiGraphics.mouseX();
+    int mouseY = guiGraphics.mouseY();
+    super.extractRenderState(guiGraphics);
 
     Text.drawString(guiGraphics, this.font, this.title, 8, 6);
 
     if (this.searchBox != null) {
-      this.searchBox.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+      this.searchBox.extractRenderState(guiGraphics);
     }
 
-    this.presetListWidget.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    this.presetListWidget.extractRenderState(guiGraphics);
     this.renderListStatus(guiGraphics);
 
     if (this.selectedEntry != null) {

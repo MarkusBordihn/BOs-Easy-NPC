@@ -23,9 +23,9 @@ import de.markusbordihn.easynpc.client.screen.components.CustomButton;
 import de.markusbordihn.easynpc.configui.Constants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -145,7 +145,7 @@ public class MultiStateToggleButton extends CustomButton {
 
     ToggleState currentState = this.states[this.currentStateIndex];
     guiGraphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         this.spriteTexture,
         this.getX() + this.spriteX,
         this.getY() + this.spriteY,

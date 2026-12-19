@@ -135,7 +135,7 @@ public class EquipmentConfigurationMenu extends ConfigurationMenu {
                 playerInventory,
                 inventoryColumn + inventoryRow * 9 + 9,
                 playerInventoryStartPositionX + inventoryColumn * SLOT_SIZE,
-                playerInventoryStartPositionY + inventoryRow * SLOT_SIZE));
+                playerInventoryStartPositionY + inventoryRow * SLOT_SIZE, Slot.Section.INVENTORY));
       }
     }
 
@@ -147,7 +147,7 @@ public class EquipmentConfigurationMenu extends ConfigurationMenu {
               playerInventory,
               playerInventorySlot,
               hotbarStartPositionX + playerInventorySlot * SLOT_SIZE,
-              hotbarStartPositionY));
+              hotbarStartPositionY, Slot.Section.HOTBAR));
     }
   }
 

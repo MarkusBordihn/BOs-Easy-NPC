@@ -12,3 +12,13 @@
   @Override
   protected void populateDefaultEquipmentSlots(
       RandomSource randomSource, DifficultyInstance difficulty) {}
+
+  @Override
+  protected boolean convertsWhenFreezing() {
+    return false;
+  }
+
+  @Override
+  public boolean isFreezingConverting() {
+    return false;
+  }

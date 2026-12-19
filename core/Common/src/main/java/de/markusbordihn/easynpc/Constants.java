@@ -53,6 +53,15 @@ public final class Constants {
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/dialog/scene_medium.png");
   public static final Identifier TEXTURE_DIALOG_SCENE_SMALL =
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/dialog/scene_small.png");
+  public static final Identifier TEXTURE_DIALOG_SCENE_LARGE_RIGHT =
+      Identifier.fromNamespaceAndPath(
+          Constants.MOD_ID, "textures/gui/dialog/scene_large_right.png");
+  public static final Identifier TEXTURE_DIALOG_SCENE_MEDIUM_RIGHT =
+      Identifier.fromNamespaceAndPath(
+          Constants.MOD_ID, "textures/gui/dialog/scene_medium_right.png");
+  public static final Identifier TEXTURE_DIALOG_SCENE_SMALL_RIGHT =
+      Identifier.fromNamespaceAndPath(
+          Constants.MOD_ID, "textures/gui/dialog/scene_small_right.png");
   public static final Identifier TEXTURE_INWORLD_MENU_BACKGROUND =
       Identifier.fromNamespaceAndPath(MINECRAFT_PREFIX, "textures/gui/inworld_menu_background.png");
   public static final Identifier TEXTURE_INVENTORY =

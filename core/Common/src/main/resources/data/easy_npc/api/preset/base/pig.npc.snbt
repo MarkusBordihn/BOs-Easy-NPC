@@ -56,6 +56,11 @@
     current_impulse_context_reset_grace_time:0,
     fall_distance:0.0d,
     id:"easy_npc:pig",
+    item_based_steering:{
+      boost_time:0,
+      boost_time_total:0,
+      boosting:0b
+    },
     sound_variant:"minecraft:classic",
     variant:"minecraft:temperate"
   }

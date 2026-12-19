@@ -36,6 +36,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
@@ -62,7 +63,7 @@ public final class ModSpawnEggItemTestHelper {
         continue;
       }
 
-      EntityType<?> entityType = SpawnEggItem.getType(new ItemStack(spawnEggItem));
+      EntityType<?> entityType = TypedEntityData.getType(new ItemStack(spawnEggItem));
       if (entityType != expectedEntityType) {
         errors.add(itemId + " has entity type " + entityType);
       }

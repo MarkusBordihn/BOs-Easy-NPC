@@ -261,7 +261,7 @@ public class EasyNPCModel {
         }
       }
       case SPYGLASS -> {
-        armModelPart.xRot = Mth.clamp(armModelPart.xRot, -1.2F, 1.2F) - 1.9198622F;
+        armModelPart.xRot = Math.clamp(armModelPart.xRot, -1.2F, 1.2F) - 1.9198622F;
         armModelPart.yRot = isRightArm ? 0.5235988F : -0.5235988F;
       }
       case ATTACKING_WITH_MELEE_WEAPON -> {
@@ -269,7 +269,7 @@ public class EasyNPCModel {
         if (easyNPC != null && easyNPC.getLivingEntity() != null) {
           var livingEntity = easyNPC.getLivingEntity();
           if (livingEntity.isSwinging()) {
-            swingProgress = Mth.clamp(livingEntity.getSwingAnimation(1.0F), 0.0F, 1.0F);
+            swingProgress = Math.clamp(livingEntity.getSwingAnimation(1.0F), 0.0F, 1.0F);
             swingProgress = Mth.sin(swingProgress * (float) Math.PI);
           }
         }

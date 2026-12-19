@@ -19,6 +19,7 @@
 
 package de.markusbordihn.easynpc.configui.clienttest;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.By;
@@ -29,6 +30,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigurationNavigationClientTest extends ClientTestBase {
+
+  private static final String CLOSE_BUTTON_CLASS =
+      "de.markusbordihn.easynpc.client.screen.components.CloseButton";
+  private static final String SLOT_WIDGET_CLASS =
+      "net.minecraft.client.gui.components.inventory.SlotWidget";
+  private static final double CLOSE_BUTTON_TO_HELMET_SLOT_WIDGET_Y = 39;
 
   @Test
   @DisplayName("Main configuration screen renders")
@@ -52,5 +59,21 @@ class ConfigurationNavigationClientTest extends ClientTestBase {
         openedScreenId.startsWith("de.markusbordihn.easynpc."),
         buttonLabel + " opened " + openedScreenId);
     client.saveScreenshot(buttonLabel);
+  }
+
+  @Test
+  @DisplayName("Equipment slots line up with the screen background")
+  void equipmentSlotsLineUpWithScreenBackground() {
+    openMainConfiguration(spawnTestNpc());
+    clickAndAwaitScreenChange(configurationButton("equipment"));
+
+    double closeButtonY =
+        client.findWidget(By.className(CLOSE_BUTTON_CLASS)).orElseThrow().get("bounds").number("y");
+    double topSlotY =
+        client.findWidgets(By.className(SLOT_WIDGET_CLASS)).stream()
+            .mapToDouble(widget -> widget.get("bounds").number("y"))
+            .min()
+            .orElseThrow();
+    assertEquals(closeButtonY + CLOSE_BUTTON_TO_HELMET_SLOT_WIDGET_Y, topSlotY);
   }
 }

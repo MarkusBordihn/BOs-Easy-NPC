@@ -700,7 +700,7 @@ public final class ModGameTests {
       event.registerTest(
           testEntry.testFunction().getId(),
           new FunctionGameTestInstance(
-              testEntry.testFunction().getKey(),
+              testEntry.testFunction().key(),
               new TestData<>(environment, testEntry.structure(), testEntry.maxTicks(), 0, true)));
     }
   }

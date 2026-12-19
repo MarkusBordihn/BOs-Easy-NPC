@@ -142,7 +142,7 @@ public class CustomLookAtPlayerGoal<T extends EasyNPC<?>> extends LookAtPlayerGo
     float bodyRot = this.livingEntity.yBodyRot;
     float clampedTarget =
         bodyRot
-            + Mth.clamp(
+            + Math.clamp(
                 Mth.wrapDegrees(targetAngle - bodyRot), -MAX_HEAD_ROTATION, MAX_HEAD_ROTATION);
 
     return Mth.wrapDegrees(clampedTarget - this.livingEntity.yHeadRot);

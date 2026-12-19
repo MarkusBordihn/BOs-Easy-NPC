@@ -213,7 +213,7 @@ public class SkinConfigurationScreen<T extends ConfigurationMenu> extends Config
       this.urlSkinButton.setX(this.defaultSkinButton.getX() + this.defaultSkinButton.getWidth());
       this.customSkinButton.setX(this.urlSkinButton.getX() + this.urlSkinButton.getWidth());
       this.advancedSkinButton.setX(this.customSkinButton.getX() + this.customSkinButton.getWidth());
-      this.playerSkinButton.visible = false;
+      this.playerSkinButton.setVisible(false);
     }
   }
 
@@ -242,9 +242,8 @@ public class SkinConfigurationScreen<T extends ConfigurationMenu> extends Config
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    super.extractBackground(guiGraphics);
     this.renderSkinSelectionBackground(guiGraphics);
   }
 
@@ -326,13 +325,12 @@ public class SkinConfigurationScreen<T extends ConfigurationMenu> extends Config
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     if (!this.skinButtons.isEmpty()) {
       for (Button skinButton : this.skinButtons) {
-        skinButton.extractRenderState(guiGraphics, x, y, partialTicks);
+        skinButton.extractRenderState(guiGraphics);
       }
     }
 

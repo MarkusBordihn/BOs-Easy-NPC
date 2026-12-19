@@ -29,60 +29,62 @@ import de.markusbordihn.easynpc.client.renderer.entity.projectile.EasyNPCBulletR
 import de.markusbordihn.easynpc.client.renderer.entity.projectile.EasyNPCItemProjectileRenderer;
 import de.markusbordihn.easynpc.compat.CompatConstants;
 import de.markusbordihn.easynpc.entity.EasyModelEntitiesEntityType;
-import de.markusbordihn.easynpc.entity.ModEntityType;
+import de.markusbordihn.easynpc.entity.ModEntityTypeProvider;
 import de.markusbordihn.easynpc.entity.ModProjectileEntityType;
 import de.markusbordihn.easynpc.entity.projectile.EasyNPCBullet;
 import de.markusbordihn.easynpc.entity.projectile.EasyNPCItemProjectile;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class EntityRenderer {
 
   protected static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
+  private static final DeferredRegister<EntityRendererProvider<?>> ENTITY_RENDERERS =
+      DeferredRegister.create(ClientRegistries.ENTITY_RENDERER, Constants.MOD_ID);
 
   private EntityRenderer() {}
 
-  public static void register(EntityRenderersEvent.RegisterRenderers event) {
+  public static void register(IEventBus modEventBus) {
     log.info("{} Entity Renderers ...", Constants.LOG_REGISTER_PREFIX);
 
     for (ModRawEntityRenderer renderer : ModRawEntityRenderer.values()) {
-      event.registerEntityRenderer(
-          ModEntityType.getEntityType(renderer.getEntityType()),
-          context -> renderer.getRenderer().apply(context));
+      register(renderer.getEntityType(), context -> renderer.getRenderer().apply(context));
     }
 
     for (ModNPCEntityRenderer renderer : ModNPCEntityRenderer.values()) {
-      event.registerEntityRenderer(
-          ModEntityType.getEntityType(renderer.getEntityType()),
-          context -> renderer.getRenderer().apply(context));
+      register(renderer.getEntityType(), context -> renderer.getRenderer().apply(context));
     }
 
     for (ModCustomEntityRenderer renderer : ModCustomEntityRenderer.values()) {
-      event.registerEntityRenderer(
-          ModEntityType.getEntityType(renderer.getEntityType()),
-          context -> renderer.getRenderer().apply(context));
+      register(renderer.getEntityType(), context -> renderer.getRenderer().apply(context));
     }
 
-    event.registerEntityRenderer(
-        ModEntityType.<EasyNPCBullet>getEntityType(ModProjectileEntityType.BULLET),
-        EasyNPCBulletRenderer::new);
-    event.registerEntityRenderer(
-        ModEntityType.<EasyNPCItemProjectile>getEntityType(ModProjectileEntityType.ITEM_PROJECTILE),
-        EasyNPCItemProjectileRenderer::new);
+    EntityRendererProvider<EasyNPCBullet> bulletRendererProvider = EasyNPCBulletRenderer::new;
+    register(ModProjectileEntityType.BULLET, bulletRendererProvider);
+    EntityRendererProvider<EasyNPCItemProjectile> itemProjectileRendererProvider =
+        EasyNPCItemProjectileRenderer::new;
+    register(ModProjectileEntityType.ITEM_PROJECTILE, itemProjectileRendererProvider);
 
     if (CompatConstants.MOD_EPIC_FIGHT_LOADED) {
       for (ModEpicFightEntityRenderer renderer : ModEpicFightEntityRenderer.values()) {
-        event.registerEntityRenderer(
-            ModEntityType.getEntityType(renderer.getEntityType()),
-            context -> renderer.getRenderer().apply(context));
+        register(renderer.getEntityType(), context -> renderer.getRenderer().apply(context));
       }
     }
 
     if (CompatConstants.MOD_EASY_MODEL_ENTITIES_LOADED) {
-      event.registerEntityRenderer(
-          ModEntityType.getEntityType(EasyModelEntitiesEntityType.EASY_MODEL_NPC),
-          EasyModelNPCRenderer::new);
+      register(EasyModelEntitiesEntityType.EASY_MODEL_NPC, EasyModelNPCRenderer::new);
     }
+
+    ENTITY_RENDERERS.register(modEventBus);
+  }
+
+  private static <T extends Entity> void register(
+      ModEntityTypeProvider entityType, EntityRendererProvider<T> entityRendererProvider) {
+    ENTITY_RENDERERS.register(entityType.getId(), () -> entityRendererProvider);
   }
 }

@@ -27,9 +27,9 @@ import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.handler.ReloadHandler;
 import de.markusbordihn.easynpc.io.ServerSkinIndex;
 import java.util.Collection;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
 
 public class ReloadCommand extends Command {
 
@@ -39,8 +39,7 @@ public class ReloadCommand extends Command {
     return Commands.literal("reload")
         .then(
             Commands.literal("skins")
-                .requires(commandSourceStack ->
-                    commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(context -> reloadServerSkins(context.getSource())))
         .then(
             Commands.argument(NPC_TARGETS_ARG, EasyNPCArgument.npc())

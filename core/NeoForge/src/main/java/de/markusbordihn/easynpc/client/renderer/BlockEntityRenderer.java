@@ -22,20 +22,24 @@ package de.markusbordihn.easynpc.client.renderer;
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.block.ModBlocks;
 import de.markusbordihn.easynpc.client.renderer.blockentity.BaseEasyNPCSpawnerBlockEntityRenderer;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class BlockEntityRenderer {
 
   protected static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
+  private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS =
+      DependentDeferredRegister.createBlockEntityRenderers(Constants.MOD_ID);
 
   private BlockEntityRenderer() {}
 
-  public static void register(EntityRenderersEvent.RegisterRenderers event) {
+  public static void register(IEventBus modEventBus) {
     log.info("{} Block Entity Renderers ...", Constants.LOG_REGISTER_PREFIX);
 
-    event.registerBlockEntityRenderer(
-        ModBlocks.EASY_NPC_SPAWNER_ENTITY.get(), BaseEasyNPCSpawnerBlockEntityRenderer::new);
+    BLOCK_ENTITY_RENDERERS.registerRenderer(
+        ModBlocks.EASY_NPC_SPAWNER_ENTITY, BaseEasyNPCSpawnerBlockEntityRenderer::new);
+    BLOCK_ENTITY_RENDERERS.register(modEventBus);
   }
 }

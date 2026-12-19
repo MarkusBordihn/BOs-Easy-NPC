@@ -19,10 +19,10 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.commands.suggestion.SoundTypeSuggestions;
 import de.markusbordihn.easynpc.data.sound.SoundDataSet;
 import de.markusbordihn.easynpc.data.sound.SoundType;
@@ -31,7 +31,8 @@ import de.markusbordihn.easynpc.entity.easynpc.data.SoundDataCapable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestAvailableSounds;
 import net.minecraft.resources.Identifier;
 
 public class SoundCommand extends Command {
@@ -45,20 +46,18 @@ public class SoundCommand extends Command {
                 .then(
                     Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                         .then(
-                            Commands.argument(TYPE_ARG, StringArgumentType.string())
-                                .suggests(SoundTypeSuggestions::suggest)
+                            Commands.argument(TYPE_ARG, StringArgument.string())
+                                .suggests(ServerSuggestionProvider.of(SoundTypeSuggestions::suggest))
                                 .then(
                                     Commands.argument(SOUND_ARG, IdentifierArgument.id())
-                                        .suggests(
-                                            SuggestionProviders.cast(
-                                                SuggestionProviders.AVAILABLE_SOUNDS))
+                                        .suggests(SuggestAvailableSounds.suggestAvailableSounds())
                                         .executes(context ->
                                             setSoundType(
                                                 context.getSource(),
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
                                                 SoundType.get(
-                                                    StringArgumentType.getString(context, "type")),
+                                                    StringArgument.getString(context, "type")),
                                                 IdentifierArgument.getId(context, "sound")))))));
   }
 

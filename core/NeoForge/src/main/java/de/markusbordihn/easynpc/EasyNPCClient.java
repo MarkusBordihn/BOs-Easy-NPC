@@ -42,9 +42,9 @@ public class EasyNPCClient {
     log.info("{} Client events ...", Constants.LOG_REGISTER_PREFIX);
 
     modEventBus.addListener(ModModelLayer::registerEntityLayerDefinitions);
-    modEventBus.addListener(BlockEntityRenderer::register);
-    modEventBus.addListener(EntityRenderer::register);
-    modEventBus.addListener(ClientScreens::registerScreens);
+    BlockEntityRenderer.register(modEventBus);
+    EntityRenderer.register(modEventBus);
+    ClientScreens.registerScreens(modEventBus);
 
     NetworkMessageHandlerManager.registerServerHandler(new ServerNetworkMessageHandler());
     ModTabs.CREATIVE_TABS.register(modEventBus);

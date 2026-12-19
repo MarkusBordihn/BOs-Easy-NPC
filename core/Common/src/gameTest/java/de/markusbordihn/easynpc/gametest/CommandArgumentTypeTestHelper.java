@@ -19,60 +19,27 @@
 
 package de.markusbordihn.easynpc.gametest;
 
-import com.mojang.brigadier.tree.ArgumentCommandNode;
-import com.mojang.brigadier.tree.CommandNode;
-import de.markusbordihn.easynpc.Constants;
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
+import net.minecraft.commands.SuggestionBox;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
-/**
- * Guards the command tree that is sent to a joining player.
- *
- * <p>An argument type that is not registered for synchronization lets every player join fail with
- * "Couldn't place player in world", which no other test notices because a mock player never
- * receives the command tree.
- */
 public class CommandArgumentTypeTestHelper {
+
+  private static final Vec3 PLAYER_POSITION = new Vec3(1, 1, 1);
 
   private CommandArgumentTypeTestHelper() {}
 
   public static void assertEveryCommandArgumentCanBeSynchronized(GameTestHelper helper) {
-    CommandNode<CommandSourceStack> modCommand =
-        helper
-            .getLevel()
-            .getServer()
-            .getCommands()
-            .getDispatcher()
-            .getRoot()
-            .getChild(Constants.MOD_COMMAND);
-    GameTestHelpers.assertNotNull(
-        helper, "The " + Constants.MOD_COMMAND + " command must be registered", modCommand);
-
-    List<String> unknownArgumentTypes = new ArrayList<>();
-    collectUnknownArgumentTypes(modCommand, unknownArgumentTypes);
-
-    GameTestHelpers.assertTrue(
-        helper,
-        "Every command argument type must be registered for synchronization, missing: "
-            + unknownArgumentTypes,
-        unknownArgumentTypes.isEmpty());
-  }
-
-  private static void collectUnknownArgumentTypes(
-      CommandNode<CommandSourceStack> commandNode, List<String> unknownArgumentTypes) {
-    if (commandNode instanceof ArgumentCommandNode<CommandSourceStack, ?> argumentCommandNode) {
-      Class<?> argumentTypeClass = argumentCommandNode.getType().getClass();
-      if (!ArgumentTypeInfos.isClassRecognized(argumentTypeClass)
-          && !unknownArgumentTypes.contains(argumentTypeClass.getName())) {
-        unknownArgumentTypes.add(argumentTypeClass.getName());
-      }
-    }
-
-    for (CommandNode<CommandSourceStack> childNode : commandNode.getChildren()) {
-      collectUnknownArgumentTypes(childNode, unknownArgumentTypes);
+    ServerPlayer serverPlayer =
+        GameTestHelpers.mockServerPlayer(helper, helper.absoluteVec(PLAYER_POSITION));
+    try {
+      ClientboundCommandsPacket commandsPacket =
+          helper.getLevel().getServer().getCommands().suggestionBox().toPacket(serverPlayer);
+      SuggestionBox.fromPacket(commandsPacket);
+    } catch (RuntimeException exception) {
+      helper.fail("The command tree must be synchronizable to a joining player: " + exception);
     }
   }
 }

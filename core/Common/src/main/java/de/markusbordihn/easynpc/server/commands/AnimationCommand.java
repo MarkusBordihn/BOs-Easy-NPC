@@ -19,15 +19,13 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.api.animation.ModelAnimationAPI;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.model.ModelAnimationPlayback;
 import de.markusbordihn.easynpc.data.model.ModelAnimationPlaybackMode;
 import de.markusbordihn.easynpc.data.model.ModelAnimationSwitchTiming;
@@ -37,7 +35,10 @@ import java.util.Comparator;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public final class AnimationCommand extends Command {
 
@@ -55,7 +56,6 @@ public final class AnimationCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("animation")
-        .requires(cs -> true)
         .then(Commands.literal("play").then(playArguments()))
         .then(Commands.literal("stop").then(stopArguments()))
         .then(
@@ -71,41 +71,41 @@ public final class AnimationCommand extends Command {
   private static ArgumentBuilder<CommandSourceStack, ?> playArguments() {
     return Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
         .then(
-            Commands.argument(ANIMATION_ARG, StringArgumentType.string())
-                .suggests((context, builder) ->
-                    SharedSuggestionProvider.suggest(
+            Commands.argument(ANIMATION_ARG, StringArgument.string())
+                .suggests(ServerSuggestionProvider.of((context, builder) ->
+                    SuggestionContext.suggest(
                         ModelAnimationAPI.standardAnimations().stream()
                             .sorted(Comparator.naturalOrder()),
-                        builder))
+                        builder)))
                 .executes(AnimationCommand::play)
                 .then(
-                    Commands.argument(MODE_ARG, StringArgumentType.word())
-                        .suggests((context, builder) ->
-                            SharedSuggestionProvider.suggest(MODE_SUGGESTIONS, builder))
+                    Commands.argument(MODE_ARG, StringArgument.word())
+                        .suggests(ServerSuggestionProvider.of((context, builder) ->
+                            SuggestionContext.suggest(MODE_SUGGESTIONS, builder)))
                         .executes(AnimationCommand::play)
                         .then(
-                            Commands.argument(TIMING_ARG, StringArgumentType.word())
-                                .suggests((context, builder) ->
-                                    SharedSuggestionProvider.suggest(TIMING_SUGGESTIONS, builder))
+                            Commands.argument(TIMING_ARG, StringArgument.word())
+                                .suggests(ServerSuggestionProvider.of((context, builder) ->
+                                    SuggestionContext.suggest(TIMING_SUGGESTIONS, builder)))
                                 .executes(AnimationCommand::play)
                                 .then(
                                     Commands.argument(
-                                            BLEND_TICKS_ARG, FloatArgumentType.floatArg(0.0F))
+                                            BLEND_TICKS_ARG, FloatArgument.floatArg(0.0F))
                                         .executes(AnimationCommand::play)
                                         .then(
                                             Commands.argument(
                                                     REPEAT_COUNT_ARG,
-                                                    IntegerArgumentType.integer(1))
+                                                    IntegerArgument.integer(1))
                                                 .executes(AnimationCommand::play)
                                                 .then(
                                                     Commands.argument(
                                                             DURATION_TICKS_ARG,
-                                                            FloatArgumentType.floatArg(0.0F))
+                                                            FloatArgument.floatArg(0.0F))
                                                         .executes(AnimationCommand::play)
                                                         .then(
                                                             Commands.argument(
                                                                     SPEED_ARG,
-                                                                    FloatArgumentType.floatArg(
+                                                                    FloatArgument.floatArg(
                                                                         ModelAnimationPlayback
                                                                             .MIN_SPEED,
                                                                         ModelAnimationPlayback
@@ -122,27 +122,27 @@ public final class AnimationCommand extends Command {
                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
                 ModelAnimationTransition.DEFAULT))
         .then(
-            Commands.argument(TIMING_ARG, StringArgumentType.word())
-                .suggests((context, builder) ->
-                    SharedSuggestionProvider.suggest(TIMING_SUGGESTIONS, builder))
+            Commands.argument(TIMING_ARG, StringArgument.word())
+                .suggests(ServerSuggestionProvider.of((context, builder) ->
+                    SuggestionContext.suggest(TIMING_SUGGESTIONS, builder)))
                 .executes(context ->
                     stop(
                         context.getSource(),
                         EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
                         transition(
                             context.getSource(),
-                            StringArgumentType.getString(context, TIMING_ARG),
+                            StringArgument.getString(context, TIMING_ARG),
                             ModelAnimationTransition.DEFAULT_BLEND_DURATION_TICKS)))
                 .then(
-                    Commands.argument(BLEND_TICKS_ARG, FloatArgumentType.floatArg(0.0F))
+                    Commands.argument(BLEND_TICKS_ARG, FloatArgument.floatArg(0.0F))
                         .executes(context ->
                             stop(
                                 context.getSource(),
                                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
                                 transition(
                                     context.getSource(),
-                                    StringArgumentType.getString(context, TIMING_ARG),
-                                    FloatArgumentType.getFloat(context, BLEND_TICKS_ARG))))));
+                                    StringArgument.getString(context, TIMING_ARG),
+                                    FloatArgument.getFloat(context, BLEND_TICKS_ARG))))));
   }
 
   private static ModelAnimationPlaybackMode playbackMode(CommandSourceStack context, String value) {
@@ -199,12 +199,13 @@ public final class AnimationCommand extends Command {
             optionalArgument(
                 context, SPEED_ARG, Float.class, ModelAnimationPlayback.DEFAULT_SPEED));
     EasyNPC<?> easyNPC = EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG);
-    String animationName = StringArgumentType.getString(context, ANIMATION_ARG);
+    String animationName = StringArgument.getString(context, ANIMATION_ARG);
     if (!ModelAnimationAPI.playAnimation(easyNPC, animationName, playback, transition)) {
-      return sendFailureMessage(source, "Unable to play animation for " + easyNPC);
+      return sendFailureMessage(source, "Unable to play animation for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(source, "Playing animation " + animationName + " for " + easyNPC);
+    return sendSuccessMessage(
+        source, "Playing animation " + animationName + " for " + nameOf(easyNPC));
   }
 
   private static <T> T optionalArgument(
@@ -223,17 +224,17 @@ public final class AnimationCommand extends Command {
     }
 
     if (!ModelAnimationAPI.stopAnimation(easyNPC, transition)) {
-      return sendFailureMessage(context, "Unable to stop animation for " + easyNPC);
+      return sendFailureMessage(context, "Unable to stop animation for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Stopping animation for " + easyNPC);
+    return sendSuccessMessage(context, "Stopping animation for " + nameOf(easyNPC));
   }
 
   private static int restart(CommandSourceStack context, EasyNPC<?> easyNPC) {
     if (!ModelAnimationAPI.restartAnimation(easyNPC)) {
-      return sendFailureMessage(context, "Unable to restart animation for " + easyNPC);
+      return sendFailureMessage(context, "Unable to restart animation for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Restarting animation for " + easyNPC);
+    return sendSuccessMessage(context, "Restarting animation for " + nameOf(easyNPC));
   }
 }

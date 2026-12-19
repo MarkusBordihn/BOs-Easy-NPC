@@ -24,10 +24,10 @@ import de.markusbordihn.easynpc.network.components.TextComponent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -86,9 +86,9 @@ public class CustomButton extends Button {
   }
 
   @Override
-  public void extractContents(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    this.renderButton(guiGraphics, mouseX, mouseY, partialTicks);
+  protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+    this.renderButton(
+        guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks());
   }
 
   public void renderButton(
@@ -98,8 +98,8 @@ public class CustomButton extends Button {
 
     // Background
     guiGraphics.blitSprite(
-        RenderPipelines.GUI_TEXTURED,
-        SPRITES.get(this.active, this.isHoveredOrFocused()),
+        GuiPipeline.TEXTURED,
+        SPRITES.get(this.active, this.isHighlighted()),
         this.getX(),
         this.getY(),
         this.getWidth(),

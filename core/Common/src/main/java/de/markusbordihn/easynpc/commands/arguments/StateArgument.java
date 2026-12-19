@@ -29,19 +29,28 @@ import de.markusbordihn.easynpc.network.components.TextComponent;
 import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.resources.Identifier;
 
-public class StateArgument implements ArgumentType<Identifier> {
+public class StateArgument implements SerializableArgument.ContextFree<Identifier> {
 
   public static final SimpleCommandExceptionType ERROR_INVALID_STATE =
       new SimpleCommandExceptionType(TextComponent.getTranslatedTextRaw("argument.id.invalid"));
   private static final Collection<String> EXAMPLES =
       Arrays.asList("quest_progress", "my_mod:stage");
+  private static final StateArgument INSTANCE = new StateArgument();
+  public static final SerializableArgument.Type<StateArgument> TYPE =
+      SerializableArgument.singletonType(INSTANCE);
 
-  public StateArgument() {}
+  private StateArgument() {}
 
-  public static StateArgument state() {
-    return new StateArgument();
+  public static ArgumentType<Identifier> state() {
+    return INSTANCE.toBrigadier();
+  }
+
+  @Override
+  public SerializableArgument.Type<StateArgument> type() {
+    return TYPE;
   }
 
   public static Identifier getStateId(

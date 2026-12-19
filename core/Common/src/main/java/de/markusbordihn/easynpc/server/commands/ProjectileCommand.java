@@ -19,9 +19,6 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -29,6 +26,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.attack.ProjectileData;
 import de.markusbordihn.easynpc.data.attack.ProjectileImpactEffect;
 import de.markusbordihn.easynpc.data.attack.ProjectileTrailParticle;
@@ -38,13 +36,16 @@ import de.markusbordihn.easynpc.handler.ProjectileHandler;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.permissions.Permissions;
 
 public class ProjectileCommand extends Command {
 
@@ -62,9 +63,9 @@ public class ProjectileCommand extends Command {
         .then(
             Commands.literal("enabled")
                 .then(
-                    Commands.argument(VALUE_ARG, BoolArgumentType.bool())
+                    Commands.argument(VALUE_ARG, BooleanArgument.bool())
                         .executes(context -> {
-                          boolean enabled = BoolArgumentType.getBool(context, VALUE_ARG);
+                          boolean enabled = BooleanArgument.getBool(context, VALUE_ARG);
                           return updateProjectileData(
                               context,
                               "enabled",
@@ -111,9 +112,9 @@ public class ProjectileCommand extends Command {
             Commands.literal("item")
                 .then(
                     Commands.argument(ITEM_ARG, IdentifierArgument.id())
-                        .suggests((context, suggestionsBuilder) ->
-                            SharedSuggestionProvider.suggestResource(
-                                BuiltInRegistries.ITEM.keySet(), suggestionsBuilder))
+                        .suggests(ServerSuggestionProvider.of((context, suggestionsBuilder) ->
+                            SuggestionContext.suggestResource(
+                                BuiltInRegistries.ITEM.keySet(), suggestionsBuilder)))
                         .executes(context ->
                             setProjectileItem(
                                 context, IdentifierArgument.getId(context, ITEM_ARG)))))
@@ -128,8 +129,7 @@ public class ProjectileCommand extends Command {
         .then(hitEffectLiteral());
 
     return Commands.literal("projectile")
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(npcTargetsArgument);
   }
 
@@ -190,26 +190,26 @@ public class ProjectileCommand extends Command {
                         projectileData -> projectileData.withHitEffect(Optional.empty()))))
         .then(
             Commands.argument(EFFECT_ARG, IdentifierArgument.id())
-                .suggests((context, suggestionsBuilder) ->
-                    SharedSuggestionProvider.suggestResource(
-                        BuiltInRegistries.MOB_EFFECT.keySet(), suggestionsBuilder))
+                .suggests(ServerSuggestionProvider.of((context, suggestionsBuilder) ->
+                    SuggestionContext.suggestResource(
+                        BuiltInRegistries.MOB_EFFECT.keySet(), suggestionsBuilder)))
                 .executes(context -> setHitEffect(context, UnaryOperator.identity()))
                 .then(
                     Commands.argument(
                             LEVEL_ARG,
-                            IntegerArgumentType.integer(
+                            IntegerArgument.integer(
                                 ProjectileData.MINIMUM_HIT_EFFECT_LEVEL,
                                 ProjectileData.MAXIMUM_HIT_EFFECT_LEVEL))
                         .then(
                             Commands.argument(
                                     SECONDS_ARG,
-                                    IntegerArgumentType.integer(
+                                    IntegerArgument.integer(
                                         ProjectileData.MINIMUM_HIT_EFFECT_SECONDS,
                                         ProjectileData.MAXIMUM_HIT_EFFECT_SECONDS))
                                 .executes(context -> {
-                                  int level = IntegerArgumentType.getInteger(context, LEVEL_ARG);
+                                  int level = IntegerArgument.getInteger(context, LEVEL_ARG);
                                   int seconds =
-                                      IntegerArgumentType.getInteger(context, SECONDS_ARG);
+                                      IntegerArgument.getInteger(context, SECONDS_ARG);
                                   return setHitEffect(
                                       context,
                                       projectileData ->
@@ -223,9 +223,9 @@ public class ProjectileCommand extends Command {
       String settingName, float minimum, float maximum, FloatSettingUpdate floatSettingUpdate) {
     return Commands.literal(settingName)
         .then(
-            Commands.argument(VALUE_ARG, FloatArgumentType.floatArg(minimum, maximum))
+            Commands.argument(VALUE_ARG, FloatArgument.floatArg(minimum, maximum))
                 .executes(context -> {
-                  float value = FloatArgumentType.getFloat(context, VALUE_ARG);
+                  float value = FloatArgument.getFloat(context, VALUE_ARG);
                   return updateProjectileData(
                       context,
                       settingName,
@@ -238,9 +238,9 @@ public class ProjectileCommand extends Command {
       String settingName, int minimum, int maximum, IntegerSettingUpdate integerSettingUpdate) {
     return Commands.literal(settingName)
         .then(
-            Commands.argument(VALUE_ARG, IntegerArgumentType.integer(minimum, maximum))
+            Commands.argument(VALUE_ARG, IntegerArgument.integer(minimum, maximum))
                 .executes(context -> {
-                  int value = IntegerArgumentType.getInteger(context, VALUE_ARG);
+                  int value = IntegerArgument.getInteger(context, VALUE_ARG);
                   return updateProjectileData(
                       context,
                       settingName,

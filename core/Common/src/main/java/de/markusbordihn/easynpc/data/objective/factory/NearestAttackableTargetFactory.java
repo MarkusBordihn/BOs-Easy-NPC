@@ -71,6 +71,19 @@ public record NearestAttackableTargetFactory(
     return createTargetGoal(mob, this.targetEntityClass, objectiveDataEntry, targetPredicate);
   }
 
+  @Override
+  public Predicate<LivingEntity> createTargetSelector(
+      ObjectiveDataEntry objectiveDataEntry, EasyNPC<?> easyNPC) {
+    Predicate<LivingEntity> targetClassPredicate = this.targetEntityClass::isInstance;
+    if (this.predicateFactory == null) {
+      return targetClassPredicate;
+    }
+
+    Predicate<LivingEntity> targetPredicate =
+        this.predicateFactory.create(objectiveDataEntry, easyNPC);
+    return targetPredicate != null ? targetClassPredicate.and(targetPredicate) : null;
+  }
+
   @FunctionalInterface
   public interface TargetPredicateFactory {
     Predicate<LivingEntity> create(ObjectiveDataEntry objectiveDataEntry, EasyNPC<?> easyNPC);

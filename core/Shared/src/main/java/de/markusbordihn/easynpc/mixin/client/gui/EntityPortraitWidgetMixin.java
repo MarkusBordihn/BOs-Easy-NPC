@@ -22,19 +22,20 @@ package de.markusbordihn.easynpc.mixin.client.gui;
 import de.markusbordihn.easynpc.client.gui.InventoryScreenHandler;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(InventoryScreen.class)
-public class InventoryScreenMixin {
+@Mixin(EntityPortraitWidget.class)
+public class EntityPortraitWidgetMixin {
 
   @Inject(
       method =
-          "extractEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V",
+          "extractEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIFFLnet/minecraft/world/entity/Entity;)V",
       at = @At("HEAD"),
       cancellable = true)
   private static void onRenderEntityInInventoryFollowsMouse(
@@ -43,13 +44,12 @@ public class InventoryScreenMixin {
       int top,
       int right,
       int bottom,
-      int size,
+      float size,
       float yOffset,
-      float mouseX,
-      float mouseY,
-      LivingEntity entity,
+      Entity entity,
       CallbackInfo ci) {
     if (entity instanceof EasyNPC<?> easyNPC
+        && entity instanceof LivingEntity livingEntity
         && InventoryScreenHandler.onRenderEntityInInventoryFollowsMouse(
             guiGraphics,
             left,
@@ -58,9 +58,9 @@ public class InventoryScreenMixin {
             bottom,
             size,
             yOffset,
-            mouseX,
-            mouseY,
-            entity,
+            guiGraphics.mouseX(),
+            guiGraphics.mouseY(),
+            livingEntity,
             easyNPC)) {
       ci.cancel();
     }

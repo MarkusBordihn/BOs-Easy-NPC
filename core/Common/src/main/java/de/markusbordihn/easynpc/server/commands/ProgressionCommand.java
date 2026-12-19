@@ -19,17 +19,17 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.data.progression.ProgressionLevelMap;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.ProgressionDataCapable;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 
 public class ProgressionCommand extends Command {
 
@@ -41,8 +41,7 @@ public class ProgressionCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("progression")
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(
             Commands.literal("get")
                 .then(
@@ -60,7 +59,7 @@ public class ProgressionCommand extends Command {
                                 .then(
                                     Commands.argument(
                                             LEVEL_ARG,
-                                            IntegerArgumentType.integer(
+                                            IntegerArgument.integer(
                                                 ProgressionLevelMap.MIN_LEVEL,
                                                 ProgressionLevelMap.MAX_LEVEL))
                                         .executes(context ->
@@ -68,19 +67,19 @@ public class ProgressionCommand extends Command {
                                                 context.getSource(),
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
-                                                IntegerArgumentType.getInteger(
+                                                IntegerArgument.getInteger(
                                                     context, LEVEL_ARG)))))
                         .then(
                             Commands.literal("xp")
                                 .then(
                                     Commands.argument(
-                                            EXPERIENCE_ARG, IntegerArgumentType.integer(1))
+                                            EXPERIENCE_ARG, IntegerArgument.integer(1))
                                         .executes(context ->
                                             setExperience(
                                                 context.getSource(),
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
-                                                IntegerArgumentType.getInteger(
+                                                IntegerArgument.getInteger(
                                                     context, EXPERIENCE_ARG)))))))
         .then(
             Commands.literal("add")
@@ -89,26 +88,26 @@ public class ProgressionCommand extends Command {
                         .then(
                             Commands.literal("xp")
                                 .then(
-                                    Commands.argument(EXPERIENCE_ARG, IntegerArgumentType.integer())
+                                    Commands.argument(EXPERIENCE_ARG, IntegerArgument.integer())
                                         .executes(context ->
                                             addExperience(
                                                 context.getSource(),
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
-                                                IntegerArgumentType.getInteger(
+                                                IntegerArgument.getInteger(
                                                     context, EXPERIENCE_ARG)))))))
         .then(
             Commands.literal("scaling")
                 .then(
                     Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                         .then(
-                            Commands.argument(ENABLED_ARG, BoolArgumentType.bool())
+                            Commands.argument(ENABLED_ARG, BooleanArgument.bool())
                                 .executes(context ->
                                     setAttributeScaling(
                                         context.getSource(),
                                         EasyNPCArgument.getEntityWithAccess(
                                             context, NPC_TARGET_ARG),
-                                        BoolArgumentType.getBool(context, ENABLED_ARG))))));
+                                        BooleanArgument.getBool(context, ENABLED_ARG))))));
   }
 
   private static int getProgression(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -118,14 +117,14 @@ public class ProgressionCommand extends Command {
 
     ProgressionDataCapable<?> progressionData = easyNPC.getEasyNPCProgressionData();
     if (progressionData == null) {
-      return sendFailureMessage(context, "No progression data available for " + easyNPC);
+      return sendFailureMessageNoData(context, easyNPC, "progression data");
     }
 
     return sendSuccessMessage(
         context,
         String.format(
             "%s: Level %d | XP: %d/%d (%d, %.1f%%) | Attribute Scaling: %s",
-            easyNPC,
+            nameOf(easyNPC),
             progressionData.getExperienceLevel(),
             progressionData.getExperience(),
             progressionData.getExperienceForNextLevel(),
@@ -141,7 +140,7 @@ public class ProgressionCommand extends Command {
 
     ProgressionDataCapable<?> progressionData = easyNPC.getEasyNPCProgressionData();
     if (progressionData == null) {
-      return sendFailureMessage(context, "No progression data available for " + easyNPC);
+      return sendFailureMessageNoData(context, easyNPC, "progression data");
     }
 
     int oldLevel = progressionData.getExperienceLevel();
@@ -151,7 +150,7 @@ public class ProgressionCommand extends Command {
         context,
         String.format(
             "%s level changed from %d to %d (XP: %d)",
-            easyNPC, oldLevel, level, progressionData.getExperience()));
+            nameOf(easyNPC), oldLevel, level, progressionData.getExperience()));
   }
 
   private static int setExperience(CommandSourceStack context, EasyNPC<?> easyNPC, int experience) {
@@ -161,7 +160,7 @@ public class ProgressionCommand extends Command {
 
     ProgressionDataCapable<?> progressionData = easyNPC.getEasyNPCProgressionData();
     if (progressionData == null) {
-      return sendFailureMessage(context, "No progression data available for " + easyNPC);
+      return sendFailureMessageNoData(context, easyNPC, "progression data");
     }
 
     int oldExperience = progressionData.getExperience();
@@ -170,7 +169,8 @@ public class ProgressionCommand extends Command {
     int newLevel = progressionData.getExperienceLevel();
 
     String message =
-        String.format("%s XP changed from %d to %d", easyNPC, oldExperience, experience);
+        String.format(
+            "%s XP changed from %d to %d", nameOf(easyNPC), oldExperience, experience);
     if (oldLevel != newLevel) {
       message += String.format(" (Level: %d → %d)", oldLevel, newLevel);
     }
@@ -186,7 +186,7 @@ public class ProgressionCommand extends Command {
 
     ProgressionDataCapable<?> progressionData = easyNPC.getEasyNPCProgressionData();
     if (progressionData == null) {
-      return sendFailureMessage(context, "No progression data available for " + easyNPC);
+      return sendFailureMessageNoData(context, easyNPC, "progression data");
     }
 
     int oldExperience = progressionData.getExperience();
@@ -198,7 +198,7 @@ public class ProgressionCommand extends Command {
             "%s %d XP to %s (%d → %d)",
             experienceAmount >= 0 ? "Added" : "Removed",
             Math.abs(experienceAmount),
-            easyNPC,
+            nameOf(easyNPC),
             oldExperience,
             progressionData.getExperience());
 
@@ -218,7 +218,7 @@ public class ProgressionCommand extends Command {
 
     ProgressionDataCapable<?> progressionData = easyNPC.getEasyNPCProgressionData();
     if (progressionData == null) {
-      return sendFailureMessage(context, "No progression data available for " + easyNPC);
+      return sendFailureMessageNoData(context, easyNPC, "progression data");
     }
 
     progressionData.setAttributeScalingEnabled(enabled);
@@ -227,6 +227,8 @@ public class ProgressionCommand extends Command {
         context,
         String.format(
             "%s attribute scaling %s (Level: %d)",
-            easyNPC, enabled ? "enabled" : "disabled", progressionData.getExperienceLevel()));
+            nameOf(easyNPC),
+            enabled ? "enabled" : "disabled",
+            progressionData.getExperienceLevel()));
   }
 }

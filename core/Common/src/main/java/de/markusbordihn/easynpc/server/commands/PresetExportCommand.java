@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.commands.Command;
@@ -29,6 +28,7 @@ import de.markusbordihn.easynpc.handler.PresetHandler;
 import de.markusbordihn.easynpc.io.DataFileHandler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 
 class PresetExportCommand extends Command {
 
@@ -57,12 +57,12 @@ class PresetExportCommand extends Command {
                         EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
                         null))
                 .then(
-                    Commands.argument(NAME_ARG, StringArgumentType.string())
+                    Commands.argument(NAME_ARG, StringArgument.string())
                         .executes(context ->
                             presetExporter.export(
                                 context.getSource(),
                                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
-                                StringArgumentType.getString(context, NAME_ARG)))));
+                                StringArgument.getString(context, NAME_ARG)))));
   }
 
   private static int exportCustomPreset(
@@ -72,7 +72,8 @@ class PresetExportCommand extends Command {
     }
 
     if (!PresetHandler.exportCustomPreset(easyNPC, name)) {
-      return sendFailureMessage(context, "Unable to export custom preset for " + easyNPC + "!");
+      return sendFailureMessage(
+          context, "Unable to export custom preset for " + nameOf(easyNPC) + "!");
     }
 
     return sendSuccessMessage(
@@ -80,7 +81,7 @@ class PresetExportCommand extends Command {
         "Exporting custom preset "
             + name
             + " for "
-            + easyNPC
+            + nameOf(easyNPC)
             + " with UUID "
             + easyNPC.getEntityUUID()
             + "!");
@@ -93,7 +94,8 @@ class PresetExportCommand extends Command {
     }
 
     if (!PresetHandler.exportWorldPreset(easyNPC, name)) {
-      return sendFailureMessage(context, "Unable to export world preset for " + easyNPC + "!");
+      return sendFailureMessage(
+          context, "Unable to export world preset for " + nameOf(easyNPC) + "!");
     }
 
     return sendSuccessMessage(
@@ -101,7 +103,7 @@ class PresetExportCommand extends Command {
         "Exporting world preset "
             + name
             + " for "
-            + easyNPC
+            + nameOf(easyNPC)
             + " with UUID "
             + easyNPC.getEntityUUID()
             + "!");

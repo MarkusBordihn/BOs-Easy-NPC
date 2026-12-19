@@ -91,7 +91,7 @@ public class CreeperBase extends CreeperRaw implements BaseEasyNPC<CreeperRaw> {
     soundDataSet.addDefaultSound(SoundType.AMBIENT, SoundEvents.CREEPER_PRIMED);
     soundDataSet.addDefaultSound(SoundType.DEATH, SoundEvents.CREEPER_DEATH);
     soundDataSet.addDefaultSound(SoundType.HURT, SoundEvents.CREEPER_HURT);
-    soundDataSet.addDefaultSound(SoundType.STEP, SoundEvents.GRASS_STEP);
+    soundDataSet.addDefaultSound(SoundType.STEP, SoundEvents.GRASS.stepSound());
     soundDataSet.addDefaultSound(SoundType.TRADE, SoundEvents.VILLAGER_TRADE);
     soundDataSet.addDefaultSound(SoundType.TRADE_YES, SoundEvents.VILLAGER_YES);
     soundDataSet.addDefaultSound(SoundType.TRADE_NO, SoundEvents.VILLAGER_NO);

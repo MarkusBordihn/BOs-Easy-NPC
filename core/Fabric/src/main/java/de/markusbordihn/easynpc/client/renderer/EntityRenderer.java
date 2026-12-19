@@ -33,7 +33,12 @@ import de.markusbordihn.easynpc.entity.ModEntityType;
 import de.markusbordihn.easynpc.entity.ModProjectileEntityType;
 import de.markusbordihn.easynpc.entity.projectile.EasyNPCBullet;
 import de.markusbordihn.easynpc.entity.projectile.EasyNPCItemProjectile;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -47,42 +52,50 @@ public class EntityRenderer {
     log.info("{} Entity Renders ...", Constants.LOG_REGISTER_PREFIX);
 
     for (ModRawEntityRenderer renderer : ModRawEntityRenderer.values()) {
-      EntityRendererRegistry.register(
+      register(
           ModEntityType.getEntityType(renderer.getEntityType()),
           context -> renderer.getRenderer().apply(context));
     }
 
     for (ModNPCEntityRenderer renderer : ModNPCEntityRenderer.values()) {
-      EntityRendererRegistry.register(
+      register(
           ModEntityType.getEntityType(renderer.getEntityType()),
           context -> renderer.getRenderer().apply(context));
     }
 
     for (ModCustomEntityRenderer renderer : ModCustomEntityRenderer.values()) {
-      EntityRendererRegistry.register(
+      register(
           ModEntityType.getEntityType(renderer.getEntityType()),
           context -> renderer.getRenderer().apply(context));
     }
 
-    EntityRendererRegistry.register(
+    register(
         ModEntityType.<EasyNPCBullet>getEntityType(ModProjectileEntityType.BULLET),
         EasyNPCBulletRenderer::new);
-    EntityRendererRegistry.register(
+    register(
         ModEntityType.<EasyNPCItemProjectile>getEntityType(ModProjectileEntityType.ITEM_PROJECTILE),
         EasyNPCItemProjectileRenderer::new);
 
     if (CompatConstants.MOD_EPIC_FIGHT_LOADED) {
       for (ModEpicFightEntityRenderer renderer : ModEpicFightEntityRenderer.values()) {
-        EntityRendererRegistry.register(
+        register(
             ModEntityType.getEntityType(renderer.getEntityType()),
             context -> renderer.getRenderer().apply(context));
       }
     }
 
     if (CompatConstants.MOD_EASY_MODEL_ENTITIES_LOADED) {
-      EntityRendererRegistry.register(
+      register(
           ModEntityType.getEntityType(EasyModelEntitiesEntityType.EASY_MODEL_NPC),
           EasyModelNPCRenderer::new);
     }
+  }
+
+  private static <T extends Entity> void register(
+      EntityType<? extends T> entityType, EntityRendererProvider<T> entityRendererProvider) {
+    Registry.register(
+        BuiltInClientRegistries.ENTITY_RENDERER,
+        BuiltInRegistries.ENTITY_TYPE.getKey(entityType),
+        entityRendererProvider);
   }
 }

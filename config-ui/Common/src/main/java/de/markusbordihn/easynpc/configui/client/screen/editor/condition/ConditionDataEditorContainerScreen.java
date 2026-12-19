@@ -182,9 +182,8 @@ public class ConditionDataEditorContainerScreen<T extends EditorMenu> extends Ed
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     guiGraphics.fill(
         this.leftPos + LIST_X_OFFSET,
@@ -194,14 +193,14 @@ public class ConditionDataEditorContainerScreen<T extends EditorMenu> extends Ed
         COLOR_LIST_BACKGROUND);
 
     if (this.conditionDataList != null) {
-      this.conditionDataList.extractRenderState(guiGraphics, x, y, partialTicks);
+      this.conditionDataList.extractRenderState(guiGraphics);
     }
 
     this.renderHeader(guiGraphics);
     this.renderFooter(guiGraphics);
 
     if (this.newConditionDataEntryButton != null) {
-      this.newConditionDataEntryButton.extractRenderState(guiGraphics, x, y, partialTicks);
+      this.newConditionDataEntryButton.extractRenderState(guiGraphics);
     }
 
     Text.drawConfigString(

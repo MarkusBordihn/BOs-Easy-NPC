@@ -374,8 +374,8 @@ public class ProjectileAttributeConfigurationScreen<T extends ConfigurationMenu>
     this.page = shownPage;
     this.pageWidgets.forEach((widgetPage, widgets) -> {
       for (AbstractWidget widget : widgets) {
-        widget.visible = widgetPage == shownPage;
-        if (!widget.visible) {
+        widget.setVisible(widgetPage == shownPage);
+        if (!widget.isVisible()) {
           widget.setFocused(false);
         }
       }
@@ -513,9 +513,8 @@ public class ProjectileAttributeConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     if (this.page == Page.PROJECTILE) {
       this.drawLabel(guiGraphics, "projectile_type", PROJECTILE_TYPE_TOP_OFFSET);

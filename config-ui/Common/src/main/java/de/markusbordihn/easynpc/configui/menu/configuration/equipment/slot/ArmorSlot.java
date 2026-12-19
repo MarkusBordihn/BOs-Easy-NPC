@@ -50,7 +50,7 @@ public class ArmorSlot extends Slot {
 
   public ArmorSlot(
       EquipmentConfigurationMenu menu, Container container, int slotIndex, int x, int y) {
-    super(container, slotIndex, x, y);
+    super(container, slotIndex, x, y, Slot.Section.EQUIPMENT);
     this.slotIndex = slotIndex;
     this.menu = menu;
     this.equipmentSlot = SLOT_IDS[slotIndex];

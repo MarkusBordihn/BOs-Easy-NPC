@@ -28,7 +28,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
 
 public class PoseSuggestions {
@@ -40,6 +40,6 @@ public class PoseSuggestions {
     Set<Identifier> poses = new LinkedHashSet<>();
     poses.addAll(ModelPoseAPI.getVanillaPoseIds());
     poses.addAll(PoseManager.getPoseDataKeys());
-    return SharedSuggestionProvider.suggestResource(poses, suggestionsBuilder);
+    return SuggestionContext.suggestResource(poses, suggestionsBuilder);
   }
 }

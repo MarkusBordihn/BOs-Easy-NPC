@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.gametest;
 
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.api.event.EasyNPCEventRegistry;
 import de.markusbordihn.easynpc.api.event.StateEventListener;
@@ -252,12 +251,10 @@ public class NpcStateTestHelper {
             .createCommandSourceStack()
             .withLevel(helper.getLevel())
             .withPosition(helper.absoluteVec(NPC_POSITION));
-    CommandDispatcher<CommandSourceStack> commandDispatcher =
-        helper.getLevel().getServer().getCommands().getDispatcher();
     String command = "easy_npc preset import_new default " + FORGE_KEEPER_PRESET + " ~ ~1 ~";
 
     try {
-      if (commandDispatcher.execute(commandDispatcher.parse(command, commandSourceStack)) == 0) {
+      if (GameTestHelpers.executeCommandOrThrow(helper, commandSourceStack, command) == 0) {
         helper.fail("Unable to import the forge keeper preset");
         return null;
       }

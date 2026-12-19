@@ -19,9 +19,6 @@
 
 package de.markusbordihn.easynpc.server.commands.objectives;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.api.handler.EasyNPCObjectiveHandler;
 import de.markusbordihn.easynpc.commands.Command;
@@ -31,6 +28,9 @@ import de.markusbordihn.easynpc.data.objective.ObjectiveType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 
 public class ShoulderObjective extends Command {
 
@@ -50,33 +50,33 @@ public class ShoulderObjective extends Command {
                 ObjectiveDataEntry.DEFAULT_COOLDOWN_TICKS,
                 false))
         .then(
-            Commands.argument(START_DISTANCE_ARG, FloatArgumentType.floatArg(0))
+            Commands.argument(START_DISTANCE_ARG, FloatArgument.floatArg(0))
                 .executes(context ->
                     setSitOnOwnerShoulder(
                         context.getSource(),
                         EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
-                        FloatArgumentType.getFloat(context, START_DISTANCE_ARG),
+                        FloatArgument.getFloat(context, START_DISTANCE_ARG),
                         ObjectiveDataEntry.DEFAULT_COOLDOWN_TICKS,
                         false))
                 .then(
-                    Commands.argument(COOLDOWN_TICKS_ARG, IntegerArgumentType.integer(0))
+                    Commands.argument(COOLDOWN_TICKS_ARG, IntegerArgument.integer(0))
                         .executes(context ->
                             setSitOnOwnerShoulder(
                                 context.getSource(),
                                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
-                                FloatArgumentType.getFloat(context, START_DISTANCE_ARG),
-                                IntegerArgumentType.getInteger(context, COOLDOWN_TICKS_ARG),
+                                FloatArgument.getFloat(context, START_DISTANCE_ARG),
+                                IntegerArgument.getInteger(context, COOLDOWN_TICKS_ARG),
                                 false))
                         .then(
-                            Commands.argument(ONLY_OUT_OF_COMBAT_ARG, BoolArgumentType.bool())
+                            Commands.argument(ONLY_OUT_OF_COMBAT_ARG, BooleanArgument.bool())
                                 .executes(context ->
                                     setSitOnOwnerShoulder(
                                         context.getSource(),
                                         EasyNPCArgument.getEntityWithAccess(
                                             context, NPC_TARGET_ARG),
-                                        FloatArgumentType.getFloat(context, START_DISTANCE_ARG),
-                                        IntegerArgumentType.getInteger(context, COOLDOWN_TICKS_ARG),
-                                        BoolArgumentType.getBool(
+                                        FloatArgument.getFloat(context, START_DISTANCE_ARG),
+                                        IntegerArgument.getInteger(context, COOLDOWN_TICKS_ARG),
+                                        BooleanArgument.getBool(
                                             context, ONLY_OUT_OF_COMBAT_ARG))))));
   }
 
@@ -92,7 +92,7 @@ public class ShoulderObjective extends Command {
       return sendFailureMessage(
           context,
           "Sitting on the owner's shoulder is disabled for "
-              + easyNPC
+              + nameOf(easyNPC)
               + ", enable it first with /easy_npc shoulder enable!");
     }
 
@@ -109,7 +109,7 @@ public class ShoulderObjective extends Command {
     return sendSuccessMessage(
         context,
         "Owner shoulder objective for "
-            + easyNPC
+            + nameOf(easyNPC)
             + " set to start distance "
             + startDistance
             + ", cooldown "

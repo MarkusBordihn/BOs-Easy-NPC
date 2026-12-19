@@ -83,8 +83,37 @@ public final class ModGameTests {
         OutOfCombatGoalTest::testLookAtTargetGoalFacesTarget,
         DEFAULT_STRUCTURE);
     register(
-        "move_back_to_home_goal_waits_before_retry",
-        OutOfCombatGoalTest::testMoveBackToHomeGoalWaitsBeforeRetry,
+        "move_back_to_home_goal_waits_for_idle_time",
+        OutOfCombatGoalTest::testMoveBackToHomeGoalWaitsForIdleTime,
+        DEFAULT_STRUCTURE);
+    register(
+        "follow_goal_waits_between_stop_and_resume_distance",
+        OutOfCombatGoalTest::testFollowGoalWaitsBetweenStopAndResumeDistance,
+        DEFAULT_STRUCTURE);
+    register(
+        "follow_goal_waits_while_target_is_unreachable",
+        OutOfCombatGoalTest::testFollowGoalWaitsWhileTargetIsUnreachable,
+        DEFAULT_STRUCTURE);
+    register(
+        "follower_climbs_step_after_jump_is_enabled_again",
+        OutOfCombatGoalTest::testFollowerClimbsStepAfterJumpIsEnabledAgain,
+        DEFAULT_STRUCTURE,
+        300);
+    register(
+        "move_back_to_home_ignores_height_only_with_hover_height",
+        OutOfCombatGoalTest::testMoveBackToHomeIgnoresHeightOnlyWithHoverHeight,
+        DEFAULT_STRUCTURE);
+    register(
+        "walking_move_control_turns_in_small_steps",
+        OutOfCombatGoalTest::testWalkingMoveControlTurnsInSmallSteps,
+        DEFAULT_STRUCTURE);
+    register(
+        "follow_goal_ends_when_another_target_is_closer",
+        OutOfCombatGoalTest::testFollowGoalEndsWhenAnotherTargetIsCloser,
+        DEFAULT_STRUCTURE);
+    register(
+        "jumping_npc_keeps_jumping_towards_its_target",
+        OutOfCombatGoalTest::testJumpingNPCKeepsJumpingTowardsItsTarget,
         DEFAULT_STRUCTURE);
     register(
         "jump_move_control_follows_wanted_position",
@@ -127,6 +156,41 @@ public final class ModGameTests {
         "no_gravity_is_cleared_on_preset_import",
         EnvironmentalAttributeTest::testNoGravityIsClearedOnPresetImport,
         DEFAULT_STRUCTURE);
+    register(
+        "floating_npc_stays_calm_at_the_surface",
+        EnvironmentalAttributeTest::testFloatingNPCStaysCalmAtTheSurface,
+        DEFAULT_STRUCTURE);
+    register(
+        "npc_without_float_stays_calm_at_the_surface",
+        EnvironmentalAttributeTest::testNPCWithoutFloatStaysCalmAtTheSurface,
+        DEFAULT_STRUCTURE);
+    register(
+        "floating_aquatic_npc_stays_calm_at_the_surface",
+        EnvironmentalAttributeTest::testFloatingAquaticNPCStaysCalmAtTheSurface,
+        DEFAULT_STRUCTURE);
+    register(
+        "floating_npc_reaches_the_shore",
+        EnvironmentalAttributeTest::testFloatingNPCReachesTheShore,
+        DEFAULT_STRUCTURE);
+    register(
+        "npc_without_float_reaches_the_shore",
+        EnvironmentalAttributeTest::testNPCWithoutFloatReachesTheShore,
+        DEFAULT_STRUCTURE);
+    register(
+        "floating_aquatic_npc_follows_through_water",
+        EnvironmentalAttributeTest::testFloatingAquaticNPCFollowsThroughWater,
+        DEFAULT_STRUCTURE,
+        1200);
+    register(
+        "floating_aquatic_npc_stays_off_lily_pads",
+        EnvironmentalAttributeTest::testFloatingAquaticNPCStaysOffLilyPads,
+        DEFAULT_STRUCTURE,
+        1200);
+    register(
+        "aquatic_npc_above_float_level_sinks_and_finds_path",
+        EnvironmentalAttributeTest::testAquaticNPCAboveFloatLevelSinksAndFindsPath,
+        DEFAULT_STRUCTURE,
+        300);
 
     register(
         "normal_player_teleport_with_gamemaster_allow_list",
@@ -674,6 +738,10 @@ public final class ModGameTests {
         "distance_actions_trigger_again_after_leaving",
         DistanceActionTest::testDistanceActionsTriggerAgainAfterLeaving,
         DEFAULT_STRUCTURE);
+    register(
+        "distance_actions_trigger_again_while_others_stay",
+        DistanceActionTest::testDistanceActionsTriggerAgainWhileOthersStay,
+        DEFAULT_STRUCTURE);
 
     register(
         "navigation_type_changes_the_navigation",
@@ -682,6 +750,10 @@ public final class ModGameTests {
     register(
         "navigation_is_only_refreshed_on_change",
         NavigationTypeTest::testNavigationIsOnlyRefreshedOnChange,
+        DEFAULT_STRUCTURE);
+    register(
+        "home_command_keeps_negative_block_position",
+        NavigationTypeTest::testHomeCommandKeepsNegativeBlockPosition,
         DEFAULT_STRUCTURE);
     register(
         "gravity_is_restored_after_flying",
@@ -1329,6 +1401,14 @@ public final class ModGameTests {
           EasyModelEntitiesTest::testIntegrationListsExampleProfiles,
           DEFAULT_STRUCTURE);
       register(
+          "example_profiles_cover_every_body_type",
+          EasyModelEntitiesTest::testExampleProfilesCoverEveryBodyType,
+          DEFAULT_STRUCTURE);
+      register(
+          "spawn_egg_has_its_own_name",
+          EasyModelEntitiesTest::testSpawnEggHasItsOwnName,
+          DEFAULT_STRUCTURE);
+      register(
           "default_profile_defines_the_n_p_c",
           EasyModelEntitiesTest::testDefaultProfileDefinesTheNPC,
           DEFAULT_STRUCTURE);
@@ -1566,6 +1646,10 @@ public final class ModGameTests {
         DEFAULT_STRUCTURE);
 
     register("name_clear_hides_name", NameCommandTest::testNameClearHidesName, DEFAULT_STRUCTURE);
+    register(
+        "name_color_keeps_visibility",
+        NameCommandTest::testNameColorKeepsVisibility,
+        DEFAULT_STRUCTURE);
 
     register(
         "unchanged_reload_writes_no_file",
@@ -1717,8 +1801,30 @@ public final class ModGameTests {
         DEFAULT_STRUCTURE);
 
     register(
+        "attack_target_follows_attack_objectives",
+        ObjectiveApiTest::testAttackTargetFollowsAttackObjectives,
+        DEFAULT_STRUCTURE);
+
+    register(
         "melee_attack_uses_attack_speed",
         ObjectiveApiTest::testMeleeAttackUsesAttackSpeed,
+        DEFAULT_STRUCTURE);
+    register(
+        "melee_attack_reaches_target_in_next_block",
+        ObjectiveApiTest::testMeleeAttackReachesTargetInNextBlock,
+        DEFAULT_STRUCTURE);
+    register(
+        "melee_attack_reaches_target_in_water",
+        ObjectiveApiTest::testMeleeAttackReachesTargetInWater,
+        DEFAULT_STRUCTURE);
+
+    register(
+        "addon_data_is_exported_with_the_preset",
+        AddonDataTest::testAddonDataIsExportedWithThePreset,
+        DEFAULT_STRUCTURE);
+    register(
+        "addon_items_are_not_copied_with_the_inventory_contents",
+        AddonDataTest::testAddonItemsAreNotCopiedWithTheInventoryContents,
         DEFAULT_STRUCTURE);
 
     register(
@@ -2049,7 +2155,7 @@ public final class ModGameTests {
       event.registerTest(
           testEntry.testFunction().getId(),
           new FunctionGameTestInstance(
-              testEntry.testFunction().getKey(),
+              testEntry.testFunction().key(),
               new TestData<>(environment, testEntry.structure(), testEntry.maxTicks(), 0, true)));
     }
   }

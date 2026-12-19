@@ -22,9 +22,9 @@ package de.markusbordihn.easynpc.entity.easynpc.ai.control;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.ModelDataCapable;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.control.StandardLookControl;
 
-public class EasyNPCLookControl extends LookControl {
+public class EasyNPCLookControl extends StandardLookControl {
 
   public EasyNPCLookControl(Mob mob) {
     super(mob);

@@ -88,7 +88,7 @@ public class WitchBase extends WitchRaw implements BaseEasyNPC<WitchRaw> {
     soundDataSet.addDefaultSound(SoundType.AMBIENT, SoundEvents.WITCH_AMBIENT);
     soundDataSet.addDefaultSound(SoundType.DEATH, SoundEvents.WITCH_DEATH);
     soundDataSet.addDefaultSound(SoundType.HURT, SoundEvents.WITCH_HURT);
-    soundDataSet.addDefaultSound(SoundType.STEP, SoundEvents.GRASS_STEP);
+    soundDataSet.addDefaultSound(SoundType.STEP, SoundEvents.GRASS.stepSound());
     soundDataSet.addDefaultSound(SoundType.TRADE, SoundEvents.VILLAGER_TRADE);
     soundDataSet.addDefaultSound(SoundType.TRADE_YES, SoundEvents.VILLAGER_YES);
     soundDataSet.addDefaultSound(SoundType.TRADE_NO, SoundEvents.VILLAGER_NO);

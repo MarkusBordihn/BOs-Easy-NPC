@@ -1,10 +1,9 @@
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.model.ModelPartType;
 import de.markusbordihn.easynpc.data.rotation.CustomRotation;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
@@ -13,6 +12,8 @@ import java.util.Collection;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.StringArgument;
 
 public class RotateCommand extends Command {
 
@@ -23,9 +24,9 @@ public class RotateCommand extends Command {
         .then(
             Commands.argument(NPC_TARGETS_ARG, EasyNPCArgument.npc())
                 .then(
-                    Commands.argument(YAW_ARG, FloatArgumentType.floatArg(0.0F, 360.0F))
+                    Commands.argument(YAW_ARG, FloatArgument.floatArg(0.0F, 360.0F))
                         .executes(context -> {
-                          float yaw = FloatArgumentType.getFloat(context, YAW_ARG);
+                          float yaw = FloatArgument.getFloat(context, YAW_ARG);
                           Collection<? extends EasyNPC<?>> easyNPCs =
                               EasyNPCArgument.getEntitiesWithAccess(context, NPC_TARGETS_ARG);
                           return rotateEntity(context.getSource(), easyNPCs, yaw);
@@ -33,8 +34,8 @@ public class RotateCommand extends Command {
         .then(
             Commands.argument(NPC_TARGETS_ARG, EasyNPCArgument.npc())
                 .then(
-                    Commands.argument(MODEL_PART_ARG, StringArgumentType.word())
-                        .suggests((context, builder) -> {
+                    Commands.argument(MODEL_PART_ARG, StringArgument.word())
+                        .suggests(ServerSuggestionProvider.of((context, builder) -> {
                           EasyNPC<?> easyNPC =
                               EasyNPCArgument.getEntityWithAccess(context, NPC_TARGETS_ARG);
                           if (easyNPC != null) {
@@ -46,26 +47,26 @@ public class RotateCommand extends Command {
                             }
                           }
                           return builder.buildFuture();
-                        })
+                        }))
                         .then(
-                            Commands.argument(X_ARG, FloatArgumentType.floatArg(-360.0F, 360.0F))
+                            Commands.argument(X_ARG, FloatArgument.floatArg(-360.0F, 360.0F))
                                 .then(
                                     Commands.argument(
-                                            Y_ARG, FloatArgumentType.floatArg(-360.0F, 360.0F))
+                                            Y_ARG, FloatArgument.floatArg(-360.0F, 360.0F))
                                         .then(
                                             Commands.argument(
                                                     Z_ARG,
-                                                    FloatArgumentType.floatArg(-360.0F, 360.0F))
+                                                    FloatArgument.floatArg(-360.0F, 360.0F))
                                                 .executes(context -> {
                                                   String partString =
-                                                      StringArgumentType.getString(
+                                                      StringArgument.getString(
                                                           context, MODEL_PART_ARG);
                                                   float x =
-                                                      FloatArgumentType.getFloat(context, X_ARG);
+                                                      FloatArgument.getFloat(context, X_ARG);
                                                   float y =
-                                                      FloatArgumentType.getFloat(context, Y_ARG);
+                                                      FloatArgument.getFloat(context, Y_ARG);
                                                   float z =
-                                                      FloatArgumentType.getFloat(context, Z_ARG);
+                                                      FloatArgument.getFloat(context, Z_ARG);
 
                                                   ModelPartType modelPartType =
                                                       ModelPartType.get(partString);

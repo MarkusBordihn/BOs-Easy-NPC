@@ -24,11 +24,11 @@ import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.TradingDataCapable;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.trading.Merchant;
 
 public class TradingCommand extends Command {
@@ -37,8 +37,7 @@ public class TradingCommand extends Command {
     return Commands.literal("trading")
         .then(
             Commands.literal("open")
-                .requires(commandSourceStack ->
-                    commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                         .executes(context -> {
@@ -58,8 +57,7 @@ public class TradingCommand extends Command {
                                         EntityArgument.getPlayer(context, PLAYER_ARG))))))
         .then(
             Commands.literal("reset")
-                .requires(commandSourceStack ->
-                    commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                         .executes(context ->
@@ -80,7 +78,7 @@ public class TradingCommand extends Command {
 
     tradingData.resetTradingOffers();
     return sendSuccessMessage(
-        context, "Trading offers for " + easyNPC + " were reset to default values.");
+        context, "Trading offers for " + nameOf(easyNPC) + " were reset to default values.");
   }
 
   private static int open(
@@ -101,6 +99,11 @@ public class TradingCommand extends Command {
 
     tradingData.openTradingScreen(serverPlayer);
     return sendSuccessMessage(
-        context, "Opened trading screen for " + serverPlayer + " with merchant " + easyNPC + " !");
+        context,
+        "Opened trading screen for "
+            + serverPlayer.getName().getString()
+            + " with merchant "
+            + nameOf(easyNPC)
+            + " !");
   }
 }

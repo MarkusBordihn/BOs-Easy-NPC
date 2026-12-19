@@ -73,9 +73,8 @@ public class NoneDialogConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
     this.renderDescriptionText(guiGraphics, this.leftPos + 15, this.topPos + 60);
   }
 }

@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -29,6 +28,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import de.markusbordihn.easynpc.api.handler.EasyNPCObjectiveHandler;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataEntry;
 import de.markusbordihn.easynpc.data.objective.ObjectiveType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
@@ -38,7 +38,9 @@ import de.markusbordihn.easynpc.server.commands.objectives.ShoulderObjective;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.world.entity.Mob;
 
 public class ObjectiveCommand extends Command {
@@ -74,18 +76,18 @@ public class ObjectiveCommand extends Command {
                 .then(
                     Commands.literal("priority")
                         .then(
-                            Commands.argument(OBJECTIVE_ARG, StringArgumentType.string())
-                                .suggests(ObjectiveCommand::suggestObjectiveIds)
+                            Commands.argument(OBJECTIVE_ARG, StringArgument.string())
+                                .suggests(ServerSuggestionProvider.of(ObjectiveCommand::suggestObjectiveIds))
                                 .then(
-                                    Commands.argument(PRIORITY_ARG, IntegerArgumentType.integer(0))
+                                    Commands.argument(PRIORITY_ARG, IntegerArgument.integer(0))
                                         .executes(context ->
                                             setPriority(
                                                 context.getSource(),
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
-                                                StringArgumentType.getString(
+                                                StringArgument.getString(
                                                     context, OBJECTIVE_ARG),
-                                                IntegerArgumentType.getInteger(
+                                                IntegerArgument.getInteger(
                                                     context, PRIORITY_ARG)))))));
   }
 
@@ -93,19 +95,20 @@ public class ObjectiveCommand extends Command {
     Mob mob = easyNPC.getMob();
     mob.setTarget(null);
     mob.setLastHurtByMob(null);
-    return sendSuccessMessage(context, "Cleared target of " + easyNPC);
+    return sendSuccessMessage(context, "Cleared target of " + nameOf(easyNPC));
   }
 
   public static int setPriority(
       CommandSourceStack context, EasyNPC<?> easyNPC, String objective, int priority) {
     String objectiveId = resolveObjectiveId(easyNPC, objective);
     if (!EasyNPCObjectiveHandler.setPriority(easyNPC, objectiveId, priority)) {
-      return sendFailureMessage(context, "Objective " + objective + " not found for " + easyNPC);
+      return sendFailureMessage(
+          context, "Objective " + objective + " not found for " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
         context,
-        "Set priority of objective " + objectiveId + " to " + priority + " for " + easyNPC);
+        "Set priority of objective " + objectiveId + " to " + priority + " for " + nameOf(easyNPC));
   }
 
   private static String resolveObjectiveId(EasyNPC<?> easyNPC, String objective) {
@@ -120,7 +123,7 @@ public class ObjectiveCommand extends Command {
       CommandContext<CommandSourceStack> context, SuggestionsBuilder builder)
       throws CommandSyntaxException {
     EasyNPC<?> easyNPC = EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG);
-    return SharedSuggestionProvider.suggest(
+    return SuggestionContext.suggest(
         EasyNPCObjectiveHandler.getObjectives(easyNPC).stream()
             .map(ObjectiveDataEntry::getId)
             .map(StringArgumentType::escapeIfRequired),

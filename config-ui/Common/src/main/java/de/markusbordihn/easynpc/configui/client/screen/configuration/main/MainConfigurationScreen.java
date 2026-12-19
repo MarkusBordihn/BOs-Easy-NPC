@@ -129,7 +129,7 @@ public class MainConfigurationScreen<T extends ConfigurationMenu> extends Config
     this.avatarTopPos = this.contentTopPos + 1;
     this.avatarHeight = 170;
 
-    this.homeButton.visible = false;
+    this.homeButton.setVisible(false);
 
     this.defineNameAndColorBox();
     this.defineImportExportButtons();
@@ -142,16 +142,18 @@ public class MainConfigurationScreen<T extends ConfigurationMenu> extends Config
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    int x = guiGraphics.mouseX();
+    int y = guiGraphics.mouseY();
+    float partialTicks = guiGraphics.partialTicks();
     // While the color picker popup covers the pointer, report the pointer off-screen to the
     // underlying screen so the widgets below the popup do not render a hover highlight.
     if (this.colorPickerPopup != null && this.colorPickerPopup.isMouseOver(x, y)) {
-      super.extractRenderState(guiGraphics, -1, -1, partialTicks);
+      super.extractRenderState(guiGraphics);
       this.xMouse = x;
       this.yMouse = y;
     } else {
-      super.extractRenderState(guiGraphics, x, y, partialTicks);
+      super.extractRenderState(guiGraphics);
     }
 
     if (this.getEasyNPC() == null) {
@@ -280,9 +282,8 @@ public class MainConfigurationScreen<T extends ConfigurationMenu> extends Config
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    super.extractBackground(guiGraphics);
 
     guiGraphics.fill(
         this.contentLeftPos,

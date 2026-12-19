@@ -23,8 +23,7 @@ import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.suggestion.Suggestion;
 import de.markusbordihn.easynpc.entity.LivingEntityManager;
 import java.util.List;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.server.permissions.Permissions;
 
 public class EasyNPCSuggestions {
@@ -32,11 +31,11 @@ public class EasyNPCSuggestions {
   private EasyNPCSuggestions() {}
 
   public static List<Suggestion> suggestNPCTargets(
-      final SharedSuggestionProvider suggestionProvider,
+      final SuggestionContext suggestionProvider,
       final StringRange stringRange,
       final String filterPrefix) {
-    // The dedicated server console uses the same argument type, but has no client-side view.
-    if (suggestionProvider instanceof CommandSourceStack) {
+    // SuggestionContext#server is null only on the client, which has its own NPC view.
+    if (suggestionProvider.server() != null) {
       return LivingEntityManager.getUUIDStrings()
           .filter(uuid -> uuid.startsWith(filterPrefix))
           .map(uuid -> new Suggestion(stringRange, uuid))

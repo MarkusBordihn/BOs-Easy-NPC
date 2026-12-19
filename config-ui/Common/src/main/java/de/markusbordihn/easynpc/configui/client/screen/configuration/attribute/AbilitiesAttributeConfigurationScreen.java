@@ -35,7 +35,6 @@ import de.markusbordihn.easynpc.data.attribute.InteractionAttributeType;
 import de.markusbordihn.easynpc.data.attribute.MovementAttributeType;
 import de.markusbordihn.easynpc.data.attribute.NavigationType;
 import de.markusbordihn.easynpc.entity.easynpc.data.AttributeDataCapable;
-import de.markusbordihn.easynpc.entity.easynpc.data.NavigationDataCapable;
 import de.markusbordihn.easynpc.network.components.TextComponent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -71,18 +70,17 @@ public class AbilitiesAttributeConfigurationScreen<T extends ConfigurationMenu>
   }
 
   private void refreshNavigationSliders() {
-    NavigationDataCapable<?> navigationData = this.getEasyNPC().getEasyNPCNavigationData();
-    boolean isFlying =
-        this.navigationType == NavigationType.FLYING
-            || (this.navigationType == NavigationType.DEFAULT && navigationData.canFly());
-    this.hoverHeightSlider.visible = isFlying;
-    this.minHoverHeightSlider.visible = isFlying;
+    NavigationType effectiveNavigationType =
+        this.navigationType == NavigationType.DEFAULT
+            ? this.getEasyNPC().getEasyNPCNavigationData().defaultNavigationType()
+            : this.navigationType;
+    boolean isFlying = effectiveNavigationType == NavigationType.FLYING;
+    this.hoverHeightSlider.setVisible(isFlying);
+    this.minHoverHeightSlider.setVisible(isFlying);
 
-    boolean isAquatic =
-        this.navigationType == NavigationType.AQUATIC
-            || (this.navigationType == NavigationType.DEFAULT && navigationData.canSwim());
-    this.swimDepthBelowSurfaceSlider.visible = isAquatic;
-    this.swimHeightAboveFloorSlider.visible = isAquatic;
+    boolean isAquatic = effectiveNavigationType == NavigationType.AQUATIC;
+    this.swimDepthBelowSurfaceSlider.setVisible(isAquatic);
+    this.swimHeightAboveFloorSlider.setVisible(isAquatic);
   }
 
   private void refreshPassDoorCheckbox() {
@@ -317,9 +315,8 @@ public class AbilitiesAttributeConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     int sliderXOffset = -125;
     int sliderYOffset = 3;
@@ -333,7 +330,7 @@ public class AbilitiesAttributeConfigurationScreen<T extends ConfigurationMenu>
           this.navigationTypeButton.getY() + sliderYOffset);
     }
 
-    if (this.hoverHeightSlider != null && this.hoverHeightSlider.visible) {
+    if (this.hoverHeightSlider != null && this.hoverHeightSlider.isVisible()) {
       Text.drawConfigString(
           guiGraphics,
           this.font,
@@ -342,7 +339,7 @@ public class AbilitiesAttributeConfigurationScreen<T extends ConfigurationMenu>
           this.hoverHeightSlider.getY() + sliderYOffset);
     }
 
-    if (this.minHoverHeightSlider != null && this.minHoverHeightSlider.visible) {
+    if (this.minHoverHeightSlider != null && this.minHoverHeightSlider.isVisible()) {
       Text.drawConfigString(
           guiGraphics,
           this.font,
@@ -351,7 +348,7 @@ public class AbilitiesAttributeConfigurationScreen<T extends ConfigurationMenu>
           this.minHoverHeightSlider.getY() + sliderYOffset);
     }
 
-    if (this.swimDepthBelowSurfaceSlider != null && this.swimDepthBelowSurfaceSlider.visible) {
+    if (this.swimDepthBelowSurfaceSlider != null && this.swimDepthBelowSurfaceSlider.isVisible()) {
       Text.drawConfigString(
           guiGraphics,
           this.font,
@@ -360,7 +357,7 @@ public class AbilitiesAttributeConfigurationScreen<T extends ConfigurationMenu>
           this.swimDepthBelowSurfaceSlider.getY() + sliderYOffset);
     }
 
-    if (this.swimHeightAboveFloorSlider != null && this.swimHeightAboveFloorSlider.visible) {
+    if (this.swimHeightAboveFloorSlider != null && this.swimHeightAboveFloorSlider.isVisible()) {
       Text.drawConfigString(
           guiGraphics,
           this.font,

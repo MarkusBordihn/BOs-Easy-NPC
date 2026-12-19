@@ -168,7 +168,9 @@ public class EasyNPCMain {
   private void registerClientEvents(final BusGroup modBusGroup) {
     log.info("{} Client MOD bus events ...", Constants.LOG_REGISTER_PREFIX);
     FMLClientSetupEvent.getBus(modBusGroup).addListener(this::onClientSetup);
-    EntityRenderersEvent.RegisterRenderers.BUS.addListener(this::onRegisterRenderers);
+    ClientScreens.registerScreens(modBusGroup);
+    EntityRenderer.register(modBusGroup);
+    BlockEntityRenderer.register(modBusGroup);
     EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(this::onRegisterLayerDefinitions);
     EntityRenderersEvent.AddLayers.BUS.addListener(this::onAddLayers);
   }
@@ -201,16 +203,10 @@ public class EasyNPCMain {
   }
 
   private void onClientSetup(final FMLClientSetupEvent event) {
-    ClientScreens.registerScreens(event);
     event.enqueueWork(() -> {
       ClientEvents.handleClientStartedEvent(net.minecraft.client.Minecraft.getInstance());
       NetworkMessageHandlerManager.registerServerHandler(new ServerNetworkMessageHandler());
     });
-  }
-
-  private void onRegisterRenderers(final EntityRenderersEvent.RegisterRenderers event) {
-    EntityRenderer.register(event);
-    BlockEntityRenderer.register(event);
   }
 
   private void onRegisterLayerDefinitions(

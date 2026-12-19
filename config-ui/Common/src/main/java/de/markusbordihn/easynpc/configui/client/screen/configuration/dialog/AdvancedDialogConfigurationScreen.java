@@ -96,9 +96,11 @@ public class AdvancedDialogConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    int x = guiGraphics.mouseX();
+    int y = guiGraphics.mouseY();
+    float partialTicks = guiGraphics.partialTicks();
+    super.extractRenderState(guiGraphics);
 
     int listLeft = this.leftPos + COLUMN_PRIORITY_START;
     int listRight = this.leftPos + COLUMN_TEXT_START + COLUMN_TEXT_WIDTH + 4;
@@ -187,7 +189,7 @@ public class AdvancedDialogConfigurationScreen<T extends ConfigurationMenu>
 
     // Re-render button for visibility
     if (this.newDialogButton != null) {
-      this.newDialogButton.extractRenderState(guiGraphics, x, y, partialTicks);
+      this.newDialogButton.extractRenderState(guiGraphics);
     }
   }
 
@@ -214,7 +216,7 @@ public class AdvancedDialogConfigurationScreen<T extends ConfigurationMenu>
     public void renderSelectionList(
         GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
       if (this.getItemCount() > 0) {
-        super.extractRenderState(guiGraphics, x, y, partialTicks);
+        super.extractRenderState(guiGraphics);
       }
     }
 
@@ -289,12 +291,9 @@ public class AdvancedDialogConfigurationScreen<T extends ConfigurationMenu>
       }
 
       @Override
-      public void extractContent(
-          GuiGraphicsExtractor guiGraphics,
-          int mouseX,
-          int mouseY,
-          boolean isHovered,
-          float partialTicks) {
+      public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isHovered) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
 
         int top = this.getY() + 2;
         int leftPos = AdvancedDialogConfigurationScreen.this.leftPos;
@@ -302,7 +301,7 @@ public class AdvancedDialogConfigurationScreen<T extends ConfigurationMenu>
 
         this.editButton.setX(leftPos + COLUMN_NAME_START - buttonWidth);
         this.editButton.setY(top);
-        this.editButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        this.editButton.extractRenderState(guiGraphics);
         if (this.editButton.isHovered()) {
           guiGraphics.setTooltipForNextFrame(
               AdvancedDialogConfigurationScreen.this.font,
@@ -314,7 +313,7 @@ public class AdvancedDialogConfigurationScreen<T extends ConfigurationMenu>
 
         this.copyLabelButton.setX(this.editButton.getX() - this.editButton.getWidth());
         this.copyLabelButton.setY(top);
-        this.copyLabelButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        this.copyLabelButton.extractRenderState(guiGraphics);
 
         if (this.dialogData.hasConditions()) {
           ConditionButton.renderIndicator(guiGraphics, this.copyLabelButton.getX() - 14, top + 2);
@@ -330,7 +329,7 @@ public class AdvancedDialogConfigurationScreen<T extends ConfigurationMenu>
 
         this.textEditButton.setX(leftPos + COLUMN_TEXT_START);
         this.textEditButton.setY(top);
-        this.textEditButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        this.textEditButton.extractRenderState(guiGraphics);
         if (this.textEditButton.isHovered()) {
           guiGraphics.setTooltipForNextFrame(
               AdvancedDialogConfigurationScreen.this.font,

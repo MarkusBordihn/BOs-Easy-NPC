@@ -22,3 +22,13 @@
   public boolean isUnderWaterConverting() {
     return false;
   }
+
+  @Override
+  protected boolean convertsWhenFreezing() {
+    return false;
+  }
+
+  @Override
+  public boolean isFreezingConverting() {
+    return false;
+  }

@@ -33,8 +33,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.server.permissions.Permissions;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -42,7 +42,7 @@ import org.apache.logging.log4j.Logger;
 public class EasyNPCSelectorParser extends EntitySelectorParser {
   private static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
 
-  private final SharedSuggestionProvider suggestionProvider;
+  private final SuggestionContext suggestionProvider;
 
   public EasyNPCSelectorParser(StringReader stringReader) {
     this(stringReader, true);
@@ -54,7 +54,7 @@ public class EasyNPCSelectorParser extends EntitySelectorParser {
   }
 
   public EasyNPCSelectorParser(
-      StringReader stringReader, SharedSuggestionProvider suggestionProvider) {
+      StringReader stringReader, SuggestionContext suggestionProvider) {
     super(
         stringReader,
         suggestionProvider.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));

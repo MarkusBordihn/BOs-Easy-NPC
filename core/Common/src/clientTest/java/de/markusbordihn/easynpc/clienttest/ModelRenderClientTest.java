@@ -36,6 +36,7 @@ class ModelRenderClientTest extends ClientTestBase {
   private static final CompareOptions MODEL_COMPARE =
       CompareOptions.DEFAULT
           .withTolerance(8)
+          .withRegion(160, 0, 280, 360)
           .withAwaitChangedRatioAbove(VISIBLE_CHANGE_RATIO, Duration.ofSeconds(10));
 
   @ParameterizedTest(name = "{0}")

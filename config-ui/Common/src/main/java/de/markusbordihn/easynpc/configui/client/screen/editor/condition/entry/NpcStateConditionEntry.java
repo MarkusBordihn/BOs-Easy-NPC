@@ -189,9 +189,9 @@ public class NpcStateConditionEntry extends ConditionEntryWidget {
     this.valueTextField.setFilter(
         this.currentValueType == StateValueType.TEXT
             ? value -> value.length() <= StateEntry.MAX_TEXT_VALUE_LENGTH
-            : ValueUtils::isNumericValue);
+            : ValueUtils::isNumericInput);
     this.valueTextField.setVisible(hasValue && this.currentValueType != StateValueType.FLAG);
-    this.valueCheckbox.visible = hasValue && this.currentValueType == StateValueType.FLAG;
+    this.valueCheckbox.setVisible(hasValue && this.currentValueType == StateValueType.FLAG);
   }
 
   @Override

@@ -86,9 +86,8 @@ public class TradingTypeConfigurationContainerScreen<T extends ConfigurationMenu
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     for (int line = 0; line < this.descriptionText.size(); ++line) {
       Text.drawString(

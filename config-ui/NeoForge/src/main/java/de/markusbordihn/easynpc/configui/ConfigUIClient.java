@@ -37,7 +37,7 @@ public class ConfigUIClient {
 
   public ConfigUIClient(IEventBus modEventBus, ModContainer modContainer) {
     log.info("{} Client events ...", Constants.LOG_REGISTER_PREFIX);
-    modEventBus.addListener(ClientScreens::registerScreens);
+    ClientScreens.registerScreens(modEventBus);
     modEventBus.addListener(ModTabs::handleCreativeModeTabRegister);
     NetworkMessageHandlerManager.registerServerHandler(new ServerNetworkMessageHandler());
   }

@@ -23,20 +23,36 @@ import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.client.screen.dialog.DialogScreenWrapper;
 import de.markusbordihn.easynpc.client.screen.inventory.NPCInventoryScreen;
 import de.markusbordihn.easynpc.menu.ModMenuTypes;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ClientScreens {
 
   protected static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
+  private static final DeferredRegister<MenuScreens.ScreenConstructor<?, ?>> MENU_SCREENS =
+      DeferredRegister.create(ClientRegistries.MENU_SCREEN, Constants.MOD_ID);
 
   protected ClientScreens() {}
 
-  public static void registerScreens(final FMLClientSetupEvent event) {
+  public static void registerScreens(BusGroup modBusGroup) {
     log.info("{} Client Screens ...", Constants.LOG_REGISTER_PREFIX);
-    MenuScreens.register(ModMenuTypes.DIALOG_MENU.get(), DialogScreenWrapper::new);
-    MenuScreens.register(ModMenuTypes.NPC_INVENTORY_MENU.get(), NPCInventoryScreen::new);
+    register(ModMenuTypes.DIALOG_MENU, DialogScreenWrapper::new);
+    register(ModMenuTypes.NPC_INVENTORY_MENU, NPCInventoryScreen::new);
+    MENU_SCREENS.register(modBusGroup);
+  }
+
+  private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+      RegistryObject<? extends MenuType<? extends M>> menuType,
+      MenuScreens.ScreenConstructor<M, U> screenConstructor) {
+    MENU_SCREENS.register(menuType.getId().getPath(), () -> screenConstructor);
   }
 }

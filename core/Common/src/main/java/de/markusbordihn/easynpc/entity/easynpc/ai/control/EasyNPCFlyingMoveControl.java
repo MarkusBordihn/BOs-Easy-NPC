@@ -72,7 +72,7 @@ public class EasyNPCFlyingMoveControl extends FlyingMoveControl {
     double hoverTargetY = this.getHoverTargetY(hoverHeight);
     if (this.operation == MoveControl.Operation.MOVE_TO) {
       this.wantedY =
-          Mth.clamp(this.wantedY, hoverTargetY - HOVER_TOLERANCE, hoverTargetY + HOVER_TOLERANCE);
+          Math.clamp(this.wantedY, hoverTargetY - HOVER_TOLERANCE, hoverTargetY + HOVER_TOLERANCE);
       super.tick();
       return;
     }
@@ -123,7 +123,7 @@ public class EasyNPCFlyingMoveControl extends FlyingMoveControl {
 
     this.mob.setDeltaMovement(
         deltaMovement.x,
-        Mth.clamp(heightDifference * HOVER_EASING, -HOVER_MAX_SPEED, HOVER_MAX_SPEED),
+        Math.clamp(heightDifference * HOVER_EASING, -HOVER_MAX_SPEED, HOVER_MAX_SPEED),
         deltaMovement.z);
   }
 
@@ -137,7 +137,7 @@ public class EasyNPCFlyingMoveControl extends FlyingMoveControl {
     this.mob.setDeltaMovement(
         deltaMovement.x,
         Math.max(
-            deltaMovement.y, Mth.clamp(heightDifference * HOVER_EASING, 0.0D, HOVER_MAX_SPEED)),
+            deltaMovement.y, Math.clamp(heightDifference * HOVER_EASING, 0.0D, HOVER_MAX_SPEED)),
         deltaMovement.z);
   }
 }

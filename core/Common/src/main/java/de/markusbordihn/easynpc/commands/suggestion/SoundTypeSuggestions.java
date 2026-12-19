@@ -25,12 +25,12 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import de.markusbordihn.easynpc.data.sound.SoundType;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class SoundTypeSuggestions {
 
   public static CompletableFuture<Suggestions> suggest(
       CommandContext<CommandSourceStack> context, SuggestionsBuilder suggestionsBuilder) {
-    return SharedSuggestionProvider.suggest(SoundType.getSoundTypeNames(), suggestionsBuilder);
+    return SuggestionContext.suggest(SoundType.getSoundTypeNames(), suggestionsBuilder);
   }
 }

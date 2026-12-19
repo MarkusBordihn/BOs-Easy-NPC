@@ -1,12 +1,11 @@
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.model.ModelPartType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.ModelDataCapable;
@@ -14,14 +13,16 @@ import java.util.Collection;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.StringArgument;
 
 final class ModelPartCommand extends Command {
 
   private ModelPartCommand() {}
 
   static RequiredArgumentBuilder<CommandSourceStack, String> modelPartArgument() {
-    return Commands.argument(MODEL_PART_ARG, StringArgumentType.word())
-        .suggests((context, builder) -> {
+    return Commands.argument(MODEL_PART_ARG, StringArgument.word())
+        .suggests(ServerSuggestionProvider.of((context, builder) -> {
           EasyNPC<?> easyNPC = EasyNPCArgument.getEntityWithAccess(context, NPC_TARGETS_ARG);
           if (easyNPC != null) {
             ModelDataCapable<?> modelData = easyNPC.getEasyNPCModelData();
@@ -31,23 +32,23 @@ final class ModelPartCommand extends Command {
             }
           }
           return builder.buildFuture();
-        });
+        }));
   }
 
   static RequiredArgumentBuilder<CommandSourceStack, Float> axisArguments(
       float minimum, float maximum, ModelPartChange modelPartChange) {
-    return Commands.argument(X_ARG, FloatArgumentType.floatArg(minimum, maximum))
+    return Commands.argument(X_ARG, FloatArgument.floatArg(minimum, maximum))
         .then(
-            Commands.argument(Y_ARG, FloatArgumentType.floatArg(minimum, maximum))
+            Commands.argument(Y_ARG, FloatArgument.floatArg(minimum, maximum))
                 .then(
-                    Commands.argument(Z_ARG, FloatArgumentType.floatArg(minimum, maximum))
+                    Commands.argument(Z_ARG, FloatArgument.floatArg(minimum, maximum))
                         .executes(context ->
                             changeModelPart(
                                 context,
                                 modelPartChange,
-                                FloatArgumentType.getFloat(context, X_ARG),
-                                FloatArgumentType.getFloat(context, Y_ARG),
-                                FloatArgumentType.getFloat(context, Z_ARG)))));
+                                FloatArgument.getFloat(context, X_ARG),
+                                FloatArgument.getFloat(context, Y_ARG),
+                                FloatArgument.getFloat(context, Z_ARG)))));
   }
 
   static int changeModelPart(
@@ -57,7 +58,7 @@ final class ModelPartCommand extends Command {
       float y,
       float z)
       throws CommandSyntaxException {
-    String partString = StringArgumentType.getString(context, MODEL_PART_ARG);
+    String partString = StringArgument.getString(context, MODEL_PART_ARG);
     ModelPartType modelPartType = ModelPartType.get(partString);
     CommandSourceStack source = context.getSource();
     if (modelPartType == ModelPartType.UNKNOWN) {

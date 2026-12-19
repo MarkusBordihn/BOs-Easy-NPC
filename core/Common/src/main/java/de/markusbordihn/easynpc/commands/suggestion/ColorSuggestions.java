@@ -28,7 +28,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.TextColor;
 
 public class ColorSuggestions implements SuggestionProvider<CommandSourceStack> {
@@ -40,7 +40,7 @@ public class ColorSuggestions implements SuggestionProvider<CommandSourceStack> 
   @Override
   public CompletableFuture<Suggestions> getSuggestions(
       CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-    return SharedSuggestionProvider.suggest(
+    return SuggestionContext.suggest(
         Stream.of(ChatFormatting.values())
             .filter(formatting -> TextColor.fromLegacyFormat(formatting) != null)
             .map(formatting -> formatting.name().toLowerCase(Locale.ROOT)),

@@ -32,10 +32,12 @@ import de.markusbordihn.easynpc.entity.EasyModelEntitiesEntityType;
 import de.markusbordihn.easynpc.entity.ModEntityType;
 import de.markusbordihn.easynpc.entity.ModProjectileEntityType;
 import java.util.function.Function;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -43,71 +45,69 @@ import org.apache.logging.log4j.Logger;
 public class EntityRenderer {
 
   protected static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
+  private static final DeferredRegister<EntityRendererProvider<?>> ENTITY_RENDERERS =
+      DeferredRegister.create(ClientRegistries.ENTITY_RENDERER, Constants.MOD_ID);
 
   private EntityRenderer() {}
 
-  public static void register(EntityRenderersEvent.RegisterRenderers event) {
+  public static void register(BusGroup modBusGroup) {
     log.info("{} Entity Renderers ...", Constants.LOG_REGISTER_PREFIX);
 
     for (ModRawEntityRenderer renderer : ModRawEntityRenderer.values()) {
       registerEntityRendererSafe(
-          event,
           ModEntityType.RAW_TYPE.get(renderer.getEntityType()),
           context -> renderer.getRenderer().apply(context));
     }
 
     for (ModNPCEntityRenderer renderer : ModNPCEntityRenderer.values()) {
       registerEntityRendererSafe(
-          event,
           ModEntityType.NPC_TYPE.get(renderer.getEntityType()),
           context -> renderer.getRenderer().apply(context));
     }
 
     for (ModCustomEntityRenderer renderer : ModCustomEntityRenderer.values()) {
       registerEntityRendererSafe(
-          event,
           ModEntityType.CUSTOM_TYPE.get(renderer.getEntityType()),
           context -> renderer.getRenderer().apply(context));
     }
 
     registerEntityRendererSafe(
-        event,
         ModEntityType.PROJECTILE_TYPE.get(ModProjectileEntityType.BULLET),
         EasyNPCBulletRenderer::new);
     registerEntityRendererSafe(
-        event,
         ModEntityType.PROJECTILE_TYPE.get(ModProjectileEntityType.ITEM_PROJECTILE),
         EasyNPCItemProjectileRenderer::new);
 
     if (CompatConstants.MOD_EPIC_FIGHT_LOADED) {
       for (ModEpicFightEntityRenderer renderer : ModEpicFightEntityRenderer.values()) {
         registerEntityRendererSafe(
-            event,
             ModEntityType.EPIC_FIGHT_TYPE.get(renderer.getEntityType()),
             context -> renderer.getRenderer().apply(context));
       }
     }
 
     if (CompatConstants.MOD_EASY_MODEL_ENTITIES_LOADED) {
-      event.registerEntityRenderer(
-          ModEntityType.getEntityType(EasyModelEntitiesEntityType.EASY_MODEL_NPC),
+      registerEntityRendererSafe(
+          ModEntityType.EASY_MODEL_ENTITIES_TYPE.get(EasyModelEntitiesEntityType.EASY_MODEL_NPC),
           EasyModelNPCRenderer::new);
     }
+
+    ENTITY_RENDERERS.register(modBusGroup);
   }
 
   @SuppressWarnings({"unchecked"})
   private static <T extends Entity> void registerEntityRendererSafe(
-      EntityRenderersEvent.RegisterRenderers event,
       RegistryObject<EntityType<?>> registryObject,
       Function<EntityRendererProvider.Context, ?> rendererFactory) {
-    if (registryObject != null && registryObject.isPresent()) {
-      EntityRendererProvider<T> provider =
-          context ->
-              (net.minecraft.client.renderer.entity.EntityRenderer<T, ?>)
-                  rendererFactory.apply(context);
-      event.registerEntityRenderer((EntityType<T>) registryObject.get(), provider);
-    } else {
-      log.warn("Attempted to register renderer for null or absent RegistryObject");
+    if (registryObject == null) {
+      log.warn("Attempted to register renderer for null RegistryObject");
+      return;
     }
+
+    EntityRendererProvider<T> provider =
+        context ->
+            (net.minecraft.client.renderer.entity.EntityRenderer<T, ?>)
+                rendererFactory.apply(context);
+    ENTITY_RENDERERS.register(registryObject.getId().getPath(), () -> provider);
   }
 }

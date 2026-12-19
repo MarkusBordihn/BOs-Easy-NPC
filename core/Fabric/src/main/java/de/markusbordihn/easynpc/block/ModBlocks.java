@@ -30,8 +30,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
 
@@ -48,7 +48,7 @@ public class ModBlocks {
               .mapColor(MapColor.STONE)
               .requiresCorrectToolForDrops()
               .strength(5.0F)
-              .sound(SoundType.METAL)
+              .sound(BlockSoundSets.METAL)
               .noOcclusion(),
           SpawnerType.BOSS_SPAWNER);
   public static final Block EASY_NPC_SPAWNER_DEFAULT =
@@ -62,7 +62,7 @@ public class ModBlocks {
               .mapColor(MapColor.STONE)
               .requiresCorrectToolForDrops()
               .strength(5.0F)
-              .sound(SoundType.METAL)
+              .sound(BlockSoundSets.METAL)
               .noOcclusion(),
           SpawnerType.DEFAULT_SPAWNER);
   public static final Block EASY_NPC_SPAWNER_GROUP =
@@ -76,7 +76,7 @@ public class ModBlocks {
               .mapColor(MapColor.STONE)
               .requiresCorrectToolForDrops()
               .strength(5.0F)
-              .sound(SoundType.METAL)
+              .sound(BlockSoundSets.METAL)
               .noOcclusion(),
           SpawnerType.GROUP_SPAWNER);
   public static final Block EASY_NPC_SPAWNER_SINGLE =
@@ -90,7 +90,7 @@ public class ModBlocks {
               .mapColor(MapColor.STONE)
               .requiresCorrectToolForDrops()
               .strength(5.0F)
-              .sound(SoundType.METAL)
+              .sound(BlockSoundSets.METAL)
               .noOcclusion(),
           SpawnerType.SINGLE_SPAWNER);
   public static final Block EASY_NPC_SPAWNER_WORLD =
@@ -104,7 +104,7 @@ public class ModBlocks {
               .mapColor(MapColor.STONE)
               .requiresCorrectToolForDrops()
               .strength(5.0F)
-              .sound(SoundType.METAL)
+              .sound(BlockSoundSets.METAL)
               .noOcclusion(),
           SpawnerType.WORLD_SPAWNER);
   public static final BlockEntityType<EasyNPCSpawnerBlockEntityWrapper> EASY_NPC_SPAWNER_ENTITY =

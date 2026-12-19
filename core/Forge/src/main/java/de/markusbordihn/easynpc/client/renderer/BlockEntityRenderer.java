@@ -21,21 +21,31 @@ package de.markusbordihn.easynpc.client.renderer;
 
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.block.ModBlocks;
+import de.markusbordihn.easynpc.block.entity.EasyNPCSpawnerBlockEntity;
 import de.markusbordihn.easynpc.client.renderer.blockentity.BaseEasyNPCSpawnerBlockEntityRenderer;
-import net.minecraftforge.client.event.EntityRenderersEvent;
+import de.markusbordihn.easynpc.client.renderer.blockentity.EasyNPCSpawnerRenderState;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.registries.DeferredRegister;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class BlockEntityRenderer {
 
   protected static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
+  private static final DeferredRegister<BlockEntityRendererProvider<?, ?>> BLOCK_ENTITY_RENDERERS =
+      DeferredRegister.create(ClientRegistries.BLOCK_ENTITY_RENDERER, Constants.MOD_ID);
 
   private BlockEntityRenderer() {}
 
-  public static void register(EntityRenderersEvent.RegisterRenderers event) {
+  public static void register(BusGroup modBusGroup) {
     log.info("{} Block Entity Renderers ...", Constants.LOG_REGISTER_PREFIX);
 
-    event.registerBlockEntityRenderer(
-        ModBlocks.EASY_NPC_SPAWNER_ENTITY.get(), BaseEasyNPCSpawnerBlockEntityRenderer::new);
+    BlockEntityRendererProvider<EasyNPCSpawnerBlockEntity, EasyNPCSpawnerRenderState>
+        spawnerRendererProvider = BaseEasyNPCSpawnerBlockEntityRenderer::new;
+    BLOCK_ENTITY_RENDERERS.register(
+        ModBlocks.EASY_NPC_SPAWNER_ENTITY.getId().getPath(), () -> spawnerRendererProvider);
+    BLOCK_ENTITY_RENDERERS.register(modBusGroup);
   }
 }

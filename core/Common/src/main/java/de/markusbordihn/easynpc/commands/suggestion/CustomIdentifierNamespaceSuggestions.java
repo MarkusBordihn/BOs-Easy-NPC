@@ -25,7 +25,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import de.markusbordihn.easynpc.data.saveddata.NPCEntityData;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class CustomIdentifierNamespaceSuggestions {
 
@@ -33,7 +33,7 @@ public class CustomIdentifierNamespaceSuggestions {
 
   public static CompletableFuture<Suggestions> suggest(
       CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-    return SharedSuggestionProvider.suggest(
+    return SuggestionContext.suggest(
         NPCEntityData.get().getAllCustomIdentifierNamespaces(), builder);
   }
 }

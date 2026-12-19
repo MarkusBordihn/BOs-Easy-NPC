@@ -28,12 +28,10 @@
     CanPickUpLoot:0b,
     ConversionTime:-1,
     CustomNameVisible:1b,
-    DrownedConversionTime:-1,
     EasyNPCVersion:3,
     EntityAttribute:{
       CanBreatheUnderwater:1b
     },
-    InWaterTime:-1,
     Invulnerable:1b,
     IsBaby:0b,
     LeftHanded:0b,
@@ -68,4 +66,4 @@
     fall_distance:0.0d,
     id:"easy_npc:zombie_villager"
   }
-}
+}

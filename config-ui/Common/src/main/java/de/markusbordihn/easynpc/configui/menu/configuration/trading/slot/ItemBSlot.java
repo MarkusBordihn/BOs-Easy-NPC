@@ -28,7 +28,7 @@ public class ItemBSlot extends Slot {
   final TradingConfigurationMenu menu;
 
   public ItemBSlot(TradingConfigurationMenu menu, Container container, int index, int x, int y) {
-    super(container, index, x, y);
+    super(container, index, x, y, Slot.Section.SECOND_INPUT);
     this.menu = menu;
   }
 

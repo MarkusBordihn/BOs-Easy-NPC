@@ -102,7 +102,7 @@ public class ProjectileTestHelper {
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, BulletItem.ID);
   private static final Vec3 LISTENER_POSITION = new Vec3(1, 2, 2);
   private static final double MAXIMUM_SOUND_DISTANCE = 0.5D;
-  private static final SoundEvent CONFIGURED_RANGED_ATTACK_SOUND = SoundEvents.BLAZE_SHOOT;
+  private static final SoundEvent CONFIGURED_RANGED_ATTACK_SOUND = SoundEvents.BLAZE_SHOOT.value();
   private static final SoundEvent FALLBACK_RANGED_ATTACK_SOUND = SoundEvents.FIRECHARGE_USE;
 
   private ProjectileTestHelper() {}

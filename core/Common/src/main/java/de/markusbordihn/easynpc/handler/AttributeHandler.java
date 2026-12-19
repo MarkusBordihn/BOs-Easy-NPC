@@ -42,7 +42,6 @@ import de.markusbordihn.easynpc.entity.easynpc.data.DisplayAttributeDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.NavigationDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.ObjectiveDataCapable;
 import java.util.Arrays;
-import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -179,7 +178,7 @@ public class AttributeHandler {
       return DisplayAttributeType.DEFAULT_OPACITY;
     }
 
-    return Mth.clamp(
+    return Math.clamp(
         attributeData.getDisplayIntAttribute(DisplayAttributeType.OPACITY),
         DisplayAttributeType.MIN_OPACITY,
         DisplayAttributeType.MAX_OPACITY);
@@ -189,7 +188,7 @@ public class AttributeHandler {
     return setDisplayAttribute(
         easyNPC,
         DisplayAttributeType.OPACITY,
-        Mth.clamp(opacity, DisplayAttributeType.MIN_OPACITY, DisplayAttributeType.MAX_OPACITY));
+        Math.clamp(opacity, DisplayAttributeType.MIN_OPACITY, DisplayAttributeType.MAX_OPACITY));
   }
 
   public static boolean setEnvironmentalAttribute(

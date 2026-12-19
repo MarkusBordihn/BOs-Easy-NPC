@@ -25,7 +25,7 @@ import de.markusbordihn.easynpc.level.BaseEasyNPCSpawner;
 import java.util.Objects;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -107,7 +107,7 @@ public class EasyNPCSpawnerBlockEntity extends BlockEntity {
   }
 
   @Override
-  public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+  public CompoundTag getUpdateTag(HolderGetter.Provider provider) {
     CompoundTag compoundTag = this.saveWithoutMetadata(provider);
     compoundTag.remove("SpawnPotentials");
     return compoundTag;

@@ -20,6 +20,8 @@
 package de.markusbordihn.easynpc.data.objective;
 
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
+import java.util.function.Predicate;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 public interface ObjectiveGoalFactory {
@@ -29,6 +31,11 @@ public interface ObjectiveGoalFactory {
   }
 
   default Goal createTarget(ObjectiveDataEntry objectiveDataEntry, EasyNPC<?> easyNPC) {
+    return null;
+  }
+
+  default Predicate<LivingEntity> createTargetSelector(
+      ObjectiveDataEntry objectiveDataEntry, EasyNPC<?> easyNPC) {
     return null;
   }
 

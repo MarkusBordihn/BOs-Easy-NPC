@@ -25,6 +25,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import de.markusbordihn.easynpc.commands.Command;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.npc.NPCEntityMetadata;
 import de.markusbordihn.easynpc.data.npc.NPCRemovalReason;
 import de.markusbordihn.easynpc.data.npc.SavedNPCEntityEntry;
@@ -65,10 +66,9 @@ public class TeleportCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("teleport")
-        .requires(commandSourceStack -> true)
         .then(
             Commands.argument(NPC_UUID_ARG, UuidArgument.uuid())
-                .suggests(TeleportCommand::suggestTeleportTargets)
+                .suggests(ServerSuggestionProvider.of(TeleportCommand::suggestTeleportTargets))
                 .executes(context ->
                     teleportToNPC(
                         context.getSource(), UuidArgument.getUuid(context, NPC_UUID_ARG))));

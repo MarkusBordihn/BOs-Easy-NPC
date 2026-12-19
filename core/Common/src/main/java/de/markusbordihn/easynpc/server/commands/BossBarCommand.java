@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -34,9 +33,10 @@ import de.markusbordihn.easynpc.entity.easynpc.handlers.BossBarHandler;
 import de.markusbordihn.easynpc.handler.AttributeHandler;
 import java.util.Collection;
 import java.util.Locale;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.world.BossEvent;
 
 public class BossBarCommand extends Command {
@@ -79,8 +79,7 @@ public class BossBarCommand extends Command {
         .then(Commands.literal("info").executes(BossBarCommand::info));
 
     return Commands.literal("boss_bar")
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(npcTargetsArgument);
   }
 
@@ -122,9 +121,9 @@ public class BossBarCommand extends Command {
       String settingName, DisplayAttributeType attributeType, int minimum, int maximum) {
     return Commands.literal(settingName)
         .then(
-            Commands.argument(VALUE_ARG, IntegerArgumentType.integer(minimum, maximum))
+            Commands.argument(VALUE_ARG, IntegerArgument.integer(minimum, maximum))
                 .executes(context -> {
-                  int value = IntegerArgumentType.getInteger(context, VALUE_ARG);
+                  int value = IntegerArgument.getInteger(context, VALUE_ARG);
                   return setBossBarAttribute(
                       context, settingName, String.valueOf(value), attributeType, value);
                 }));

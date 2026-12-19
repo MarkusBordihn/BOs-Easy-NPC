@@ -537,9 +537,8 @@ public class AttackObjectiveConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    super.extractBackground(guiGraphics);
 
     if (this.attackStyleButtons.isEmpty()) {
       return;

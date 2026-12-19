@@ -19,8 +19,6 @@
 
 package de.markusbordihn.easynpc.gametest;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.api.event.EasyNPCEventRegistry;
 import de.markusbordihn.easynpc.api.event.OwnerEventListener;
 import de.markusbordihn.easynpc.api.handler.EasyNPCEntityHandler;
@@ -218,12 +216,6 @@ public class OwnerCommandTestHelper {
 
   private static int executeCommand(
       GameTestHelper helper, CommandSourceStack commandSourceStack, String command) {
-    CommandDispatcher<CommandSourceStack> commandDispatcher =
-        helper.getLevel().getServer().getCommands().getDispatcher();
-    try {
-      return commandDispatcher.execute(commandDispatcher.parse(command, commandSourceStack));
-    } catch (CommandSyntaxException e) {
-      return 0;
-    }
+    return GameTestHelpers.executeCommand(helper, commandSourceStack, command);
   }
 }

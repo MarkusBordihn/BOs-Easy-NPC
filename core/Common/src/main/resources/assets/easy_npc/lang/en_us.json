@@ -72,6 +72,7 @@
   "entity.easy_npc.zombie_villager": "Zombie Villager",
   "entity.easy_npc.zombified_piglin": "Zombified Piglin",
   "item.easy_npc.custom_data_test": "Custom Data Test Item",
+  "item.easy_npc.easy_model_entities_npc_spawn_egg": "Easy Model NPC Spawn Egg",
   "item.easy_npc.easy_npc_preset": "NPC Preset",
   "item.easy_npc.easy_npc_preset_empty": "Empty NPC Preset",
   "item.easy_npc.epic_fight_spawn_egg": "Epic Fight %s Spawn Egg",

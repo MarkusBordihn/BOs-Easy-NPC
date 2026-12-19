@@ -203,9 +203,11 @@ public class ImportPresetConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    int x = guiGraphics.mouseX();
+    int y = guiGraphics.mouseY();
+    float partialTicks = guiGraphics.partialTicks();
+    super.extractRenderState(guiGraphics);
     if (this.presetSelectionList != null) {
       this.presetSelectionList.renderSelectionList(guiGraphics, x, y, partialTicks);
     }
@@ -215,9 +217,8 @@ public class ImportPresetConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    super.extractBackground(guiGraphics);
 
     int fileListTop = this.topPos + 55;
     int fileListHeight = fileListTop + 110;
@@ -297,7 +298,7 @@ public class ImportPresetConfigurationScreen<T extends ConfigurationMenu>
     public void renderSelectionList(
         GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
       if (this.getItemCount() > 0) {
-        super.extractRenderState(guiGraphics, x, y, partialTicks);
+        super.extractRenderState(guiGraphics);
         return;
       }
 
@@ -322,12 +323,7 @@ public class ImportPresetConfigurationScreen<T extends ConfigurationMenu>
       }
 
       @Override
-      public void extractContent(
-          GuiGraphicsExtractor guiGraphics,
-          int mouseX,
-          int mouseY,
-          boolean isHovered,
-          float partialTicks) {
+      public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isHovered) {
 
         int y = this.getY();
 

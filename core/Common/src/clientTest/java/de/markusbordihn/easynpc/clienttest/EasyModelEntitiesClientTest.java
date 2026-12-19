@@ -40,11 +40,13 @@ class EasyModelEntitiesClientTest extends ClientTestBase {
   private static final int PLATFORM_Y = 100;
   private static final int VIEW_Y = PLATFORM_Y + 1;
   private static final long SETTLED_TICKS = 5;
+  private static final long MODEL_SETTLED_TICKS = 20;
   private static final Duration MODEL_RENDER_TIMEOUT = Duration.ofSeconds(10);
-  private static final double VISIBLE_CHANGE_RATIO = 0.002;
+  private static final double VISIBLE_CHANGE_RATIO = 0.005;
   private static final CompareOptions MODEL_COMPARE =
       CompareOptions.DEFAULT
           .withTolerance(8)
+          .withRegion(160, 0, 280, 360)
           .withAwaitChangedRatioAbove(VISIBLE_CHANGE_RATIO, MODEL_RENDER_TIMEOUT);
 
   private static CaptureComparison awaitVisibleChangeSince(String frameId) {
@@ -52,7 +54,18 @@ class EasyModelEntitiesClientTest extends ClientTestBase {
   }
 
   @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"wisp_lantern", "coral_drifter", "dawn_sparrow", "skybound_wanderer"})
+  @ValueSource(
+      strings = {
+        "acorn_trotter",
+        "stone_turtle",
+        "coral_drifter",
+        "dawn_sparrow",
+        "skybound_wanderer",
+        "dust_skitter",
+        "rune_cube",
+        "wisp_lantern",
+        "training_dummy"
+      })
   @DisplayName("Easy Model NPC renders its default profile and switches to the example profile")
   void exampleProfileRendersInView(String profile) {
     placeScene("viewing_platform", -3, PLATFORM_Y, -1);
@@ -63,6 +76,7 @@ class EasyModelEntitiesClientTest extends ClientTestBase {
     UUID easyModelNpc = client.spawnEntity(EASY_MODEL_NPC_TYPE, 0.5, VIEW_Y, 4.5, true);
     client.await(Until.entityPresent(Parameters.of("uuid", easyModelNpc.toString())));
     CaptureComparison defaultProfile = awaitVisibleChangeSince(emptyPlatformFrame);
+    client.await(Until.ticksElapsed(MODEL_SETTLED_TICKS));
     String defaultProfileFrame = client.retainFrame();
 
     client.runCommand(
@@ -73,6 +87,7 @@ class EasyModelEntitiesClientTest extends ClientTestBase {
             + profile
             + "\"");
     CaptureComparison switchedProfile = awaitVisibleChangeSince(defaultProfileFrame);
+    client.await(Until.ticksElapsed(MODEL_SETTLED_TICKS));
     client.saveScreenshot("easy_model_" + profile);
 
     assertTrue(

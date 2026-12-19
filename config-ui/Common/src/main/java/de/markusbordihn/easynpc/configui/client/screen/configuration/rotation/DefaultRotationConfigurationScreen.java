@@ -184,9 +184,8 @@ public class DefaultRotationConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     int labelYPosition = this.contentTopPos + 19;
     Text.drawString(guiGraphics, this.font, "X", this.contentLeftPos + 45, labelYPosition);

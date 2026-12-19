@@ -93,7 +93,15 @@ import de.markusbordihn.easynpc.configui.menu.configuration.inventory.InventoryC
 import de.markusbordihn.easynpc.configui.menu.configuration.trading.AdvancedTradingConfigurationMenu;
 import de.markusbordihn.easynpc.configui.menu.configuration.trading.BasicTradingConfigurationMenu;
 import de.markusbordihn.easynpc.configui.menu.editor.EditorMenu;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -101,197 +109,207 @@ public class ClientScreens {
 
   protected static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
 
+  private static final DeferredRegister<MenuScreens.ScreenConstructor<?, ?>> MENU_SCREENS =
+      DeferredRegister.create(ClientRegistries.MENU_SCREEN, Constants.MOD_ID);
+
   protected ClientScreens() {}
 
-  public static void registerScreens(final RegisterMenuScreensEvent event) {
+  public static void registerScreens(IEventBus modEventBus) {
     log.info("{} Client Screens ...", Constants.LOG_REGISTER_PREFIX);
 
-    event.register(
-        ModMenuTypes.ABILITIES_ATTRIBUTE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.ABILITIES_ATTRIBUTE_CONFIGURATION_MENU,
         AbilitiesAttributeConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.ACTION_DATA_EDITOR_MENU.get(),
+    register(
+        ModMenuTypes.ACTION_DATA_EDITOR_MENU,
         ActionDataEditorContainerScreen<EditorMenu>::new);
-    event.register(
-        ModMenuTypes.ACTION_DATA_ENTRY_EDITOR_MENU.get(),
+    register(
+        ModMenuTypes.ACTION_DATA_ENTRY_EDITOR_MENU,
         ActionDataEntryEditorContainerScreen<EditorMenu>::new);
-    event.register(
-        ModMenuTypes.CONDITION_DATA_EDITOR_MENU.get(),
+    register(
+        ModMenuTypes.CONDITION_DATA_EDITOR_MENU,
         ConditionDataEditorContainerScreen<EditorMenu>::new);
-    event.register(
-        ModMenuTypes.CONDITION_DATA_ENTRY_EDITOR_MENU.get(),
+    register(
+        ModMenuTypes.CONDITION_DATA_ENTRY_EDITOR_MENU,
         ConditionDataEntryEditorContainerScreen<EditorMenu>::new);
-    event.register(
-        ModMenuTypes.ADVANCED_DIALOG_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.ADVANCED_DIALOG_CONFIGURATION_MENU,
         AdvancedDialogConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.ADVANCED_POSE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.ADVANCED_POSE_CONFIGURATION_MENU,
         AdvancedPoseConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.ADVANCED_TRADING_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.ADVANCED_TRADING_CONFIGURATION_MENU,
         AdvancedTradingConfigurationContainerScreen<AdvancedTradingConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.ATTACK_OBJECTIVE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.ATTACK_OBJECTIVE_CONFIGURATION_MENU,
         AttackObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.FLEE_OBJECTIVE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.FLEE_OBJECTIVE_CONFIGURATION_MENU,
         FleeObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.BASE_ATTRIBUTE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.BASE_ATTRIBUTE_CONFIGURATION_MENU,
         BaseAttributeConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.BASIC_ACTION_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.BASIC_ACTION_CONFIGURATION_MENU,
         BasicActionConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.BASIC_DIALOG_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.BASIC_DIALOG_CONFIGURATION_MENU,
         BasicDialogConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.BASIC_OBJECTIVE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.BASIC_OBJECTIVE_CONFIGURATION_MENU,
         BasicObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.BASIC_POSE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.BASIC_POSE_CONFIGURATION_MENU,
         BasicPoseConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.BASIC_TRADING_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.BASIC_TRADING_CONFIGURATION_MENU,
         BasicTradingConfigurationContainerScreen<BasicTradingConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.BASIC_SOUND_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.BASIC_SOUND_CONFIGURATION_MENU,
         BasicSoundConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.COMBAT_ATTRIBUTE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.COMBAT_ATTRIBUTE_CONFIGURATION_MENU,
         CombatAttributeConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.PROJECTILE_ATTRIBUTE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.PROJECTILE_ATTRIBUTE_CONFIGURATION_MENU,
         ProjectileAttributeConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.BOSS_BAR_ATTRIBUTE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.BOSS_BAR_ATTRIBUTE_CONFIGURATION_MENU,
         BossBarAttributeConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.COMBAT_SOUND_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.COMBAT_SOUND_CONFIGURATION_MENU,
         CombatSoundConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.CUSTOM_EXPORT_PRESET_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.CUSTOM_EXPORT_PRESET_CONFIGURATION_MENU,
         ExportCustomPresetConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.CUSTOM_IMPORT_PRESET_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.CUSTOM_IMPORT_PRESET_CONFIGURATION_MENU,
         ImportCustomPresetConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.CUSTOM_POSE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.CUSTOM_POSE_CONFIGURATION_MENU,
         CustomPoseConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.CUSTOM_SKIN_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.CUSTOM_SKIN_CONFIGURATION_MENU,
         CustomSkinConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.CUSTOM_TRADING_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.CUSTOM_TRADING_CONFIGURATION_MENU,
         CustomTradingConfigurationContainerScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.COBBLEMON_MODEL_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.COBBLEMON_MODEL_CONFIGURATION_MENU,
         CobblemonModelConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.CUSTOM_MODEL_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.CUSTOM_MODEL_CONFIGURATION_MENU,
         CustomModelConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.EASY_MODEL_ENTITIES_MODEL_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.EASY_MODEL_ENTITIES_MODEL_CONFIGURATION_MENU,
         EasyModelEntitiesModelConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.DEFAULT_IMPORT_PRESET_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.DEFAULT_IMPORT_PRESET_CONFIGURATION_MENU,
         ImportDefaultPresetConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.DEFAULT_MODEL_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.DEFAULT_MODEL_CONFIGURATION_MENU,
         DefaultModelConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.DEFAULT_POSE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.DEFAULT_POSE_CONFIGURATION_MENU,
         DefaultPoseConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.DEFAULT_POSITION_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.DEFAULT_POSITION_CONFIGURATION_MENU,
         DefaultPositionConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.DEFAULT_ROTATION_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.DEFAULT_ROTATION_CONFIGURATION_MENU,
         DefaultRotationConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.DEFAULT_SKIN_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.DEFAULT_SKIN_CONFIGURATION_MENU,
         DefaultSkinConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.DIALOG_ACTION_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.DIALOG_ACTION_CONFIGURATION_MENU,
         DialogActionConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.DIALOG_BUTTON_EDITOR_MENU.get(), DialogButtonEditorScreen<EditorMenu>::new);
-    event.register(
-        ModMenuTypes.DIALOG_OPTIONS_EDITOR_MENU.get(), DialogOptionsEditorScreen<EditorMenu>::new);
-    event.register(ModMenuTypes.DIALOG_EDITOR_MENU.get(), DialogEditorScreen<EditorMenu>::new);
-    event.register(
-        ModMenuTypes.DIALOG_TEXT_EDITOR_MENU.get(), DialogTextEditorScreen<EditorMenu>::new);
-    event.register(
-        ModMenuTypes.DISPLAY_ATTRIBUTE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.DIALOG_BUTTON_EDITOR_MENU, DialogButtonEditorScreen<EditorMenu>::new);
+    register(
+        ModMenuTypes.DIALOG_OPTIONS_EDITOR_MENU, DialogOptionsEditorScreen<EditorMenu>::new);
+    register(ModMenuTypes.DIALOG_EDITOR_MENU, DialogEditorScreen<EditorMenu>::new);
+    register(
+        ModMenuTypes.DIALOG_TEXT_EDITOR_MENU, DialogTextEditorScreen<EditorMenu>::new);
+    register(
+        ModMenuTypes.DISPLAY_ATTRIBUTE_CONFIGURATION_MENU,
         DisplayAttributeConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.DISTANCE_ACTION_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.DISTANCE_ACTION_CONFIGURATION_MENU,
         DistanceActionConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.INTERACTION_SOUND_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.INTERACTION_SOUND_CONFIGURATION_MENU,
         InteractionSoundConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.TRADE_SOUND_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.TRADE_SOUND_CONFIGURATION_MENU,
         TradeSoundConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.INTERVAL_ACTION_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.INTERVAL_ACTION_CONFIGURATION_MENU,
         IntervalActionConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.EQUIPMENT_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.EQUIPMENT_CONFIGURATION_MENU,
         EquipmentConfigurationContainerScreen<EquipmentConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.INVENTORY_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.INVENTORY_CONFIGURATION_MENU,
         InventoryConfigurationContainerScreen<InventoryConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.FOLLOW_OBJECTIVE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.FOLLOW_OBJECTIVE_CONFIGURATION_MENU,
         FollowObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.LOCAL_IMPORT_PRESET_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.LOCAL_IMPORT_PRESET_CONFIGURATION_MENU,
         ImportLocalPresetConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.LOCAL_EXPORT_PRESET_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.LOCAL_EXPORT_PRESET_CONFIGURATION_MENU,
         ExportLocalPresetConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.LOOK_OBJECTIVE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.LOOK_OBJECTIVE_CONFIGURATION_MENU,
         LookObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.MAIN_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.MAIN_CONFIGURATION_MENU,
         MainConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.NONE_DIALOG_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.NONE_DIALOG_CONFIGURATION_MENU,
         NoneDialogConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.ADVANCED_SKIN_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.ADVANCED_SKIN_CONFIGURATION_MENU,
         AdvancedSkinConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.NONE_TRADING_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.NONE_TRADING_CONFIGURATION_MENU,
         NoneTradingConfigurationContainerScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.PLAYER_SKIN_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.PLAYER_SKIN_CONFIGURATION_MENU,
         PlayerSkinConfigurationScreen<ConfigurationMenu>::new);
-    event.register(ModMenuTypes.PRESET_BROWSER_MENU.get(), PresetBrowserScreen::new);
-    event.register(
-        ModMenuTypes.SCALING_CONFIGURATION_MENU.get(),
+    register(ModMenuTypes.PRESET_BROWSER_MENU, PresetBrowserScreen::new);
+    register(
+        ModMenuTypes.SCALING_CONFIGURATION_MENU,
         ScalingConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.URL_SKIN_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.URL_SKIN_CONFIGURATION_MENU,
         UrlSkinConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.WORLD_EXPORT_PRESET_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.WORLD_EXPORT_PRESET_CONFIGURATION_MENU,
         ExportWorldPresetConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.WORLD_IMPORT_PRESET_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.WORLD_IMPORT_PRESET_CONFIGURATION_MENU,
         ImportWorldPresetConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.YES_NO_DIALOG_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.YES_NO_DIALOG_CONFIGURATION_MENU,
         YesNoDialogConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.MISC_ATTRIBUTE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.MISC_ATTRIBUTE_CONFIGURATION_MENU,
         MiscAttributeConfigurationScreen<ConfigurationMenu>::new);
-    event.register(
-        ModMenuTypes.TARGET_OBJECTIVE_CONFIGURATION_MENU.get(),
+    register(
+        ModMenuTypes.TARGET_OBJECTIVE_CONFIGURATION_MENU,
         TargetObjectiveConfigurationScreen<ConfigurationMenu>::new);
-    event.register(ModMenuTypes.FACTION_EDITOR_MENU.get(), FactionEditorScreen<EditorMenu>::new);
-    event.register(ModMenuTypes.FACTIONS_EDITOR_MENU.get(), FactionsEditorScreen<EditorMenu>::new);
+    register(ModMenuTypes.FACTION_EDITOR_MENU, FactionEditorScreen<EditorMenu>::new);
+    register(ModMenuTypes.FACTIONS_EDITOR_MENU, FactionsEditorScreen<EditorMenu>::new);
+    MENU_SCREENS.register(modEventBus);
+  }
+
+  private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+      DeferredHolder<MenuType<?>, ? extends MenuType<? extends M>> menuType,
+      MenuScreens.ScreenConstructor<M, U> screenConstructor) {
+    MENU_SCREENS.register(menuType.getId().getPath(), () -> screenConstructor);
   }
 }

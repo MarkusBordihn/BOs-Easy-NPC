@@ -19,13 +19,11 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.commands.arguments.StateArgument;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.commands.suggestion.StateSuggestions;
 import de.markusbordihn.easynpc.data.state.StateDataSet;
 import de.markusbordihn.easynpc.data.state.StateEntry;
@@ -33,10 +31,13 @@ import de.markusbordihn.easynpc.data.state.StateOperation;
 import de.markusbordihn.easynpc.data.state.StateValueType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.StateDataCapable;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.permissions.Permissions;
 
 public class StateCommand extends Command {
 
@@ -47,8 +48,7 @@ public class StateCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("state")
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(Commands.literal("get").then(stateArgument(StateCommand::getState)))
         .then(
             Commands.literal("list")
@@ -69,7 +69,7 @@ public class StateCommand extends Command {
     return Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
         .then(
             Commands.argument(STATE_ARG, StateArgument.state())
-                .suggests(StateSuggestions::suggest)
+                .suggests(ServerSuggestionProvider.of(StateSuggestions::suggest))
                 .executes(context ->
                     stateAction.apply(
                         context.getSource(),
@@ -81,19 +81,19 @@ public class StateCommand extends Command {
     return Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
         .then(
             Commands.argument(STATE_ARG, StateArgument.state())
-                .suggests(StateSuggestions::suggest)
+                .suggests(ServerSuggestionProvider.of(StateSuggestions::suggest))
                 .then(
-                    Commands.argument(VALUE_ARG, IntegerArgumentType.integer())
+                    Commands.argument(VALUE_ARG, IntegerArgument.integer())
                         .executes(context ->
                             setState(
                                 context.getSource(),
                                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
                                 StateArgument.getStateId(context, STATE_ARG),
-                                StateEntry.of(IntegerArgumentType.getInteger(context, VALUE_ARG)))))
+                                StateEntry.of(IntegerArgument.getInteger(context, VALUE_ARG)))))
                 .then(
                     Commands.literal("text")
                         .then(
-                            Commands.argument(VALUE_ARG, StringArgumentType.string())
+                            Commands.argument(VALUE_ARG, StringArgument.string())
                                 .executes(context ->
                                     setState(
                                         context.getSource(),
@@ -101,11 +101,11 @@ public class StateCommand extends Command {
                                             context, NPC_TARGET_ARG),
                                         StateArgument.getStateId(context, STATE_ARG),
                                         StateEntry.of(
-                                            StringArgumentType.getString(context, VALUE_ARG))))))
+                                            StringArgument.getString(context, VALUE_ARG))))))
                 .then(
                     Commands.literal("flag")
                         .then(
-                            Commands.argument(VALUE_ARG, BoolArgumentType.bool())
+                            Commands.argument(VALUE_ARG, BooleanArgument.bool())
                                 .executes(context ->
                                     setState(
                                         context.getSource(),
@@ -113,14 +113,14 @@ public class StateCommand extends Command {
                                             context, NPC_TARGET_ARG),
                                         StateArgument.getStateId(context, STATE_ARG),
                                         StateEntry.of(
-                                            BoolArgumentType.getBool(context, VALUE_ARG)))))));
+                                            BooleanArgument.getBool(context, VALUE_ARG)))))));
   }
 
   private static ArgumentBuilder<CommandSourceStack, ?> changeArgument(int signum) {
     return Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
         .then(
             Commands.argument(STATE_ARG, StateArgument.state())
-                .suggests(StateSuggestions::suggest)
+                .suggests(ServerSuggestionProvider.of(StateSuggestions::suggest))
                 .executes(context ->
                     changeState(
                         context.getSource(),
@@ -128,13 +128,13 @@ public class StateCommand extends Command {
                         StateArgument.getStateId(context, STATE_ARG),
                         signum))
                 .then(
-                    Commands.argument(AMOUNT_ARG, IntegerArgumentType.integer(1))
+                    Commands.argument(AMOUNT_ARG, IntegerArgument.integer(1))
                         .executes(context ->
                             changeState(
                                 context.getSource(),
                                 EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG),
                                 StateArgument.getStateId(context, STATE_ARG),
-                                signum * IntegerArgumentType.getInteger(context, AMOUNT_ARG)))));
+                                signum * IntegerArgument.getInteger(context, AMOUNT_ARG)))));
   }
 
   private static int getState(CommandSourceStack context, EasyNPC<?> easyNPC, Identifier stateId) {
@@ -145,11 +145,11 @@ public class StateCommand extends Command {
 
     StateEntry stateEntry = stateData.getState(stateId);
     if (stateEntry == null) {
-      return sendSuccessMessage(context, "State " + stateId + " is not set for " + easyNPC);
+      return sendSuccessMessage(context, "State " + stateId + " is not set for " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "State " + stateId + " of " + easyNPC + " is " + describe(stateEntry));
+        context, "State " + stateId + " of " + nameOf(easyNPC) + " is " + describe(stateEntry));
   }
 
   private static int listStates(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -160,12 +160,12 @@ public class StateCommand extends Command {
 
     StateDataSet stateDataSet = stateData.getStateDataSet();
     if (stateDataSet == null || stateDataSet.isEmpty()) {
-      return sendSuccessMessage(context, "No states are set for " + easyNPC);
+      return sendSuccessMessage(context, "No states are set for " + nameOf(easyNPC));
     }
 
     StringBuilder message =
         new StringBuilder("States of ")
-            .append(easyNPC)
+            .append(nameOf(easyNPC))
             .append(" (")
             .append(easyNPC.getEntityUUID())
             .append("):");
@@ -193,7 +193,7 @@ public class StateCommand extends Command {
 
     stateData.setState(stateId, stateEntry);
     return sendSuccessMessage(
-        context, "Set state " + stateId + " of " + easyNPC + " to " + describe(stateEntry));
+        context, "Set state " + stateId + " of " + nameOf(easyNPC) + " to " + describe(stateEntry));
   }
 
   private static int changeState(
@@ -208,7 +208,12 @@ public class StateCommand extends Command {
         StateOperation.INCREASE.apply(stateData.getState(stateId), String.valueOf(amount)));
     return sendSuccessMessage(
         context,
-        "Changed state " + stateId + " of " + easyNPC + " to " + stateData.getStateNumber(stateId));
+        "Changed state "
+            + stateId
+            + " of "
+            + nameOf(easyNPC)
+            + " to "
+            + stateData.getStateNumber(stateId));
   }
 
   private static int toggleState(
@@ -221,7 +226,12 @@ public class StateCommand extends Command {
     stateData.setState(stateId, !stateData.getStateFlag(stateId));
     return sendSuccessMessage(
         context,
-        "Toggled state " + stateId + " of " + easyNPC + " to " + stateData.getStateFlag(stateId));
+        "Toggled state "
+            + stateId
+            + " of "
+            + nameOf(easyNPC)
+            + " to "
+            + stateData.getStateFlag(stateId));
   }
 
   private static int removeState(
@@ -232,7 +242,7 @@ public class StateCommand extends Command {
     }
 
     stateData.removeState(stateId);
-    return sendSuccessMessage(context, "Removed state " + stateId + " from " + easyNPC);
+    return sendSuccessMessage(context, "Removed state " + stateId + " from " + nameOf(easyNPC));
   }
 
   private static String describe(StateEntry stateEntry) {
@@ -247,7 +257,7 @@ public class StateCommand extends Command {
 
     StateDataCapable<?> stateData = easyNPC.getEasyNPCStateData();
     if (stateData == null) {
-      sendFailureMessage(context, easyNPC + " does not support states");
+      sendFailureMessage(context, nameOf(easyNPC) + " does not support states");
     }
 
     return stateData;

@@ -19,8 +19,6 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import de.markusbordihn.easynpc.commands.Command;
@@ -30,9 +28,11 @@ import de.markusbordihn.easynpc.data.display.DisplayAttributeType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.handler.AttributeHandler;
 import java.util.Collection;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.world.entity.LivingEntity;
 
 public class AttributeCommand extends Command {
@@ -48,32 +48,31 @@ public class AttributeCommand extends Command {
             .then(
                 Commands.argument(
                         VALUE_ARG,
-                        IntegerArgumentType.integer(
+                        IntegerArgument.integer(
                             DisplayAttributeType.MIN_LIGHT_LEVEL,
                             DisplayAttributeType.MAX_LIGHT_LEVEL))
                     .executes(context ->
                         setLightLevel(
                             context.getSource(),
                             EasyNPCArgument.getEntitiesWithAccess(context, NPC_TARGETS_ARG),
-                            IntegerArgumentType.getInteger(context, VALUE_ARG)))));
+                            IntegerArgument.getInteger(context, VALUE_ARG)))));
 
     for (BaseAttributeType baseAttributeType : BaseAttributeType.values()) {
       npcTargetsArgument.then(
           Commands.literal(baseAttributeType.getAttributeName())
               .then(
                   // AttributeFix on Fabric changes the ranges on server start, after command setup.
-                  Commands.argument(VALUE_ARG, DoubleArgumentType.doubleArg())
+                  Commands.argument(VALUE_ARG, DoubleArgument.doubleArg())
                       .executes(context ->
                           setBaseAttribute(
                               context.getSource(),
                               EasyNPCArgument.getEntitiesWithAccess(context, NPC_TARGETS_ARG),
                               baseAttributeType,
-                              DoubleArgumentType.getDouble(context, VALUE_ARG)))));
+                              DoubleArgument.getDouble(context, VALUE_ARG)))));
     }
 
     return Commands.literal("attribute")
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(npcTargetsArgument);
   }
 

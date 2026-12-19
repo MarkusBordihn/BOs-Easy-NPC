@@ -19,25 +19,26 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.suggestion.CustomIdentifierNamespaceSuggestions;
 import de.markusbordihn.easynpc.commands.suggestion.CustomIdentifierSuggestions;
 import de.markusbordihn.easynpc.commands.suggestion.DimensionSuggestions;
 import de.markusbordihn.easynpc.commands.suggestion.NPCEntityTypeSuggestions;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.npc.NPCEntityMetadata;
 import de.markusbordihn.easynpc.data.saveddata.NPCEntityData;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 
 public class ListCommand extends Command {
 
@@ -51,8 +52,7 @@ public class ListCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("list")
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .executes(context -> listAllNPCs(context.getSource()))
         .then(
             Commands.literal("owner")
@@ -69,7 +69,7 @@ public class ListCommand extends Command {
             Commands.literal("type")
                 .then(
                     Commands.argument(ENTITY_TYPE_ARG, IdentifierArgument.id())
-                        .suggests(NPCEntityTypeSuggestions::suggest)
+                        .suggests(ServerSuggestionProvider.of(NPCEntityTypeSuggestions::suggest))
                         .executes(context ->
                             listNPCsByType(
                                 context.getSource(),
@@ -78,7 +78,7 @@ public class ListCommand extends Command {
             Commands.literal("dimension")
                 .then(
                     Commands.argument(DIMENSION_ARG, IdentifierArgument.id())
-                        .suggests(DimensionSuggestions::suggest)
+                        .suggests(ServerSuggestionProvider.of(DimensionSuggestions::suggest))
                         .executes(context ->
                             listNPCsByDimension(
                                 context.getSource(),
@@ -87,7 +87,7 @@ public class ListCommand extends Command {
             Commands.literal("identifier")
                 .then(
                     Commands.argument(CUSTOM_IDENTIFIER_ARG, IdentifierArgument.id())
-                        .suggests(CustomIdentifierSuggestions::suggest)
+                        .suggests(ServerSuggestionProvider.of(CustomIdentifierSuggestions::suggest))
                         .executes(context ->
                             listNPCsByCustomIdentifier(
                                 context.getSource(),
@@ -95,12 +95,12 @@ public class ListCommand extends Command {
         .then(
             Commands.literal("namespace")
                 .then(
-                    Commands.argument(NAMESPACE_ARG, StringArgumentType.word())
-                        .suggests(CustomIdentifierNamespaceSuggestions::suggest)
+                    Commands.argument(NAMESPACE_ARG, StringArgument.word())
+                        .suggests(ServerSuggestionProvider.of(CustomIdentifierNamespaceSuggestions::suggest))
                         .executes(context ->
                             listNPCsByNamespace(
                                 context.getSource(),
-                                StringArgumentType.getString(context, NAMESPACE_ARG)))));
+                                StringArgument.getString(context, NAMESPACE_ARG)))));
   }
 
   private static int listAllNPCs(CommandSourceStack context) {

@@ -26,7 +26,7 @@ import de.markusbordihn.easynpc.compat.IntegrationRegistry;
 import de.markusbordihn.easynpc.compat.cobblemon.CobblemonSpeciesManager;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class RenderModelSuggestions {
 
@@ -34,7 +34,7 @@ public class RenderModelSuggestions {
 
   public static CompletableFuture<Suggestions> suggest(
       CommandContext<CommandSourceStack> context, SuggestionsBuilder suggestionsBuilder) {
-    return SharedSuggestionProvider.suggest(
+    return SuggestionContext.suggest(
         IntegrationRegistry.getModels(CobblemonSpeciesManager.INTEGRATION_ID).stream(),
         suggestionsBuilder);
   }

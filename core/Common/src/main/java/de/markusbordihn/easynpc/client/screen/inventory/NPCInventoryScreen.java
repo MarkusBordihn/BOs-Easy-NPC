@@ -59,9 +59,8 @@ public class NPCInventoryScreen extends AbstractContainerScreen<NPCInventoryMenu
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-    super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    super.extractBackground(guiGraphics);
     int npcSlotsHeight = TEXTURE_HEADER_HEIGHT + this.rowCount * SLOT_SIZE;
     Graphics.blit(
         guiGraphics,

@@ -20,6 +20,7 @@
 package de.markusbordihn.easynpc.configui.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.client.screen.components.CloseButton;
 import de.markusbordihn.easynpc.configui.data.screen.AdditionalScreenData;
@@ -102,6 +103,8 @@ public class ContainerScreen<T extends ConfigUIMenu> extends AbstractContainerSc
     this.leftPos = (this.width - this.imageWidth) / 2;
     this.rightPos = this.leftPos + this.imageWidth;
     this.bottomPos = this.topPos + this.imageHeight;
+    // Minecraft 26.4 AbstractContainerScreen#init creates the slot widgets at the centered topPos.
+    this.updateSlotWidgets();
 
     // MouseHandler#releaseMouse only centers the cursor while the window is active.
     if (formerMouseX > 0 && formerMouseY > 0 && this.minecraftInstance.isWindowActive()) {
@@ -119,23 +122,25 @@ public class ContainerScreen<T extends ConfigUIMenu> extends AbstractContainerSc
 
   @Override
   public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
+    Window window = Minecraft.getInstance().getWindow();
     setFormerMousePosition(
-        Minecraft.getInstance().mouseHandler.xpos(), Minecraft.getInstance().mouseHandler.ypos());
+        mouseButtonEvent.x() * window.getScreenWidth() / window.getGuiScaledWidth(),
+        mouseButtonEvent.y() * window.getScreenHeight() / window.getGuiScaledHeight());
     return super.mouseClicked(mouseButtonEvent, doubleClick);
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    int x = guiGraphics.mouseX();
+    int y = guiGraphics.mouseY();
+    super.extractRenderState(guiGraphics);
     this.xMouse = x;
     this.yMouse = y;
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    super.extractBackground(guiGraphics);
     this.renderDefaultScreenBg(guiGraphics, this.leftPos, this.topPos, this.compactMode);
   }
 

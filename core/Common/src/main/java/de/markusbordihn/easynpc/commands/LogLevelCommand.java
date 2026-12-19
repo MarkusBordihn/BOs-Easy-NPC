@@ -19,15 +19,16 @@
 
 package de.markusbordihn.easynpc.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.debug.DebugManager;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 
@@ -42,15 +43,15 @@ public class LogLevelCommand extends Command {
   public static ArgumentBuilder<CommandSourceStack, ?> register(String loggerName, String modName) {
     return Commands.literal("loglevel")
         .then(
-            Commands.argument(LEVEL_ARG, StringArgumentType.word())
-                .suggests((context, builder) ->
-                    SharedSuggestionProvider.suggest(LOG_LEVEL_NAMES, builder))
+            Commands.argument(LEVEL_ARG, StringArgument.word())
+                .suggests(ServerSuggestionProvider.of((context, builder) ->
+                    SuggestionContext.suggest(LOG_LEVEL_NAMES, builder)))
                 .executes(context ->
                     setLogLevel(
                         context.getSource(),
                         loggerName,
                         modName,
-                        StringArgumentType.getString(context, LEVEL_ARG))));
+                        StringArgument.getString(context, LEVEL_ARG))));
   }
 
   private static int setLogLevel(

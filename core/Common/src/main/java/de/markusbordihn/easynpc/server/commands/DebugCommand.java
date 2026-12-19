@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.commands.Command;
@@ -38,10 +37,11 @@ import de.markusbordihn.easynpc.entity.easynpc.data.ModelDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.SkinDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.VariantDataCapable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.EntityDimensions;
 
 public class DebugCommand extends Command {
@@ -50,8 +50,7 @@ public class DebugCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("debug")
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(
             Commands.literal("npc")
                 .then(
@@ -64,11 +63,11 @@ public class DebugCommand extends Command {
             Commands.literal("core")
                 .then(LogLevelCommand.register(Constants.LOG_NAME, Constants.MOD_NAME))
                 .then(
-                    Commands.argument(ENABLE_ARG, BoolArgumentType.bool())
+                    Commands.argument(ENABLE_ARG, BooleanArgument.bool())
                         .executes(context ->
                             setDebug(
                                 context.getSource(),
-                                BoolArgumentType.getBool(context, ENABLE_ARG)))))
+                                BooleanArgument.getBool(context, ENABLE_ARG)))))
         .then(
             Commands.literal("stats")
                 .then(

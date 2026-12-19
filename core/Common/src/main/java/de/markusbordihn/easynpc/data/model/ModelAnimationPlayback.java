@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.data.model;
 
-import net.minecraft.util.Mth;
 
 public record ModelAnimationPlayback(
     ModelAnimationPlaybackMode mode, int repeatCount, float durationTicks, float speed) {
@@ -41,7 +40,7 @@ public record ModelAnimationPlayback(
     if (!Float.isFinite(durationTicks) || durationTicks < UNLIMITED_DURATION_TICKS) {
       durationTicks = UNLIMITED_DURATION_TICKS;
     }
-    speed = Float.isFinite(speed) ? Mth.clamp(speed, MIN_SPEED, MAX_SPEED) : DEFAULT_SPEED;
+    speed = Float.isFinite(speed) ? Math.clamp(speed, MIN_SPEED, MAX_SPEED) : DEFAULT_SPEED;
   }
 
   public ModelAnimationPlayback(

@@ -52,8 +52,29 @@ public final class ModGameTests {
         "look_at_target_goal_faces_target",
         () -> OutOfCombatGoalTest::testLookAtTargetGoalFacesTarget);
     TEST_FUNCTIONS.register(
-        "move_back_to_home_goal_waits_before_retry",
-        () -> OutOfCombatGoalTest::testMoveBackToHomeGoalWaitsBeforeRetry);
+        "move_back_to_home_goal_waits_for_idle_time",
+        () -> OutOfCombatGoalTest::testMoveBackToHomeGoalWaitsForIdleTime);
+    TEST_FUNCTIONS.register(
+        "follow_goal_waits_between_stop_and_resume_distance",
+        () -> OutOfCombatGoalTest::testFollowGoalWaitsBetweenStopAndResumeDistance);
+    TEST_FUNCTIONS.register(
+        "follow_goal_waits_while_target_is_unreachable",
+        () -> OutOfCombatGoalTest::testFollowGoalWaitsWhileTargetIsUnreachable);
+    TEST_FUNCTIONS.register(
+        "follower_climbs_step_after_jump_is_enabled_again",
+        () -> OutOfCombatGoalTest::testFollowerClimbsStepAfterJumpIsEnabledAgain);
+    TEST_FUNCTIONS.register(
+        "move_back_to_home_ignores_height_only_with_hover_height",
+        () -> OutOfCombatGoalTest::testMoveBackToHomeIgnoresHeightOnlyWithHoverHeight);
+    TEST_FUNCTIONS.register(
+        "walking_move_control_turns_in_small_steps",
+        () -> OutOfCombatGoalTest::testWalkingMoveControlTurnsInSmallSteps);
+    TEST_FUNCTIONS.register(
+        "follow_goal_ends_when_another_target_is_closer",
+        () -> OutOfCombatGoalTest::testFollowGoalEndsWhenAnotherTargetIsCloser);
+    TEST_FUNCTIONS.register(
+        "jumping_npc_keeps_jumping_towards_its_target",
+        () -> OutOfCombatGoalTest::testJumpingNPCKeepsJumpingTowardsItsTarget);
     TEST_FUNCTIONS.register(
         "jump_move_control_follows_wanted_position",
         () -> OutOfCombatGoalTest::testJumpMoveControlFollowsWantedPosition);
@@ -84,6 +105,30 @@ public final class ModGameTests {
     TEST_FUNCTIONS.register(
         "no_gravity_is_cleared_on_preset_import",
         () -> EnvironmentalAttributeTest::testNoGravityIsClearedOnPresetImport);
+    TEST_FUNCTIONS.register(
+        "floating_npc_stays_calm_at_the_surface",
+        () -> EnvironmentalAttributeTest::testFloatingNPCStaysCalmAtTheSurface);
+    TEST_FUNCTIONS.register(
+        "npc_without_float_stays_calm_at_the_surface",
+        () -> EnvironmentalAttributeTest::testNPCWithoutFloatStaysCalmAtTheSurface);
+    TEST_FUNCTIONS.register(
+        "floating_aquatic_npc_stays_calm_at_the_surface",
+        () -> EnvironmentalAttributeTest::testFloatingAquaticNPCStaysCalmAtTheSurface);
+    TEST_FUNCTIONS.register(
+        "floating_npc_reaches_the_shore",
+        () -> EnvironmentalAttributeTest::testFloatingNPCReachesTheShore);
+    TEST_FUNCTIONS.register(
+        "npc_without_float_reaches_the_shore",
+        () -> EnvironmentalAttributeTest::testNPCWithoutFloatReachesTheShore);
+    TEST_FUNCTIONS.register(
+        "floating_aquatic_npc_follows_through_water",
+        () -> EnvironmentalAttributeTest::testFloatingAquaticNPCFollowsThroughWater);
+    TEST_FUNCTIONS.register(
+        "floating_aquatic_npc_stays_off_lily_pads",
+        () -> EnvironmentalAttributeTest::testFloatingAquaticNPCStaysOffLilyPads);
+    TEST_FUNCTIONS.register(
+        "aquatic_npc_above_float_level_sinks_and_finds_path",
+        () -> EnvironmentalAttributeTest::testAquaticNPCAboveFloatLevelSinksAndFindsPath);
 
     TEST_FUNCTIONS.register(
         "normal_player_teleport_with_gamemaster_allow_list",
@@ -460,6 +505,9 @@ public final class ModGameTests {
     TEST_FUNCTIONS.register(
         "distance_actions_trigger_again_after_leaving",
         () -> DistanceActionTest::testDistanceActionsTriggerAgainAfterLeaving);
+    TEST_FUNCTIONS.register(
+        "distance_actions_trigger_again_while_others_stay",
+        () -> DistanceActionTest::testDistanceActionsTriggerAgainWhileOthersStay);
 
     TEST_FUNCTIONS.register(
         "navigation_type_changes_the_navigation",
@@ -467,6 +515,9 @@ public final class ModGameTests {
     TEST_FUNCTIONS.register(
         "navigation_is_only_refreshed_on_change",
         () -> NavigationTypeTest::testNavigationIsOnlyRefreshedOnChange);
+    TEST_FUNCTIONS.register(
+        "home_command_keeps_negative_block_position",
+        () -> NavigationTypeTest::testHomeCommandKeepsNegativeBlockPosition);
     TEST_FUNCTIONS.register(
         "gravity_is_restored_after_flying",
         () -> NavigationTypeTest::testGravityIsRestoredAfterFlying);
@@ -921,6 +972,12 @@ public final class ModGameTests {
         "integration_lists_example_profiles",
         () -> EasyModelEntitiesTest::testIntegrationListsExampleProfiles);
     TEST_FUNCTIONS.register(
+        "example_profiles_cover_every_body_type",
+        () -> EasyModelEntitiesTest::testExampleProfilesCoverEveryBodyType);
+    TEST_FUNCTIONS.register(
+        "spawn_egg_has_its_own_name",
+        () -> EasyModelEntitiesTest::testSpawnEggHasItsOwnName);
+    TEST_FUNCTIONS.register(
         "default_profile_defines_the_n_p_c",
         () -> EasyModelEntitiesTest::testDefaultProfileDefinesTheNPC);
     TEST_FUNCTIONS.register(
@@ -1083,6 +1140,9 @@ public final class ModGameTests {
         () -> ModelRootCommandTest::testScaleCommandOnModelPartSetsCustomPose);
 
     TEST_FUNCTIONS.register("name_clear_hides_name", () -> NameCommandTest::testNameClearHidesName);
+    TEST_FUNCTIONS.register(
+        "name_color_keeps_visibility",
+        () -> NameCommandTest::testNameColorKeepsVisibility);
 
     TEST_FUNCTIONS.register(
         "unchanged_reload_writes_no_file",
@@ -1185,7 +1245,24 @@ public final class ModGameTests {
         () -> ObjectiveApiTest::testExplicitPriorityReachesGoalSelector);
 
     TEST_FUNCTIONS.register(
+        "attack_target_follows_attack_objectives",
+        () -> ObjectiveApiTest::testAttackTargetFollowsAttackObjectives);
+
+    TEST_FUNCTIONS.register(
         "melee_attack_uses_attack_speed", () -> ObjectiveApiTest::testMeleeAttackUsesAttackSpeed);
+    TEST_FUNCTIONS.register(
+        "melee_attack_reaches_target_in_next_block",
+        () -> ObjectiveApiTest::testMeleeAttackReachesTargetInNextBlock);
+    TEST_FUNCTIONS.register(
+        "melee_attack_reaches_target_in_water",
+        () -> ObjectiveApiTest::testMeleeAttackReachesTargetInWater);
+
+    TEST_FUNCTIONS.register(
+        "addon_data_is_exported_with_the_preset",
+        () -> AddonDataTest::testAddonDataIsExportedWithThePreset);
+    TEST_FUNCTIONS.register(
+        "addon_items_are_not_copied_with_the_inventory_contents",
+        () -> AddonDataTest::testAddonItemsAreNotCopiedWithTheInventoryContents);
 
     TEST_FUNCTIONS.register(
         "respawn_command_replaces_n_p_c",

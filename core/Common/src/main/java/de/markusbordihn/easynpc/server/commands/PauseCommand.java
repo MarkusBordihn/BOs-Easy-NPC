@@ -19,16 +19,16 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.api.handler.EasyNPCPauseHandler;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import java.util.Collection;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.commands.arguments.BooleanArgument;
 
 public class PauseCommand extends Command {
 
@@ -36,16 +36,15 @@ public class PauseCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("pause")
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(
             Commands.literal("all")
                 .then(
-                    Commands.argument(ENABLE_ARG, BoolArgumentType.bool())
+                    Commands.argument(ENABLE_ARG, BooleanArgument.bool())
                         .executes(context ->
                             pauseAll(
                                 context.getSource(),
-                                BoolArgumentType.getBool(context, ENABLE_ARG)))))
+                                BooleanArgument.getBool(context, ENABLE_ARG)))))
         .then(
             Commands.argument(NPC_TARGETS_ARG, EasyNPCArgument.npc())
                 .executes(context ->
@@ -54,12 +53,12 @@ public class PauseCommand extends Command {
                         EasyNPCArgument.getEntitiesWithAccess(context, NPC_TARGETS_ARG),
                         true))
                 .then(
-                    Commands.argument(ENABLE_ARG, BoolArgumentType.bool())
+                    Commands.argument(ENABLE_ARG, BooleanArgument.bool())
                         .executes(context ->
                             pause(
                                 context.getSource(),
                                 EasyNPCArgument.getEntitiesWithAccess(context, NPC_TARGETS_ARG),
-                                BoolArgumentType.getBool(context, ENABLE_ARG)))));
+                                BooleanArgument.getBool(context, ENABLE_ARG)))));
   }
 
   private static int pause(

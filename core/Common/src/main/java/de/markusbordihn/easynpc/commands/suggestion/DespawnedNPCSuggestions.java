@@ -31,7 +31,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.server.level.ServerPlayer;
 
 public class DespawnedNPCSuggestions {
@@ -55,7 +55,7 @@ public class DespawnedNPCSuggestions {
             })
             .map(UUID::toString);
 
-    return SharedSuggestionProvider.suggest(uuids, builder);
+    return SuggestionContext.suggest(uuids, builder);
   }
 
   public static CompletableFuture<Suggestions> suggestRevivable(
@@ -74,7 +74,7 @@ public class DespawnedNPCSuggestions {
                     .orElse(false))
             .map(UUID::toString);
 
-    return SharedSuggestionProvider.suggest(uuids, builder);
+    return SuggestionContext.suggest(uuids, builder);
   }
 
   private static boolean canAccess(ServerPlayer serverPlayer, NPCEntityMetadata metadata) {

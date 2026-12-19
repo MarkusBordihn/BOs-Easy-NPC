@@ -153,9 +153,10 @@ public abstract class ModelSelectionConfigurationScreen<T extends ConfigurationM
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    int x = guiGraphics.mouseX();
+    int y = guiGraphics.mouseY();
+    super.extractRenderState(guiGraphics);
 
     this.renderDescriptionText(guiGraphics, this.contentLeftPos + 5, this.contentTopPos + 20);
     for (int line = 0; line < this.noteTextComponents.size(); line++) {
@@ -177,7 +178,7 @@ public abstract class ModelSelectionConfigurationScreen<T extends ConfigurationM
     for (int position = 0; position < this.visibleEntries.size(); position++) {
       Button entryButton = this.entryButtons.get(position);
       entryButton.active = !this.isSelectedEntry(this.visibleEntries.get(position));
-      entryButton.extractRenderState(guiGraphics, x, y, partialTicks);
+      entryButton.extractRenderState(guiGraphics);
     }
     for (int position = 0; position < this.visibleEntries.size(); position++) {
       this.renderEntry(guiGraphics, position, this.visibleEntries.get(position), x, y);
@@ -193,9 +194,8 @@ public abstract class ModelSelectionConfigurationScreen<T extends ConfigurationM
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    super.extractBackground(guiGraphics);
     guiGraphics.fill(
         this.contentLeftPos,
         this.contentTopPos + 104,

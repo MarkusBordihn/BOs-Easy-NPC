@@ -19,18 +19,19 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.api.handler.EasyNPCEntityHandler;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.npc.NPCRemovalReason;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class DespawnCommand extends Command {
 
@@ -40,7 +41,6 @@ public class DespawnCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("despawn")
-        .requires(commandSourceStack -> true)
         .then(
             Commands.argument(NPC_TARGETS_ARG, EasyNPCArgument.npc())
                 .executes(context ->
@@ -49,18 +49,18 @@ public class DespawnCommand extends Command {
                         EasyNPCArgument.getEntitiesWithAccess(context, NPC_TARGETS_ARG),
                         NPCRemovalReason.UNLOADED_BY_PLAYER))
                 .then(
-                    Commands.argument(REASON_ARG, StringArgumentType.word())
-                        .suggests((context, builder) ->
-                            SharedSuggestionProvider.suggest(
+                    Commands.argument(REASON_ARG, StringArgument.word())
+                        .suggests(ServerSuggestionProvider.of((context, builder) ->
+                            SuggestionContext.suggest(
                                 Arrays.stream(NPCRemovalReason.values())
                                     .filter(NPCRemovalReason::isDespawnReason)
                                     .map(NPCRemovalReason::name),
-                                builder))
+                                builder)))
                         .executes(context ->
                             despawnWithReason(
                                 context.getSource(),
                                 EasyNPCArgument.getEntitiesWithAccess(context, NPC_TARGETS_ARG),
-                                StringArgumentType.getString(context, REASON_ARG)))));
+                                StringArgument.getString(context, REASON_ARG)))));
   }
 
   private static int despawnWithReason(

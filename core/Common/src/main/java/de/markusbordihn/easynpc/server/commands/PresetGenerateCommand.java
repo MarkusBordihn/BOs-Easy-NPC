@@ -24,10 +24,10 @@ import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.data.preset.BasePresetGenerator;
 import de.markusbordihn.easynpc.io.DataFileHandler;
 import java.nio.file.Path;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 
 class PresetGenerateCommand extends Command {
 
@@ -39,7 +39,7 @@ class PresetGenerateCommand extends Command {
 
   static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal(GENERATE_ARG)
-        .requires(cs -> cs.permissions().hasPermission(Permissions.COMMANDS_OWNER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS))
         .then(
             Commands.literal(BASE_PRESETS_ARG)
                 .executes(context -> generateBasePresets(context.getSource())));

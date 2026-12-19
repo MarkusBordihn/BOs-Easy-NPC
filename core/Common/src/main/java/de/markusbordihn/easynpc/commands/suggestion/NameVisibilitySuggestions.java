@@ -28,7 +28,7 @@ import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class NameVisibilitySuggestions implements SuggestionProvider<CommandSourceStack> {
 
@@ -39,7 +39,7 @@ public class NameVisibilitySuggestions implements SuggestionProvider<CommandSour
   @Override
   public CompletableFuture<Suggestions> getSuggestions(
       CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-    return SharedSuggestionProvider.suggest(
+    return SuggestionContext.suggest(
         Stream.of(NameVisibilityType.values()).map(type -> type.name().toLowerCase(Locale.ROOT)),
         builder);
   }

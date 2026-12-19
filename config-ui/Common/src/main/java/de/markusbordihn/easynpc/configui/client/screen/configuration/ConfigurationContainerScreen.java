@@ -63,7 +63,7 @@ public class ConfigurationContainerScreen<T extends ConfigUIMenu> extends Contai
   }
 
   @Override
-  protected void extractLabels(GuiGraphicsExtractor guiGraphics, int x, int y) {
+  protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
     if (!this.compactMode) {
       Text.drawString(
           guiGraphics, this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752);

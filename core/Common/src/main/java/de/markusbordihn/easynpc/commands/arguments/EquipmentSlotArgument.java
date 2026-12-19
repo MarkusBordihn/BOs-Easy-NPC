@@ -33,11 +33,12 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
 
-public class EquipmentSlotArgument implements ArgumentType<EquipmentSlot> {
+public class EquipmentSlotArgument implements SerializableArgument.ContextFree<EquipmentSlot> {
   private static final Collection<String> EXAMPLES =
       Arrays.asList("weapon.mainhand", "weapon.offhand");
   private static final DynamicCommandExceptionType ERROR_UNKNOWN_SLOT =
@@ -56,10 +57,19 @@ public class EquipmentSlotArgument implements ArgumentType<EquipmentSlot> {
             map.put("armor.feet", EquipmentSlot.FEET);
           });
 
-  public EquipmentSlotArgument() {}
+  private static final EquipmentSlotArgument INSTANCE = new EquipmentSlotArgument();
+  public static final SerializableArgument.Type<EquipmentSlotArgument> TYPE =
+      SerializableArgument.singletonType(INSTANCE);
 
-  public static EquipmentSlotArgument slot() {
-    return new EquipmentSlotArgument();
+  private EquipmentSlotArgument() {}
+
+  public static ArgumentType<EquipmentSlot> slot() {
+    return INSTANCE.toBrigadier();
+  }
+
+  @Override
+  public SerializableArgument.Type<EquipmentSlotArgument> type() {
+    return TYPE;
   }
 
   public static EquipmentSlot getEquipmentSlot(
@@ -78,9 +88,10 @@ public class EquipmentSlotArgument implements ArgumentType<EquipmentSlot> {
   }
 
   @Override
-  public <S> CompletableFuture<Suggestions> listSuggestions(
-      final CommandContext<S> commandContext, final SuggestionsBuilder suggestionsBuilder) {
-    return SharedSuggestionProvider.suggest(SLOTS.keySet(), suggestionsBuilder);
+  public CompletableFuture<Suggestions> listSuggestions(
+      final CommandContext<? extends SuggestionContext> commandContext,
+      final SuggestionsBuilder suggestionsBuilder) {
+    return SuggestionContext.suggest(SLOTS.keySet(), suggestionsBuilder);
   }
 
   @Override

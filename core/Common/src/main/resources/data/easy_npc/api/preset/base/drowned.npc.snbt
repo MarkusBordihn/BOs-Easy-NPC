@@ -27,12 +27,10 @@
     CanBreakDoors:0b,
     CanPickUpLoot:0b,
     CustomNameVisible:1b,
-    DrownedConversionTime:-1,
     EasyNPCVersion:3,
     EntityAttribute:{
       CanBreatheUnderwater:1b
     },
-    InWaterTime:-1,
     Invulnerable:1b,
     IsBaby:0b,
     LeftHanded:0b,

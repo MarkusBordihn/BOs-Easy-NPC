@@ -186,10 +186,10 @@ public class NpcStateEntry extends ActionEntryWidget {
   }
 
   private void applyOperation() {
-    this.valueTypeButton.visible = this.usesValueType();
+    this.valueTypeButton.setVisible(this.usesValueType());
     this.stateValueTextField.setVisible(
         this.currentOperation.requiresValue() && !this.usesFlagValue());
-    this.stateFlagCheckbox.visible = this.usesFlagValue();
+    this.stateFlagCheckbox.setVisible(this.usesFlagValue());
   }
 
   @Override

@@ -26,16 +26,16 @@
   "accessWidener": "easynpcconfig.accesswidener",
   "depends": {
     "fabricloader": ">=0.18.6",
-    "fabric-api": ">=0.161.0+26.3",
-    "minecraft": "26.3",
+    "fabric-api": ">=0.169.3+26.4",
+    "minecraft": "26.4",
     "java": ">=25",
     "easy_npc": ">=${version} <${nextMajorVersion}"
   },
   "suggests": {
     "tooltipfix": "*",
-    "easy_model_entities": ">=2.6.0 <3.0.0"
+    "easy_model_entities": ">=2.7.0 <3.0.0"
   },
   "breaks": {
-    "easy_model_entities": "<2.6.0 || >=3.0.0"
+    "easy_model_entities": "<2.7.0 || >=3.0.0"
   }
 }

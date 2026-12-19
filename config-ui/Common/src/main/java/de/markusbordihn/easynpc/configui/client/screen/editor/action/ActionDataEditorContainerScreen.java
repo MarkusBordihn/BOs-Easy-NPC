@@ -359,9 +359,8 @@ public class ActionDataEditorContainerScreen<T extends EditorMenu> extends Edito
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     guiGraphics.fill(
         this.leftPos + LIST_X_OFFSET,
@@ -371,7 +370,7 @@ public class ActionDataEditorContainerScreen<T extends EditorMenu> extends Edito
         COLOR_LIST_BACKGROUND);
 
     if (this.actionDataList != null) {
-      this.actionDataList.extractRenderState(guiGraphics, x, y, partialTicks);
+      this.actionDataList.extractRenderState(guiGraphics);
     }
 
     this.renderHeader(guiGraphics);
@@ -379,7 +378,7 @@ public class ActionDataEditorContainerScreen<T extends EditorMenu> extends Edito
 
     // Re-render button for visibility
     if (this.newActionDataEntryButton != null) {
-      this.newActionDataEntryButton.extractRenderState(guiGraphics, x, y, partialTicks);
+      this.newActionDataEntryButton.extractRenderState(guiGraphics);
     }
   }
 

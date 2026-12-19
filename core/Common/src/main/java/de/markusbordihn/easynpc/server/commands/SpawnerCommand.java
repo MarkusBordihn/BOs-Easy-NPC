@@ -19,19 +19,20 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.access.SpawnerAccessHelper;
 import de.markusbordihn.easynpc.block.entity.EasyNPCSpawnerBlockEntity;
 import de.markusbordihn.easynpc.commands.Command;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import java.util.List;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
@@ -44,14 +45,13 @@ public class SpawnerCommand extends Command {
     return Commands.literal("spawner")
         .then(
             Commands.literal("set")
-                .requires(commandSourceStack ->
-                    commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument(TARGET_ARG, BlockPosArgument.blockPos())
                         .then(
-                            Commands.argument(PARAMETER_ARG, StringArgumentType.string())
-                                .suggests((context, builder) ->
-                                    SharedSuggestionProvider.suggest(
+                            Commands.argument(PARAMETER_ARG, StringArgument.string())
+                                .suggests(ServerSuggestionProvider.of((context, builder) ->
+                                    SuggestionContext.suggest(
                                         List.of(
                                             "Delay",
                                             "MinSpawnDelay",
@@ -60,18 +60,18 @@ public class SpawnerCommand extends Command {
                                             "MaxNearbyEntities",
                                             "RequiredPlayerRange",
                                             "SpawnRange"),
-                                        builder))
+                                        builder)))
                                 .then(
                                     Commands.argument(
-                                            VALUE_ARG, IntegerArgumentType.integer(0, 1000))
+                                            VALUE_ARG, IntegerArgument.integer(0, 1000))
                                         .executes(context ->
                                             setSpawnerValue(
                                                 context.getSource(),
                                                 BlockPosArgument.getLoadedBlockPos(
                                                     context, TARGET_ARG),
-                                                StringArgumentType.getString(
+                                                StringArgument.getString(
                                                     context, PARAMETER_ARG),
-                                                IntegerArgumentType.getInteger(
+                                                IntegerArgument.getInteger(
                                                     context, VALUE_ARG)))))));
   }
 
@@ -87,7 +87,7 @@ public class SpawnerCommand extends Command {
     }
 
     if (spawner == null) {
-      return sendFailureMessage(context, "No valid spawner found at " + blockPos);
+      return sendFailureMessage(context, "No valid spawner found at " + blockPos.toShortString());
     }
 
     if (!(spawner instanceof SpawnerAccessHelper spawnerAccess)) {
@@ -105,13 +105,15 @@ public class SpawnerCommand extends Command {
       case "SpawnRange" -> spawnerAccess.setSpawnRange(value);
       default -> {
         return sendFailureMessage(
-            context, "Invalid parameter " + parameter + " for spawner at " + blockPos);
+            context,
+            "Invalid parameter " + parameter + " for spawner at " + blockPos.toShortString());
       }
     }
 
     blockEntity.setChanged();
 
     return sendSuccessMessage(
-        context, "Set " + parameter + " to " + value + " for spawner at " + blockPos);
+        context,
+        "Set " + parameter + " to " + value + " for spawner at " + blockPos.toShortString());
   }
 }

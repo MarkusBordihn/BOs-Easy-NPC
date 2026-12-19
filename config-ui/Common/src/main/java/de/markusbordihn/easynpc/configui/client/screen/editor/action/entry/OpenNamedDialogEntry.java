@@ -118,13 +118,13 @@ public class OpenNamedDialogEntry extends ActionEntryWidget {
             ? this.actionDataEntry.targetUUID().toString()
             : "");
     this.targetUuidTextField.setResponder(this::validateUuid);
-    this.targetUuidTextField.visible = this.targetType == TargetType.UUID;
+    this.targetUuidTextField.setVisible(this.targetType == TargetType.UUID);
   }
 
   private void onTargetTypeChange(SpinButton<?> spinButton) {
     this.targetType = (TargetType) spinButton.get();
     if (this.targetUuidTextField != null) {
-      this.targetUuidTextField.visible = this.targetType == TargetType.UUID;
+      this.targetUuidTextField.setVisible(this.targetType == TargetType.UUID);
     }
   }
 

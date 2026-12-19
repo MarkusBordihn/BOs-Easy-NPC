@@ -21,9 +21,12 @@ package de.markusbordihn.easynpc.client.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import de.markusbordihn.easynpc.Constants;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -32,6 +35,7 @@ public class TextureRegistrationHelper {
 
   protected static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
   private static final String LOG_PREFIX = "[Texture Registration Helper]";
+  private static final Map<Identifier, TextureResources> REGISTERED_TEXTURES = new HashMap<>();
 
   private TextureRegistrationHelper() {}
 
@@ -47,29 +51,30 @@ public class TextureRegistrationHelper {
 
   static Identifier registerTextureOnCurrentThread(
       TextureModelKey textureModelKey, NativeImage nativeImage) {
-    Minecraft client = Minecraft.getInstance();
-    net.minecraft.client.renderer.texture.TextureManager textureManager =
-        client.getTextureManager();
-
-    DynamicTexture dynamicTexture;
-    try {
-      dynamicTexture = new DynamicTexture(textureModelKey::getResourceName, nativeImage);
+    TextureResources textureResources;
+    try (nativeImage) {
+      textureResources =
+          TextureResources.from2dImage(textureModelKey::getResourceName, nativeImage);
+      log.info(
+          "{} Uploaded texture {} with image {}.", LOG_PREFIX, textureModelKey, nativeImage);
     } catch (Exception exception) {
       log.error(
           "{} Unable to create dynamic texture for {}:", LOG_PREFIX, textureModelKey, exception);
-      nativeImage.close();
       return null;
     }
 
-    String resourceName = TextureNameHelper.getResourceName(textureModelKey);
-    Identifier resourceLocation = Identifier.parse(resourceName);
-    textureManager.register(resourceLocation, dynamicTexture);
-    log.info(
-        "{} Registered texture {} with image {} with {}.",
-        LOG_PREFIX,
-        textureModelKey,
-        nativeImage,
-        resourceLocation);
+    Identifier resourceLocation =
+        Identifier.parse(TextureNameHelper.getResourceName(textureModelKey));
+    Minecraft.getInstance()
+        .getTextureManager()
+        .registerProvider(resourceLocation, new ExternalTextureProvider(textureResources));
+    // ExternalTextureProvider#releaseTexture is a no-op, as in vanilla SkinTextureDownloader.
+    TextureResources replacedTextureResources =
+        REGISTERED_TEXTURES.put(resourceLocation, textureResources);
+    if (replacedTextureResources != null) {
+      replacedTextureResources.close();
+    }
+    log.info("{} Registered texture {} with {}.", LOG_PREFIX, textureModelKey, resourceLocation);
 
     return resourceLocation;
   }

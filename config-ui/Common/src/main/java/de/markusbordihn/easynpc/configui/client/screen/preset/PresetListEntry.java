@@ -248,12 +248,9 @@ public class PresetListEntry extends ObjectSelectionList.Entry<PresetListEntry> 
   }
 
   @Override
-  public void extractContent(
-      GuiGraphicsExtractor guiGraphics,
-      int mouseX,
-      int mouseY,
-      boolean isMouseOver,
-      float partialTicks) {
+  public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isMouseOver) {
+    int mouseX = guiGraphics.mouseX();
+    int mouseY = guiGraphics.mouseY();
 
     int top = this.getY();
     int left = screen.getPresetListWidget().getX() + 5;

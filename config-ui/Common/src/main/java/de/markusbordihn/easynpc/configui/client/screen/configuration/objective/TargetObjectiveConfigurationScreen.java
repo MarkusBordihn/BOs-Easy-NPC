@@ -80,7 +80,7 @@ public class TargetObjectiveConfigurationScreen<T extends ConfigurationMenu>
                 this.contentLeftPos + 302,
                 objectiveEntriesTop,
                 TextComponent.getTranslatedConfigText("warning.no_attack_objective")));
-    this.missingAttackObjectiveWarning.visible = false;
+    this.missingAttackObjectiveWarning.setVisible(false);
 
     objectiveEntriesTop += SPACE_BETWEEN_ENTRIES + 10;
     this.attackPlayerByNameCheckbox =
@@ -217,13 +217,12 @@ public class TargetObjectiveConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
     if (this.missingAttackObjectiveWarning != null) {
-      this.missingAttackObjectiveWarning.visible =
-          this.hasAnyTargetObjectiveSelected() && !this.hasAnyAttackObjective();
+      this.missingAttackObjectiveWarning.setVisible(
+          this.hasAnyTargetObjectiveSelected() && !this.hasAnyAttackObjective());
     }
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+    super.extractRenderState(guiGraphics);
   }
 
   @Override

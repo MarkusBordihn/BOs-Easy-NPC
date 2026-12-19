@@ -7,7 +7,7 @@
   "client": [
     "client.gui.GuiEntityRendererMixin",
     "client.gui.GuiRendererMixin",
-    "client.gui.InventoryScreenMixin",
+    "client.gui.EntityPortraitWidgetMixin",
     "compat.mobhealthbar.MobHealthBarMixin",
     "model.EasyNPCAdultFelineModelMixin",
     "model.EasyNPCAllayModelMixin",

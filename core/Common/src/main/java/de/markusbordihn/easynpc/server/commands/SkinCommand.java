@@ -19,23 +19,24 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.skin.SkinDataEntry;
 import de.markusbordihn.easynpc.data.skin.SkinModel;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPCBase;
 import de.markusbordihn.easynpc.entity.easynpc.data.SkinDataCapable;
 import de.markusbordihn.easynpc.handler.SkinHandler;
-import de.markusbordihn.easynpc.io.ServerSkinIndex;
 import de.markusbordihn.easynpc.io.ServerSkinIndex.ServerSkin;
+import de.markusbordihn.easynpc.io.ServerSkinIndex;
 import de.markusbordihn.easynpc.utils.SkinFileNameUtils;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 
 public class SkinCommand extends Command {
 
@@ -50,8 +51,8 @@ public class SkinCommand extends Command {
                         .then(
                             Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                                 .then(
-                                    Commands.argument(VARIANT_ARG, StringArgumentType.word())
-                                        .suggests((context, builder) -> {
+                                    Commands.argument(VARIANT_ARG, StringArgument.word())
+                                        .suggests(ServerSuggestionProvider.of((context, builder) -> {
                                           EasyNPC<?> easyNPC =
                                               EasyNPCArgument.getEntityWithAccess(
                                                   context, NPC_TARGET_ARG);
@@ -62,21 +63,21 @@ public class SkinCommand extends Command {
                                             }
                                           }
                                           return builder.buildFuture();
-                                        })
+                                        }))
                                         .executes(context ->
                                             setDefaultSkinVariant(
                                                 context.getSource(),
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
-                                                StringArgumentType.getString(
+                                                StringArgument.getString(
                                                     context, VARIANT_ARG))))))
                 .then(
                     Commands.literal("custom")
                         .then(
                             Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                                 .then(
-                                    Commands.argument(NAME_ARG, StringArgumentType.greedyString())
-                                        .suggests((context, builder) -> {
+                                    Commands.argument(NAME_ARG, StringArgument.greedyString())
+                                        .suggests(ServerSuggestionProvider.of((context, builder) -> {
                                           EasyNPC<?> easyNPC =
                                               EasyNPCArgument.getEntityWithAccess(
                                                   context, NPC_TARGET_ARG);
@@ -89,13 +90,13 @@ public class SkinCommand extends Command {
                                             }
                                           }
                                           return builder.buildFuture();
-                                        })
+                                        }))
                                         .executes(context ->
                                             setCustomSkin(
                                                 context.getSource(),
                                                 EasyNPCArgument.getEntityWithAccess(
                                                     context, NPC_TARGET_ARG),
-                                                StringArgumentType.getString(
+                                                StringArgument.getString(
                                                     context, NAME_ARG)))))))
         .then(
             Commands.literal("layer")
@@ -129,11 +130,11 @@ public class SkinCommand extends Command {
 
     if (!SkinHandler.setSkin(easyNPC, SkinDataEntry.createDefaultSkin(variant))) {
       return sendFailureMessage(
-          context, "Failed to set skin variant " + variant + " for EasyNPC " + easyNPC);
+          context, "Failed to set skin variant " + variant + " for EasyNPC " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "Successfully set skin variant " + variant + " for EasyNPC " + easyNPC);
+        context, "Successfully set skin variant " + variant + " for EasyNPC " + nameOf(easyNPC));
   }
 
   private static int setCustomSkin(

@@ -490,9 +490,8 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
     int editorLeft = this.leftPos + 10;
     int editorTop = this.contentTop + 25;
 

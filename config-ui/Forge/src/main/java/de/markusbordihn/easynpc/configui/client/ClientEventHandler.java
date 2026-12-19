@@ -20,7 +20,6 @@
 package de.markusbordihn.easynpc.configui.client;
 
 import de.markusbordihn.easynpc.configui.Constants;
-import de.markusbordihn.easynpc.configui.client.screen.ClientScreens;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
 import de.markusbordihn.easynpc.configui.network.ServerNetworkMessageHandler;
 import net.minecraftforge.api.distmarker.Dist;
@@ -38,8 +37,6 @@ public class ClientEventHandler {
   @SubscribeEvent
   public static void onClientSetup(FMLClientSetupEvent event) {
     log.info("Initializing {} (Forge-Client) ...", Constants.MOD_NAME);
-
-    ClientScreens.registerScreens(event);
 
     event.enqueueWork(() -> {
       NetworkMessageHandlerManager.registerServerHandler(new ServerNetworkMessageHandler());

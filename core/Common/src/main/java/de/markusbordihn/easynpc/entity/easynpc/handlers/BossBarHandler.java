@@ -66,14 +66,14 @@ public class BossBarHandler {
   }
 
   public static int getBossBarRange(DisplayAttributeDataCapable<?> displayAttributeData) {
-    return Mth.clamp(
+    return Math.clamp(
         displayAttributeData.getDisplayIntAttribute(DisplayAttributeType.BOSS_BAR_RANGE),
         DisplayAttributeType.MIN_BOSS_BAR_RANGE,
         DisplayAttributeType.MAX_BOSS_BAR_RANGE);
   }
 
   public static int getBossBarAutoHideSeconds(DisplayAttributeDataCapable<?> displayAttributeData) {
-    return Mth.clamp(
+    return Math.clamp(
         displayAttributeData.getDisplayIntAttribute(DisplayAttributeType.BOSS_BAR_AUTO_HIDE),
         DisplayAttributeType.MIN_BOSS_BAR_AUTO_HIDE_SECONDS,
         DisplayAttributeType.MAX_BOSS_BAR_AUTO_HIDE_SECONDS);

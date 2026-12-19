@@ -22,14 +22,27 @@ package de.markusbordihn.easynpc.client.screen;
 import de.markusbordihn.easynpc.client.screen.dialog.DialogScreenWrapper;
 import de.markusbordihn.easynpc.client.screen.inventory.NPCInventoryScreen;
 import de.markusbordihn.easynpc.menu.ModMenuTypes;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 
 public class ClientScreens {
 
   private ClientScreens() {}
 
   public static void registerScreens() {
-    MenuScreens.register(ModMenuTypes.DIALOG_MENU, DialogScreenWrapper::new);
-    MenuScreens.register(ModMenuTypes.NPC_INVENTORY_MENU, NPCInventoryScreen::new);
+    register(ModMenuTypes.DIALOG_MENU, DialogScreenWrapper::new);
+    register(ModMenuTypes.NPC_INVENTORY_MENU, NPCInventoryScreen::new);
+  }
+
+  private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+      MenuType<? extends M> menuType, MenuScreens.ScreenConstructor<M, U> screenConstructor) {
+    Registry.register(
+        BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(menuType), screenConstructor);
   }
 }

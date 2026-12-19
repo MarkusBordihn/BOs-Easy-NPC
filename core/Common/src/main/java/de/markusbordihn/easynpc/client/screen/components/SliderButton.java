@@ -26,10 +26,10 @@ import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -220,7 +220,7 @@ public class SliderButton extends AbstractSliderButton {
 
   @Override
   public boolean mouseScrolled(double x, double y, double scrollDeltaX, double scrollDeltaY) {
-    if (this.isHoveredOrFocused()) {
+    if (this.isHighlighted()) {
       double incrementalSteps = scrollDeltaY * this.getStepSize();
       this.setTargetValue(this.value + incrementalSteps);
       return true;
@@ -229,8 +229,10 @@ public class SliderButton extends AbstractSliderButton {
   }
 
   @Override
-  public void extractWidgetRenderState(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+  public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+    int mouseX = guiGraphics.mouseX();
+    int mouseY = guiGraphics.mouseY();
+    float partialTicks = guiGraphics.partialTicks();
     this.renderButton(guiGraphics, mouseX, mouseY, partialTicks);
   }
 
@@ -241,7 +243,7 @@ public class SliderButton extends AbstractSliderButton {
 
     // Slider Background
     guiGraphics.blitSprite(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         this.getSliderSprite(),
         this.getX(),
         this.getY(),
@@ -250,7 +252,7 @@ public class SliderButton extends AbstractSliderButton {
 
     // Slider Handle
     guiGraphics.blitSprite(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         this.getSliderHandleSprite(),
         this.getX() + (int) (this.value * (this.width - 8)),
         this.getY(),

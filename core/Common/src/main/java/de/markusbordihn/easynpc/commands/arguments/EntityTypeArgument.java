@@ -34,22 +34,32 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
-public class EntityTypeArgument implements ArgumentType<EntityType<? extends Entity>> {
+public class EntityTypeArgument
+    implements SerializableArgument.ContextFree<EntityType<? extends Entity>> {
   private static final Collection<String> EXAMPLES =
       Arrays.asList("minecraft:pig", "minecraft:cow");
   private static final SimpleCommandExceptionType ERROR_UNKNOWN_ENTITY =
       new SimpleCommandExceptionType(TextComponent.getTranslatedTextRaw("argument.entity.unknown"));
+  private static final EntityTypeArgument INSTANCE = new EntityTypeArgument();
+  public static final SerializableArgument.Type<EntityTypeArgument> TYPE =
+      SerializableArgument.singletonType(INSTANCE);
 
-  public EntityTypeArgument() {}
+  private EntityTypeArgument() {}
 
-  public static EntityTypeArgument entityType() {
-    return new EntityTypeArgument();
+  public static ArgumentType<EntityType<? extends Entity>> entityType() {
+    return INSTANCE.toBrigadier();
+  }
+
+  @Override
+  public SerializableArgument.Type<EntityTypeArgument> type() {
+    return TYPE;
   }
 
   public static EntityType<? extends Entity> getEntityType(
@@ -70,13 +80,14 @@ public class EntityTypeArgument implements ArgumentType<EntityType<? extends Ent
   }
 
   @Override
-  public <S> CompletableFuture<Suggestions> listSuggestions(
-      final CommandContext<S> context, final SuggestionsBuilder suggestionsBuilder) {
+  public CompletableFuture<Suggestions> listSuggestions(
+      final CommandContext<? extends SuggestionContext> context,
+      final SuggestionsBuilder suggestionsBuilder) {
     Set<String> knownEntityTypes =
         EntityTypeManager.getUnknownAndSupportedEntityTypes().stream()
             .map(entityType -> BuiltInRegistries.ENTITY_TYPE.getKey(entityType).toString())
             .collect(Collectors.toSet());
-    return SharedSuggestionProvider.suggest(knownEntityTypes, suggestionsBuilder);
+    return SuggestionContext.suggest(knownEntityTypes, suggestionsBuilder);
   }
 
   @Override

@@ -24,6 +24,7 @@ import de.markusbordihn.easynpc.api.pose.ModelPoseAPI;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.commands.suggestion.PoseSuggestions;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.MoveToPositionGoal;
 import net.minecraft.commands.CommandSourceStack;
@@ -53,7 +54,7 @@ public class PoseCommand extends Command {
             Commands.literal("set")
                 .then(
                     Commands.argument(TYPE_ARG, IdentifierArgument.id())
-                        .suggests(PoseSuggestions::suggest)
+                        .suggests(ServerSuggestionProvider.of(PoseSuggestions::suggest))
                         .then(
                             Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                                 .executes(context ->
@@ -94,7 +95,7 @@ public class PoseCommand extends Command {
       return setPose(context, easyNPC, resourceLocation);
     }
 
-    BlockPos targetPosition = new BlockPos((int) position.x, (int) position.y, (int) position.z);
+    BlockPos targetPosition = BlockPos.containing(position);
     MoveToPositionGoal<E> moveToPositionGoal =
         new MoveToPositionGoal<>(
             (E) easyNPC,
@@ -109,7 +110,7 @@ public class PoseCommand extends Command {
         "NPC "
             + easyNPC.getEntityUUID()
             + " moving to "
-            + targetPosition
+            + targetPosition.toShortString()
             + " then setting pose "
             + resourceLocation
             + " !");

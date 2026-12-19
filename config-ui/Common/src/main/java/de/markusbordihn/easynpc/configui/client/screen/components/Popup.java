@@ -24,7 +24,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Mth;
 
 public abstract class Popup {
 
@@ -74,8 +73,8 @@ public abstract class Popup {
   }
 
   public void open(int anchorX, int anchorY, int screenWidth, int screenHeight) {
-    this.x = Mth.clamp(anchorX, 0, Math.max(0, screenWidth - this.getPanelWidth() - RIGHT_MARGIN));
-    this.y = Mth.clamp(anchorY, 0, Math.max(0, screenHeight - this.getPanelHeight()));
+    this.x = Math.clamp(anchorX, 0, Math.max(0, screenWidth - this.getPanelWidth() - RIGHT_MARGIN));
+    this.y = Math.clamp(anchorY, 0, Math.max(0, screenHeight - this.getPanelHeight()));
     this.visible = true;
     this.onOpen();
   }

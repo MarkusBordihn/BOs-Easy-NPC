@@ -23,7 +23,7 @@ import de.markusbordihn.easynpc.client.screen.components.TextField;
 import de.markusbordihn.easynpc.configui.Constants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public class SearchField extends TextField {
@@ -43,9 +43,8 @@ public class SearchField extends TextField {
   }
 
   @Override
-  public void extractWidgetRenderState(
-      GuiGraphicsExtractor guiGraphics, int left, int top, float partialTicks) {
-    super.extractWidgetRenderState(guiGraphics, left, top, partialTicks);
+  public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractWidgetRenderState(guiGraphics);
 
     int stylePositionX = this.getX() - SPRITE_WIDTH;
     guiGraphics.fill(
@@ -62,7 +61,7 @@ public class SearchField extends TextField {
         0xFF000000);
 
     guiGraphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         SPRITE,
         stylePositionX + SPRITE_X,
         this.getY() + SPRITE_Y + 1,

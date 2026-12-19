@@ -29,7 +29,7 @@ import de.markusbordihn.easynpc.entity.easynpc.data.ModelDataCapable;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -88,7 +88,7 @@ public class EntityScreenRenderer {
 
     beginEntityScreenRender();
     try {
-      InventoryScreen.extractEntityInInventoryFollowsMouse(
+      EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
           guiGraphics,
           config.left(),
           config.top(),
@@ -96,8 +96,6 @@ public class EntityScreenRenderer {
           config.bottom(),
           config.scale(),
           config.yOffset(),
-          mouseX,
-          mouseY,
           livingEntity);
     } finally {
       endEntityScreenRender();

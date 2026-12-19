@@ -39,13 +39,14 @@ import java.util.Collection;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.world.entity.Entity;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class EasyNPCArgument implements ArgumentType<EntitySelector> {
+public class EasyNPCArgument implements SerializableArgument.ContextFree<EntitySelector> {
 
   public static final SimpleCommandExceptionType NO_ENTITIES_FOUND =
       new SimpleCommandExceptionType(
@@ -54,11 +55,19 @@ public class EasyNPCArgument implements ArgumentType<EntitySelector> {
       Arrays.asList(
           "EasyNPC", "0123", "@e", "@e[type=foo]", "dd12be42-52a9-4a91-a8a1-11c01849e498");
   private static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
+  private static final EasyNPCArgument INSTANCE = new EasyNPCArgument();
+  public static final SerializableArgument.Type<EasyNPCArgument> TYPE =
+      SerializableArgument.singletonType(INSTANCE);
 
-  public EasyNPCArgument() {}
+  private EasyNPCArgument() {}
 
-  public static EasyNPCArgument npc() {
-    return new EasyNPCArgument();
+  public static ArgumentType<EntitySelector> npc() {
+    return INSTANCE.toBrigadier();
+  }
+
+  @Override
+  public SerializableArgument.Type<EasyNPCArgument> type() {
+    return TYPE;
   }
 
   public static EasyNPC<?> getEntityWithAccess(
@@ -145,16 +154,14 @@ public class EasyNPCArgument implements ArgumentType<EntitySelector> {
   }
 
   @Override
-  public <S> CompletableFuture<Suggestions> listSuggestions(
-      final CommandContext<S> context, final SuggestionsBuilder suggestionsBuilder) {
-    if (!(context.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider)) {
-      return Suggestions.empty();
-    }
-
+  public CompletableFuture<Suggestions> listSuggestions(
+      final CommandContext<? extends SuggestionContext> context,
+      final SuggestionsBuilder suggestionsBuilder) {
+    SuggestionContext suggestionContext = context.getSource();
     StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
     stringReader.setCursor(suggestionsBuilder.getStart());
     EasyNPCSelectorParser easyNPCSelectorParser =
-        new EasyNPCSelectorParser(stringReader, sharedSuggestionProvider);
+        new EasyNPCSelectorParser(stringReader, suggestionContext);
     try {
       easyNPCSelectorParser.parse();
     } catch (CommandSyntaxException ignored) {
@@ -163,8 +170,8 @@ public class EasyNPCArgument implements ArgumentType<EntitySelector> {
     return easyNPCSelectorParser.fillSuggestions(
         suggestionsBuilder,
         entitySuggestionsBuilder -> {
-          Iterable<String> result = sharedSuggestionProvider.getSelectedEntities();
-          SharedSuggestionProvider.suggest(result, entitySuggestionsBuilder);
+          Iterable<String> result = suggestionContext.selectedEntities();
+          SuggestionContext.suggest(result, entitySuggestionsBuilder);
         });
   }
 

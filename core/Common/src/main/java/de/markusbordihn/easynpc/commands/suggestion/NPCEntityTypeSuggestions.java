@@ -25,7 +25,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import de.markusbordihn.easynpc.data.saveddata.NPCEntityData;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class NPCEntityTypeSuggestions {
 
@@ -33,6 +33,6 @@ public class NPCEntityTypeSuggestions {
 
   public static CompletableFuture<Suggestions> suggest(
       CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-    return SharedSuggestionProvider.suggest(NPCEntityData.get().getAllEntityTypes(), builder);
+    return SuggestionContext.suggest(NPCEntityData.get().getAllEntityTypes(), builder);
   }
 }

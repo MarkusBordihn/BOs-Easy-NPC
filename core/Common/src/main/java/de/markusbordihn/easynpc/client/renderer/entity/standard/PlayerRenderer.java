@@ -1,5 +1,7 @@
 package de.markusbordihn.easynpc.client.renderer.entity.standard;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import de.markusbordihn.easynpc.api.skin.VariantTexture;
 import de.markusbordihn.easynpc.client.model.EasyNPCModelManager;
 import de.markusbordihn.easynpc.client.model.EasyNPCModelManagerAccessor;
@@ -26,9 +28,11 @@ import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.phys.Vec3;
 
 public class PlayerRenderer
     extends HumanoidMobRenderer<PathfinderMob, AvatarRenderState, PlayerModel>
@@ -36,6 +40,7 @@ public class PlayerRenderer
 
   protected static final Identifier DEFAULT_TEXTURE =
       HumanoidSkinVariant.STEVE.getTextureLocation();
+  private static final double CROUCHING_RENDER_OFFSET_PER_SCALE = -0.125D;
 
   public PlayerRenderer(EntityRendererProvider.Context context) {
     this(context, false);
@@ -156,6 +161,30 @@ public class PlayerRenderer
               null,
               playerModelType,
               false);
+    }
+  }
+
+  @Override
+  public Vec3 getRenderOffset(AvatarRenderState renderState) {
+    Vec3 renderOffset = super.getRenderOffset(renderState);
+    return renderState.isCrouching
+        ? renderOffset.add(0.0D, renderState.scale * CROUCHING_RENDER_OFFSET_PER_SCALE, 0.0D)
+        : renderOffset;
+  }
+
+  @Override
+  protected void setupRotations(
+      AvatarRenderState renderState, PoseStack poseStack, float bodyRot, float scale) {
+    super.setupRotations(renderState, poseStack, bodyRot, scale);
+    if (renderState.swimAmount <= 0.0F) {
+      return;
+    }
+
+    float swimPitch = renderState.isInWater ? -90.0F - renderState.xRot : -90.0F;
+    poseStack.rotate(
+        Axis.XP, (float) Math.toRadians(Mth.lerp(renderState.swimAmount, 0.0F, swimPitch)));
+    if (renderState.isVisuallySwimming) {
+      poseStack.translate(0.0F, -1.0F, 0.3F);
     }
   }
 

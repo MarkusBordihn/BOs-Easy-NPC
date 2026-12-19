@@ -19,11 +19,11 @@
 
 package de.markusbordihn.easynpc.server.commands;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import de.markusbordihn.easynpc.commands.Command;
 import de.markusbordihn.easynpc.commands.arguments.EasyNPCArgument;
 import de.markusbordihn.easynpc.commands.suggestion.FactionSuggestions;
+import de.markusbordihn.easynpc.commands.suggestion.ServerSuggestionProvider;
 import de.markusbordihn.easynpc.data.faction.FactionDataEntry;
 import de.markusbordihn.easynpc.data.faction.FactionNameValidator;
 import de.markusbordihn.easynpc.data.saveddata.FactionData;
@@ -31,10 +31,11 @@ import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.FactionDataCapable;
 import de.markusbordihn.easynpc.handler.FactionHandler;
 import java.util.TreeSet;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.TeamColorArgument;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.scores.TeamColor;
 
 public class FactionCommand extends Command {
@@ -46,126 +47,125 @@ public class FactionCommand extends Command {
 
   public static ArgumentBuilder<CommandSourceStack, ?> register() {
     return Commands.literal("faction")
-        .requires(commandSourceStack ->
-            commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(
             Commands.literal("create")
                 .then(
-                    Commands.argument(NAME_ARG, StringArgumentType.word())
+                    Commands.argument(NAME_ARG, StringArgument.word())
                         .executes(context ->
                             createFaction(
                                 context.getSource(),
-                                StringArgumentType.getString(context, NAME_ARG)))))
+                                StringArgument.getString(context, NAME_ARG)))))
         .then(
             Commands.literal("delete")
                 .then(
-                    Commands.argument(NAME_ARG, StringArgumentType.word())
-                        .suggests(FactionSuggestions::suggest)
+                    Commands.argument(NAME_ARG, StringArgument.word())
+                        .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                         .executes(context ->
                             deleteFaction(
                                 context.getSource(),
-                                StringArgumentType.getString(context, NAME_ARG)))))
+                                StringArgument.getString(context, NAME_ARG)))))
         .then(Commands.literal("list").executes(context -> listFactions(context.getSource())))
         .then(
             Commands.literal("color")
                 .then(
-                    Commands.argument(NAME_ARG, StringArgumentType.word())
-                        .suggests(FactionSuggestions::suggest)
+                    Commands.argument(NAME_ARG, StringArgument.word())
+                        .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                         .then(
                             Commands.argument(COLOR_ARG, TeamColorArgument.teamColor())
                                 .executes(context ->
                                     setFactionColor(
                                         context.getSource(),
-                                        StringArgumentType.getString(context, NAME_ARG),
+                                        StringArgument.getString(context, NAME_ARG),
                                         TeamColorArgument.getTeamColor(context, COLOR_ARG))))))
         .then(
             Commands.literal("hostile")
                 .then(
                     Commands.literal("add")
                         .then(
-                            Commands.argument(FACTION_ARG, StringArgumentType.word())
-                                .suggests(FactionSuggestions::suggest)
+                            Commands.argument(FACTION_ARG, StringArgument.word())
+                                .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                                 .then(
                                     Commands.argument(
-                                            HOSTILE_FACTION_ARG, StringArgumentType.word())
-                                        .suggests(FactionSuggestions::suggest)
+                                            HOSTILE_FACTION_ARG, StringArgument.word())
+                                        .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                                         .executes(context ->
                                             addHostileFaction(
                                                 context.getSource(),
-                                                StringArgumentType.getString(context, FACTION_ARG),
-                                                StringArgumentType.getString(
+                                                StringArgument.getString(context, FACTION_ARG),
+                                                StringArgument.getString(
                                                     context, HOSTILE_FACTION_ARG))))))
                 .then(
                     Commands.literal("remove")
                         .then(
-                            Commands.argument(FACTION_ARG, StringArgumentType.word())
-                                .suggests(FactionSuggestions::suggest)
+                            Commands.argument(FACTION_ARG, StringArgument.word())
+                                .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                                 .then(
                                     Commands.argument(
-                                            HOSTILE_FACTION_ARG, StringArgumentType.word())
-                                        .suggests(FactionSuggestions::suggest)
+                                            HOSTILE_FACTION_ARG, StringArgument.word())
+                                        .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                                         .executes(context ->
                                             removeHostileFaction(
                                                 context.getSource(),
-                                                StringArgumentType.getString(context, FACTION_ARG),
-                                                StringArgumentType.getString(
+                                                StringArgument.getString(context, FACTION_ARG),
+                                                StringArgument.getString(
                                                     context, HOSTILE_FACTION_ARG))))))
                 .then(
                     Commands.literal("mutual")
                         .then(
                             Commands.literal("add")
                                 .then(
-                                    Commands.argument(FACTION_ARG, StringArgumentType.word())
-                                        .suggests(FactionSuggestions::suggest)
+                                    Commands.argument(FACTION_ARG, StringArgument.word())
+                                        .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                                         .then(
                                             Commands.argument(
-                                                    HOSTILE_FACTION_ARG, StringArgumentType.word())
-                                                .suggests(FactionSuggestions::suggest)
+                                                    HOSTILE_FACTION_ARG, StringArgument.word())
+                                                .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                                                 .executes(context ->
                                                     addMutualHostileFaction(
                                                         context.getSource(),
-                                                        StringArgumentType.getString(
+                                                        StringArgument.getString(
                                                             context, FACTION_ARG),
-                                                        StringArgumentType.getString(
+                                                        StringArgument.getString(
                                                             context, HOSTILE_FACTION_ARG))))))
                         .then(
                             Commands.literal("remove")
                                 .then(
-                                    Commands.argument(FACTION_ARG, StringArgumentType.word())
-                                        .suggests(FactionSuggestions::suggest)
+                                    Commands.argument(FACTION_ARG, StringArgument.word())
+                                        .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                                         .then(
                                             Commands.argument(
-                                                    HOSTILE_FACTION_ARG, StringArgumentType.word())
-                                                .suggests(FactionSuggestions::suggest)
+                                                    HOSTILE_FACTION_ARG, StringArgument.word())
+                                                .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                                                 .executes(context ->
                                                     removeMutualHostileFaction(
                                                         context.getSource(),
-                                                        StringArgumentType.getString(
+                                                        StringArgument.getString(
                                                             context, FACTION_ARG),
-                                                        StringArgumentType.getString(
+                                                        StringArgument.getString(
                                                             context, HOSTILE_FACTION_ARG)))))))
                 .then(
                     Commands.literal("list")
                         .then(
-                            Commands.argument(FACTION_ARG, StringArgumentType.word())
-                                .suggests(FactionSuggestions::suggest)
+                            Commands.argument(FACTION_ARG, StringArgument.word())
+                                .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                                 .executes(context ->
                                     listHostileFactions(
                                         context.getSource(),
-                                        StringArgumentType.getString(context, FACTION_ARG))))))
+                                        StringArgument.getString(context, FACTION_ARG))))))
         .then(
             Commands.literal("set")
                 .then(
                     Commands.argument(NPC_TARGET_ARG, EasyNPCArgument.npc())
                         .then(
-                            Commands.argument(NAME_ARG, StringArgumentType.word())
-                                .suggests(FactionSuggestions::suggest)
+                            Commands.argument(NAME_ARG, StringArgument.word())
+                                .suggests(ServerSuggestionProvider.of(FactionSuggestions::suggest))
                                 .executes(context ->
                                     setNPCFaction(
                                         context.getSource(),
                                         EasyNPCArgument.getEntityWithAccess(
                                             context, NPC_TARGET_ARG),
-                                        StringArgumentType.getString(context, NAME_ARG))))))
+                                        StringArgument.getString(context, NAME_ARG))))))
         .then(
             Commands.literal("get")
                 .then(
@@ -314,11 +314,11 @@ public class FactionCommand extends Command {
     }
 
     if (!FactionHandler.setFaction(easyNPC, factionName)) {
-      return sendFailureMessage(context, "Failed to set faction for " + easyNPC);
+      return sendFailureMessage(context, "Failed to set faction for " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "Faction of " + easyNPC + " was changed to '" + factionName + "'.");
+        context, "Faction of " + nameOf(easyNPC) + " was changed to '" + factionName + "'.");
   }
 
   private static int getNPCFaction(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -328,11 +328,11 @@ public class FactionCommand extends Command {
 
     FactionDataCapable<?> factionData = easyNPC.getEasyNPCFactionData();
     if (factionData == null || !factionData.hasFactionName()) {
-      return sendFailureMessage(context, "No faction assigned to " + easyNPC);
+      return sendFailureMessage(context, "No faction assigned to " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, easyNPC + " is member of faction '" + factionData.getFactionName() + "'.");
+        context, nameOf(easyNPC) + " is member of faction '" + factionData.getFactionName() + "'.");
   }
 
   private static int clearNPCFaction(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -341,9 +341,9 @@ public class FactionCommand extends Command {
     }
 
     if (!FactionHandler.removeFaction(easyNPC)) {
-      return sendFailureMessage(context, "Failed to remove faction from " + easyNPC);
+      return sendFailureMessage(context, "Failed to remove faction from " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Faction of " + easyNPC + " was removed.");
+    return sendSuccessMessage(context, "Faction of " + nameOf(easyNPC) + " was removed.");
   }
 }

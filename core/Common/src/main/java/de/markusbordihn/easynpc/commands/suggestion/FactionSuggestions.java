@@ -26,7 +26,7 @@ import de.markusbordihn.easynpc.data.saveddata.FactionData;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class FactionSuggestions {
 
@@ -38,7 +38,7 @@ public class FactionSuggestions {
       return builder.buildFuture();
     }
 
-    return SharedSuggestionProvider.suggest(
+    return SuggestionContext.suggest(
         new TreeSet<>(FactionData.get().getFactionNames()), builder);
   }
 }

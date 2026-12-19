@@ -27,9 +27,7 @@
     CanBreakDoors:0b,
     CanPickUpLoot:0b,
     CustomNameVisible:1b,
-    DrownedConversionTime:-1,
     EasyNPCVersion:3,
-    InWaterTime:-1,
     Invulnerable:1b,
     IsBaby:0b,
     LeftHanded:0b,
@@ -57,4 +55,4 @@
     fall_distance:0.0d,
     id:"easy_npc:zombified_piglin"
   }
-}
+}

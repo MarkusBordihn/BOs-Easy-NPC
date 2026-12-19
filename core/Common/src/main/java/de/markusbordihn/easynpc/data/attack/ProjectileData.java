@@ -26,7 +26,6 @@ import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 public record ProjectileData(
     boolean enabled,
@@ -158,16 +157,16 @@ public record ProjectileData(
     impactEffect = impactEffect != null ? impactEffect : ProjectileImpactEffect.DEFAULT;
     projectileType = projectileType != null ? projectileType : ProjectileType.DEFAULT;
     projectileItem = projectileItem != null ? projectileItem : DEFAULT_PROJECTILE_ITEM;
-    knockback = Mth.clamp(knockback, MINIMUM_KNOCKBACK, MAXIMUM_KNOCKBACK);
-    shotCount = Mth.clamp(shotCount, MINIMUM_SHOT_COUNT, MAXIMUM_SHOT_COUNT);
+    knockback = Math.clamp(knockback, MINIMUM_KNOCKBACK, MAXIMUM_KNOCKBACK);
+    shotCount = Math.clamp(shotCount, MINIMUM_SHOT_COUNT, MAXIMUM_SHOT_COUNT);
     hitEffect = hitEffect != null ? hitEffect : Optional.empty();
-    hitEffectLevel = Mth.clamp(hitEffectLevel, MINIMUM_HIT_EFFECT_LEVEL, MAXIMUM_HIT_EFFECT_LEVEL);
+    hitEffectLevel = Math.clamp(hitEffectLevel, MINIMUM_HIT_EFFECT_LEVEL, MAXIMUM_HIT_EFFECT_LEVEL);
     hitEffectSeconds =
-        Mth.clamp(hitEffectSeconds, MINIMUM_HIT_EFFECT_SECONDS, MAXIMUM_HIT_EFFECT_SECONDS);
+        Math.clamp(hitEffectSeconds, MINIMUM_HIT_EFFECT_SECONDS, MAXIMUM_HIT_EFFECT_SECONDS);
   }
 
   private static float clamp(float value, float minimum, float maximum, float fallback) {
-    return Float.isFinite(value) ? Mth.clamp(value, minimum, maximum) : fallback;
+    return Float.isFinite(value) ? Math.clamp(value, minimum, maximum) : fallback;
   }
 
   public static Optional<Identifier> parseHitEffect(String hitEffectId) {

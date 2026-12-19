@@ -19,9 +19,7 @@
 
 package de.markusbordihn.easynpc.entity.easynpc.handlers.action.executor;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.ParseResults;
-import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.markusbordihn.easynpc.config.SecurityConfig;
 import de.markusbordihn.easynpc.security.CommandAuthority;
 import de.markusbordihn.easynpc.security.CommandExecutionSubject;
@@ -29,6 +27,8 @@ import de.markusbordihn.easynpc.security.CommandPermissionLevel;
 import de.markusbordihn.easynpc.security.CommandSecurity;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseBox;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
@@ -103,11 +103,12 @@ public class CommandExecutor {
             .withPermission(
                 LevelBasedPermissionSet.forLevel(
                     PermissionLevel.byId(permissionLevel.minecraftLevel())));
-    CommandDispatcher<CommandSourceStack> commandDispatcher = commands.getDispatcher();
-    ParseResults<CommandSourceStack> parseResults =
-        commandDispatcher.parse(
-            command, debug ? commandSourceStack : commandSourceStack.withSuppressedOutput());
-    commands.performCommand(parseResults, command);
+    CommandSourceStack executionSourceStack =
+        debug ? commandSourceStack : commandSourceStack.withSuppressedOutput();
+    Commands.performCommand(
+        executionSourceStack,
+        commands.parseBox().parse(command, ParseContext.of(executionSourceStack)),
+        command);
   }
 
   public static void executePlayerCommand(
@@ -182,24 +183,23 @@ public class CommandExecutor {
       return;
     }
 
-    Commands commands = minecraftServer.getCommands();
-    CommandDispatcher<CommandSourceStack> commandDispatcher = commands.getDispatcher();
+    ParseBox parseBox = minecraftServer.getCommands().parseBox();
     CommandPermissionLevel basePermissionLevel =
         CommandPermissionLevel.min(
             requestedPermissionLevel,
             CommandPermissionLevel.min(playerPermissionLevel, npcPermissionLevel));
     CommandSourceStack baseCommandSourceStack =
         createPlayerCommandSourceStack(serverPlayer, basePermissionLevel, debug);
-    ParseResults<CommandSourceStack> parseResults =
-        commandDispatcher.parse(command, baseCommandSourceStack);
-    if (isParseSuccessful(parseResults)) {
+    ParseBox.Result parseResult =
+        parseBox.parse(command, ParseContext.of(baseCommandSourceStack));
+    if (isParseSuccessful(parseResult)) {
       log.debug(
           "Execute Player {} Command: \"{}\" with player permission level {}, capped by NPC permission level {}",
           serverPlayer,
           command,
           basePermissionLevel,
           npcPermissionLevel);
-      commands.performCommand(parseResults, command);
+      Commands.performCommand(baseCommandSourceStack, parseResult, command);
       return;
     }
 
@@ -219,8 +219,8 @@ public class CommandExecutor {
 
     CommandSourceStack elevatedCommandSourceStack =
         createPlayerCommandSourceStack(serverPlayer, maxPermissionLevel, debug);
-    parseResults = commandDispatcher.parse(command, elevatedCommandSourceStack);
-    if (!isParseSuccessful(parseResults)) {
+    parseResult = parseBox.parse(command, ParseContext.of(elevatedCommandSourceStack));
+    if (!isParseSuccessful(parseResult)) {
       log.warn(
           "Execute-as-player command '{}' is unavailable for {} at elevated permission level {}.",
           rootCommandName,
@@ -240,7 +240,7 @@ public class CommandExecutor {
         maxPermissionLevel,
         playerPermissionLevel,
         npcPermissionLevel);
-    commands.performCommand(parseResults, command);
+    Commands.performCommand(elevatedCommandSourceStack, parseResult, command);
   }
 
   private static String normalizeCommand(String command) {
@@ -267,19 +267,16 @@ public class CommandExecutor {
     return debug ? commandSourceStack : commandSourceStack.withSuppressedOutput();
   }
 
-  private static boolean isParseSuccessful(ParseResults<CommandSourceStack> parseResults) {
-    if (parseResults == null || parseResults.getReader().canRead()) {
+  private static boolean isParseSuccessful(ParseBox.Result parseResult) {
+    if (parseResult == null || parseResult.isEmpty()) {
       return false;
     }
 
-    CommandContextBuilder<CommandSourceStack> context = parseResults.getContext();
-    while (context != null) {
-      if (context.getCommand() != null) {
-        return true;
-      }
-
-      context = context.getChild();
+    try {
+      parseResult.unpack();
+      return true;
+    } catch (CommandSyntaxException exception) {
+      return false;
     }
-    return false;
   }
 }

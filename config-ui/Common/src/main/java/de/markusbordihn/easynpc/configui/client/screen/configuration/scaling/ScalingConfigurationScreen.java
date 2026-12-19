@@ -220,9 +220,8 @@ public class ScalingConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractRenderState(
-      GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
-    super.extractRenderState(guiGraphics, x, y, partialTicks);
+  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+    super.extractRenderState(guiGraphics);
 
     // The render pipeline centers the entity by translating it down by half of its bounding box
     // height. Cancel this out so the feet stay pinned to the 0 line of the scale ruler,
@@ -246,9 +245,8 @@ public class ScalingConfigurationScreen<T extends ConfigurationMenu>
   }
 
   @Override
-  public void extractBackground(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    super.extractBackground(guiGraphics);
 
     guiGraphics.fill(
         this.contentLeftPos,

@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -145,6 +146,10 @@ public class SoundDataSet {
       return;
     }
     addDefaultSound(type, soundHolder.value());
+  }
+
+  public void addDefaultSound(SoundType type, Optional<Holder<SoundEvent>> soundHolder) {
+    soundHolder.ifPresent(holder -> this.addDefaultSound(type, holder));
   }
 
   public boolean isEmpty() {

@@ -21,8 +21,13 @@ package de.markusbordihn.easynpc.client.renderer;
 
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.block.ModBlocks;
+import de.markusbordihn.easynpc.block.entity.EasyNPCSpawnerBlockEntity;
 import de.markusbordihn.easynpc.client.renderer.blockentity.BaseEasyNPCSpawnerBlockEntityRenderer;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import de.markusbordihn.easynpc.client.renderer.blockentity.EasyNPCSpawnerRenderState;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -35,7 +40,11 @@ public class BlockEntityRenderer {
   public static void register() {
     log.info("{} Block Entity Renderers ...", Constants.LOG_REGISTER_PREFIX);
 
-    BlockEntityRendererRegistry.register(
-        ModBlocks.EASY_NPC_SPAWNER_ENTITY, BaseEasyNPCSpawnerBlockEntityRenderer::new);
+    BlockEntityRendererProvider<EasyNPCSpawnerBlockEntity, EasyNPCSpawnerRenderState>
+        spawnerRendererProvider = BaseEasyNPCSpawnerBlockEntityRenderer::new;
+    Registry.register(
+        BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+        BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(ModBlocks.EASY_NPC_SPAWNER_ENTITY),
+        spawnerRendererProvider);
   }
 }

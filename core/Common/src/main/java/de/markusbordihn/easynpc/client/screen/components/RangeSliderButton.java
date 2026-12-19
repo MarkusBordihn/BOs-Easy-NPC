@@ -343,18 +343,18 @@ public class RangeSliderButton extends AbstractWidget {
 
   private void showTextField(Button button) {
     this.updateTextField();
-    this.sliderButton.visible = false;
+    this.sliderButton.setVisible(false);
     this.sliderButton.setFocused(false);
-    this.textButtonEdit.visible = false;
-    this.textButtonDone.visible = true;
-    this.textField.visible = true;
+    this.textButtonEdit.setVisible(false);
+    this.textButtonDone.setVisible(true);
+    this.textField.setVisible(true);
   }
 
   private void showSliderButton(Button button) {
-    this.sliderButton.visible = true;
-    this.textButtonEdit.visible = true;
-    this.textButtonDone.visible = false;
-    this.textField.visible = false;
+    this.sliderButton.setVisible(true);
+    this.textButtonEdit.setVisible(true);
+    this.textButtonDone.setVisible(false);
+    this.textField.setVisible(false);
     this.textField.setFocused(false);
   }
 
@@ -368,8 +368,7 @@ public class RangeSliderButton extends AbstractWidget {
   }
 
   @Override
-  public void extractWidgetRenderState(
-      GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+  public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
     this.sliderButton.active = this.active;
     this.textButtonDecrease.active = this.active && this.showButtons;
     this.textButtonIncrease.active = this.active && this.showButtons;
@@ -377,23 +376,23 @@ public class RangeSliderButton extends AbstractWidget {
     this.textButtonEdit.active = this.active && this.showButtons;
     this.textButtonDone.active = this.active && this.showButtons;
 
-    if (this.sliderButton.visible) {
-      this.sliderButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-    } else if (this.textField.visible) {
-      this.textField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    if (this.sliderButton.isVisible()) {
+      this.sliderButton.extractRenderState(guiGraphics);
+    } else if (this.textField.isVisible()) {
+      this.textField.extractRenderState(guiGraphics);
     }
 
     if (!this.showButtons) {
       return;
     }
 
-    this.textButtonDecrease.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-    this.textButtonIncrease.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-    this.textButtonReset.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    this.textButtonDecrease.extractRenderState(guiGraphics);
+    this.textButtonIncrease.extractRenderState(guiGraphics);
+    this.textButtonReset.extractRenderState(guiGraphics);
     if (this.textButtonEdit.isVisible()) {
-      this.textButtonEdit.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+      this.textButtonEdit.extractRenderState(guiGraphics);
     } else if (this.textButtonDone.isVisible()) {
-      this.textButtonDone.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+      this.textButtonDone.extractRenderState(guiGraphics);
     }
   }
 
@@ -403,11 +402,11 @@ public class RangeSliderButton extends AbstractWidget {
       return false;
     }
 
-    if (this.sliderButton.visible
+    if (this.sliderButton.isVisible()
         && this.sliderButton.mouseClicked(mouseButtonEvent, doubleClick)) {
       return true;
     }
-    if (this.textField.visible && this.textField.mouseClicked(mouseButtonEvent, doubleClick)) {
+    if (this.textField.isVisible() && this.textField.mouseClicked(mouseButtonEvent, doubleClick)) {
       this.textField.setFocused(true);
       return true;
     }
@@ -416,9 +415,9 @@ public class RangeSliderButton extends AbstractWidget {
     this.textButtonIncrease.mouseClicked(mouseButtonEvent, doubleClick);
     this.textButtonReset.mouseClicked(mouseButtonEvent, doubleClick);
 
-    if (this.textButtonEdit.visible) {
+    if (this.textButtonEdit.isVisible()) {
       this.textButtonEdit.mouseClicked(mouseButtonEvent, doubleClick);
-    } else if (this.textButtonDone.visible) {
+    } else if (this.textButtonDone.isVisible()) {
       this.textButtonDone.mouseClicked(mouseButtonEvent, doubleClick);
     }
 
@@ -427,7 +426,7 @@ public class RangeSliderButton extends AbstractWidget {
 
   @Override
   public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
-    if (this.textField.visible) {
+    if (this.textField.isVisible()) {
       this.textField.mouseReleased(mouseButtonEvent);
     }
 
@@ -436,9 +435,9 @@ public class RangeSliderButton extends AbstractWidget {
 
   @Override
   public boolean mouseScrolled(double x, double y, double scrollDeltaX, double scrollDeltaY) {
-    if (this.sliderButton.visible) {
+    if (this.sliderButton.isVisible()) {
       return this.sliderButton.mouseScrolled(x, y, scrollDeltaX, scrollDeltaY);
-    } else if (this.textField.visible) {
+    } else if (this.textField.isVisible()) {
       return this.textField.mouseScrolled(x, y, scrollDeltaX, scrollDeltaY);
     }
 
@@ -447,7 +446,7 @@ public class RangeSliderButton extends AbstractWidget {
 
   @Override
   public void onDrag(MouseButtonEvent mouseButtonEvent, double deltaX, double deltaY) {
-    if (this.sliderButton.visible
+    if (this.sliderButton.isVisible()
         && this.sliderButton.isMouseOver(mouseButtonEvent.x(), mouseButtonEvent.y())) {
       this.sliderButton.triggerOnDrag(mouseButtonEvent, deltaX, deltaY);
     }
@@ -455,9 +454,9 @@ public class RangeSliderButton extends AbstractWidget {
 
   @Override
   public boolean charTyped(CharacterEvent characterEvent) {
-    if (this.sliderButton.visible) {
+    if (this.sliderButton.isVisible()) {
       return this.sliderButton.charTyped(characterEvent);
-    } else if (this.textField.visible) {
+    } else if (this.textField.isVisible()) {
       return this.textField.charTyped(characterEvent);
     }
 
@@ -466,9 +465,9 @@ public class RangeSliderButton extends AbstractWidget {
 
   @Override
   public boolean keyPressed(KeyEvent keyEvent) {
-    if (this.sliderButton.visible) {
+    if (this.sliderButton.isVisible()) {
       return this.sliderButton.keyPressed(keyEvent);
-    } else if (this.textField.visible) {
+    } else if (this.textField.isVisible()) {
       return this.textField.keyPressed(keyEvent);
     }
 

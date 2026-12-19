@@ -122,12 +122,9 @@ public class ConditionDataListEntry extends ObjectSelectionList.Entry<ConditionD
   }
 
   @Override
-  public void extractContent(
-      GuiGraphicsExtractor guiGraphics,
-      int mouseX,
-      int mouseY,
-      boolean isHovered,
-      float partialTicks) {
+  public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isHovered) {
+    int mouseX = guiGraphics.mouseX();
+    int mouseY = guiGraphics.mouseY();
 
     int top = this.getY();
     int entryHeight = this.getHeight();
@@ -162,9 +159,9 @@ public class ConditionDataListEntry extends ObjectSelectionList.Entry<ConditionD
 
     int buttonTop = top + 4;
     this.editButton.setY(buttonTop);
-    this.editButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    this.editButton.extractRenderState(guiGraphics);
     this.deleteButton.setY(buttonTop);
-    this.deleteButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    this.deleteButton.extractRenderState(guiGraphics);
 
     this.renderSeparatorLines(guiGraphics, top);
   }

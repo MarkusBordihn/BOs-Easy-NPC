@@ -43,12 +43,13 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class DialogArgument implements ArgumentType<Pair<UUID, String>> {
+public class DialogArgument implements SerializableArgument.ContextFree<Pair<UUID, String>> {
 
   public static final SimpleCommandExceptionType ERROR_INVALID_UUID =
       new SimpleCommandExceptionType(TextComponent.getTranslatedTextRaw("argument.uuid.invalid"));
@@ -59,10 +60,20 @@ public class DialogArgument implements ArgumentType<Pair<UUID, String>> {
           "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$");
   private static final Pattern ALLOWED_CHARACTERS_ID = Pattern.compile("^(\\w+)");
   private static final Logger log = LogManager.getLogger(Constants.LOG_NAME);
+  private static final DialogArgument INSTANCE = new DialogArgument();
+  public static final SerializableArgument.Type<DialogArgument> TYPE =
+      SerializableArgument.singletonType(INSTANCE);
   private Map<String, DialogDataEntry> dialogDataEntriesCache = new HashMap<>();
 
-  public static DialogArgument uuidOrLabel() {
-    return new DialogArgument();
+  private DialogArgument() {}
+
+  public static ArgumentType<Pair<UUID, String>> uuidOrLabel() {
+    return INSTANCE.toBrigadier();
+  }
+
+  @Override
+  public SerializableArgument.Type<DialogArgument> type() {
+    return TYPE;
   }
 
   public static Pair<UUID, String> getUuidOrLabel(
@@ -105,15 +116,16 @@ public class DialogArgument implements ArgumentType<Pair<UUID, String>> {
   }
 
   @Override
-  public <S> CompletableFuture<Suggestions> listSuggestions(
-      final CommandContext<S> context, final SuggestionsBuilder suggestionsBuilder) {
+  public CompletableFuture<Suggestions> listSuggestions(
+      final CommandContext<? extends SuggestionContext> context,
+      final SuggestionsBuilder suggestionsBuilder) {
 
     EntitySelector entitySelector;
     try {
       entitySelector = context.getArgument("target", EntitySelector.class);
     } catch (IllegalArgumentException e) {
       log.error("Failed to get entity target selector from context {}:", context, e);
-      return SharedSuggestionProvider.suggest(new HashSet<>(), suggestionsBuilder);
+      return SuggestionContext.suggest(new HashSet<>(), suggestionsBuilder);
     }
 
     UUID entityUUID =
@@ -130,10 +142,10 @@ public class DialogArgument implements ArgumentType<Pair<UUID, String>> {
       DialogDataSet dialogDataSet = DialogDataManager.getDialogDataSet(entityUUID);
       Map<String, DialogDataEntry> dialogDataEntries = dialogDataSet.getDialogByLabelMap();
       this.dialogDataEntriesCache = dialogDataEntries;
-      return SharedSuggestionProvider.suggest(dialogDataEntries.keySet(), suggestionsBuilder);
+      return SuggestionContext.suggest(dialogDataEntries.keySet(), suggestionsBuilder);
     }
 
-    return SharedSuggestionProvider.suggest(new HashSet<>(), suggestionsBuilder);
+    return SuggestionContext.suggest(new HashSet<>(), suggestionsBuilder);
   }
 
   @Override
