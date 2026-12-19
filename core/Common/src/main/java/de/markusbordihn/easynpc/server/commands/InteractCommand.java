@@ -57,6 +57,7 @@ public class InteractCommand extends Command {
     }
 
     actionHandler.interactWithBlock(blockPos);
-    return sendSuccessMessage(context, easyNPC + " interacted with block at " + blockPos);
+    return sendSuccessMessage(
+        context, nameOf(easyNPC) + " interacted with block at " + blockPos.toShortString());
   }
 }

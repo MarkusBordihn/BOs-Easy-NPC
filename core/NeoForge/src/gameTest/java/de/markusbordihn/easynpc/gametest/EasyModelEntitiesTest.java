@@ -37,6 +37,16 @@ public final class EasyModelEntitiesTest {
     helper.succeed();
   }
 
+  public static void testExampleProfilesCoverEveryBodyType(GameTestHelper helper) {
+    EasyModelEntitiesTestHelper.assertExampleProfilesCoverEveryBodyType(helper);
+    helper.succeed();
+  }
+
+  public static void testSpawnEggHasItsOwnName(GameTestHelper helper) {
+    EasyModelEntitiesTestHelper.assertSpawnEggHasItsOwnName(helper);
+    helper.succeed();
+  }
+
   public static void testDefaultProfileDefinesTheNPC(GameTestHelper helper) {
     EasyModelEntitiesTestHelper.assertDefaultProfileDefinesTheNPC(helper, easyModelNPC());
     helper.succeed();

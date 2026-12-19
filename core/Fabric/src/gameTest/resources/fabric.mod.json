@@ -68,6 +68,7 @@
       "de.markusbordihn.easynpc.gametest.InteractionResultTest",
       "de.markusbordihn.easynpc.gametest.InventoryTest",
       "de.markusbordihn.easynpc.gametest.ObjectiveApiTest",
+      "de.markusbordihn.easynpc.gametest.AddonDataTest",
       "de.markusbordihn.easynpc.gametest.ShoulderTest",
       "de.markusbordihn.easynpc.gametest.AttributeCommandTest",
       "de.markusbordihn.easynpc.gametest.ModelRootCommandTest",

@@ -94,7 +94,7 @@ public class PoseCommand extends Command {
       return setPose(context, easyNPC, resourceLocation);
     }
 
-    BlockPos targetPosition = new BlockPos((int) position.x, (int) position.y, (int) position.z);
+    BlockPos targetPosition = BlockPos.containing(position);
     MoveToPositionGoal<E> moveToPositionGoal =
         new MoveToPositionGoal<>(
             (E) easyNPC,
@@ -109,7 +109,7 @@ public class PoseCommand extends Command {
         "NPC "
             + easyNPC.getEntityUUID()
             + " moving to "
-            + targetPosition
+            + targetPosition.toShortString()
             + " then setting pose "
             + resourceLocation
             + " !");

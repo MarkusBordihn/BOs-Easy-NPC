@@ -80,7 +80,7 @@ public class TradingCommand extends Command {
 
     tradingData.resetTradingOffers();
     return sendSuccessMessage(
-        context, "Trading offers for " + easyNPC + " were reset to default values.");
+        context, "Trading offers for " + nameOf(easyNPC) + " were reset to default values.");
   }
 
   private static int open(
@@ -101,6 +101,11 @@ public class TradingCommand extends Command {
 
     tradingData.openTradingScreen(serverPlayer);
     return sendSuccessMessage(
-        context, "Opened trading screen for " + serverPlayer + " with merchant " + easyNPC + " !");
+        context,
+        "Opened trading screen for "
+            + serverPlayer.getName().getString()
+            + " with merchant "
+            + nameOf(easyNPC)
+            + " !");
   }
 }

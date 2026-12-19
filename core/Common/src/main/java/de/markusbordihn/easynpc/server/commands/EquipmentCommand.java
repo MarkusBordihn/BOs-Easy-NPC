@@ -81,11 +81,15 @@ public class EquipmentCommand extends Command {
     if (!EquipmentHandler.setEquipmentSlotItem(easyNPC, equipmentSlot, itemStack)) {
       return sendFailureMessage(
           context,
-          easyNPC + " failed to set item stack " + itemStack + " for slot " + equipmentSlot);
+          nameOf(easyNPC)
+              + " failed to set item stack "
+              + itemStack
+              + " for slot "
+              + equipmentSlot);
     }
 
     return sendSuccessMessage(
-        context, easyNPC + " set item stack " + itemStack + " for slot " + equipmentSlot);
+        context, nameOf(easyNPC) + " set item stack " + itemStack + " for slot " + equipmentSlot);
   }
 
   private static int removeItemSlot(

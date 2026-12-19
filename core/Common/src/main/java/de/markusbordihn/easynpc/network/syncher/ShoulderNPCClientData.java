@@ -20,6 +20,7 @@
 package de.markusbordihn.easynpc.network.syncher;
 
 import de.markusbordihn.easynpc.entity.easynpc.data.ActionEventDataCapable;
+import de.markusbordihn.easynpc.entity.easynpc.data.AddonDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.DialogDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.FactionDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.InventoryDataCapable;
@@ -39,6 +40,8 @@ public final class ShoulderNPCClientData {
   private static final Set<String> SERVER_ONLY_TAGS =
       Set.of(
           ActionEventDataCapable.DATA_ACTION_DATA_TAG,
+          AddonDataCapable.DATA_ADDON_DATA_TAG,
+          AddonDataCapable.DATA_ADDON_INVENTORY_TAG,
           DialogDataCapable.DATA_DIALOG_DATA_TAG,
           FactionDataCapable.DATA_FACTION_NAME_TAG,
           InventoryDataCapable.DATA_INVENTORY_TAG,

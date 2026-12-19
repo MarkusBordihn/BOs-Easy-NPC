@@ -22,11 +22,14 @@ package de.markusbordihn.easynpc.gametest;
 import de.markusbordihn.easynpc.api.event.EasyNPCEventRegistry;
 import de.markusbordihn.easynpc.api.event.ObjectiveEventListener;
 import de.markusbordihn.easynpc.api.handler.EasyNPCObjectiveHandler;
+import de.markusbordihn.easynpc.data.attribute.NavigationType;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataEntry;
 import de.markusbordihn.easynpc.data.objective.ObjectiveType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.CustomMeleeAttackGoal;
+import de.markusbordihn.easynpc.handler.AttributeHandler;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -37,6 +40,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 public class ObjectiveApiTestHelper {
@@ -45,6 +49,15 @@ public class ObjectiveApiTestHelper {
   private static final int EXPLICIT_PRIORITY = 4;
   private static final Vec3 MELEE_ATTACKER_POSITION = new Vec3(1, 0, 1);
   private static final Vec3 MELEE_TARGET_POSITION = new Vec3(2, 0, 1);
+  private static final int MELEE_GAP_FLOOR_HEIGHT = 1;
+  private static final int MELEE_POOL_SIZE = 3;
+  private static final int MELEE_POOL_DEPTH = 3;
+  private static final Vec3 MELEE_GAP_ATTACKER_POSITION =
+      new Vec3(0.3, MELEE_GAP_FLOOR_HEIGHT + 1, 1.5);
+  private static final Vec3 MELEE_GAP_TARGET_POSITION =
+      new Vec3(1.9, MELEE_GAP_FLOOR_HEIGHT + 1, 1.5);
+  private static final Vec3 MELEE_FIRST_TARGET_POSITION =
+      new Vec3(1.5, MELEE_GAP_FLOOR_HEIGHT + 1, 2.7);
   private static final double FAST_ATTACK_SPEED = 4.0D;
   private static final int MELEE_ATTACK_TEST_TICKS = 40;
   private static final int DEFAULT_MELEE_ATTACKS = 2;
@@ -157,6 +170,34 @@ public class ObjectiveApiTestHelper {
         helper, "A removed objective must fire one event", 1, objectiveEventCounter.removedEvents);
   }
 
+  public static void assertAttackTargetFollowsAttackObjectives(
+      GameTestHelper helper, EntityType<?> entityType) {
+    EasyNPC<?> easyNPC = GameTestHelpers.mockEasyNPC(helper, entityType, NPC_POSITION);
+    Mob monster = GameTestHelpers.spawnEntityType(helper, EntityTypes.ZOMBIE);
+    Mob animal = GameTestHelpers.spawnEntityType(helper, EntityTypes.PIG);
+    monster.setNoAi(true);
+    animal.setNoAi(true);
+
+    GameTestHelpers.assertTrue(
+        helper,
+        "An NPC without attack objectives must not have a valid target",
+        !EasyNPCObjectiveHandler.isValidAttackTarget(easyNPC, monster));
+
+    EasyNPCObjectiveHandler.addObjective(easyNPC, ObjectiveType.ATTACK_MONSTER);
+    GameTestHelpers.assertTrue(
+        helper,
+        "A monster must be a valid target for ATTACK_MONSTER",
+        EasyNPCObjectiveHandler.isValidAttackTarget(easyNPC, monster));
+    GameTestHelpers.assertTrue(
+        helper,
+        "An animal must not be a valid target for ATTACK_MONSTER",
+        !EasyNPCObjectiveHandler.isValidAttackTarget(easyNPC, animal));
+    GameTestHelpers.assertTrue(
+        helper,
+        "The NPC must not be a valid target for itself",
+        !EasyNPCObjectiveHandler.isValidAttackTarget(easyNPC, easyNPC.getLivingEntity()));
+  }
+
   public static void assertMeleeAttackUsesAttackSpeed(
       GameTestHelper helper, EntityType<?> entityType) {
     GameTestHelpers.assertEquals(
@@ -169,6 +210,69 @@ public class ObjectiveApiTestHelper {
         "Melee attacks ignore the attack speed",
         FAST_MELEE_ATTACKS,
         countMeleeAttacks(helper, entityType, FAST_ATTACK_SPEED));
+  }
+
+  public static void assertMeleeAttackReachesTargetInNextBlock(
+      GameTestHelper helper, EntityType<?> entityType) {
+    for (int x = 0; x < 3; x++) {
+      for (int z = 0; z < 3; z++) {
+        helper.setBlock(new BlockPos(x, MELEE_GAP_FLOOR_HEIGHT, z), Blocks.STONE);
+      }
+    }
+
+    assertMeleeAttackClosesGap(
+        helper,
+        GameTestHelpers.mockEasyNPC(helper, entityType, MELEE_GAP_ATTACKER_POSITION));
+  }
+
+  public static void assertMeleeAttackReachesTargetInWater(
+      GameTestHelper helper, EntityType<?> entityType) {
+    for (int x = -1; x <= MELEE_POOL_SIZE; x++) {
+      for (int z = -1; z <= MELEE_POOL_SIZE; z++) {
+        boolean isWall = x == -1 || z == -1 || x == MELEE_POOL_SIZE || z == MELEE_POOL_SIZE;
+        helper.setBlock(new BlockPos(x, MELEE_GAP_FLOOR_HEIGHT, z), Blocks.STONE);
+        for (int height = 1; height <= MELEE_POOL_DEPTH; height++) {
+          helper.setBlock(
+              new BlockPos(x, MELEE_GAP_FLOOR_HEIGHT + height, z),
+              isWall ? Blocks.GLASS : Blocks.WATER);
+        }
+      }
+    }
+
+    EasyNPC<?> easyNPC =
+        GameTestHelpers.mockEasyNPC(helper, entityType, MELEE_GAP_ATTACKER_POSITION);
+    AttributeHandler.setNavigationType(easyNPC, NavigationType.AQUATIC);
+    assertMeleeAttackClosesGap(helper, easyNPC);
+  }
+
+  private static void assertMeleeAttackClosesGap(GameTestHelper helper, EasyNPC<?> easyNPC) {
+    EasyNPCObjectiveHandler.addObjective(
+        easyNPC, new ObjectiveDataEntry(ObjectiveType.MELEE_ATTACK));
+    PathfinderMob attacker = easyNPC.getPathfinderMob();
+    Mob target = spawnTargetWithoutHurtCooldown(helper, attacker);
+    target.setPos(helper.absoluteVec(MELEE_FIRST_TARGET_POSITION));
+
+    // Only the first path of a fight leads into the block of the target, later ones end before it.
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> assertTargetIsHurt(helper, attacker, target))
+        .thenExecute(
+            () -> {
+              attacker.getNavigation().stop();
+              attacker.setDeltaMovement(Vec3.ZERO);
+              attacker.setPos(helper.absoluteVec(MELEE_GAP_ATTACKER_POSITION));
+              target.setPos(helper.absoluteVec(MELEE_GAP_TARGET_POSITION));
+              target.setHealth(target.getMaxHealth());
+            })
+        .thenWaitUntil(() -> assertTargetIsHurt(helper, attacker, target))
+        .thenSucceed();
+  }
+
+  private static void assertTargetIsHurt(GameTestHelper helper, Mob attacker, Mob target) {
+    GameTestHelpers.assertTrue(
+        helper,
+        "The NPC does not reach its target, but stands at " + attacker.position(),
+        target.getHealth() < target.getMaxHealth());
   }
 
   private static int countMeleeAttacks(
@@ -201,7 +305,7 @@ public class ObjectiveApiTestHelper {
   }
 
   private static Mob spawnTargetWithoutHurtCooldown(GameTestHelper helper, PathfinderMob attacker) {
-    Mob target = GameTestHelpers.spawnEntityType(helper, EntityTypes.ZOMBIE);
+    Mob target = GameTestHelpers.spawnEntityType(helper, EntityTypes.HUSK);
     target.setNoAi(true);
     target.setPos(helper.absoluteVec(MELEE_TARGET_POSITION));
     attacker.setTarget(target);

@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.gametest;
 
 import static de.markusbordihn.easynpc.gametest.GameTestEntityTypes.humanoid;
 
+import de.markusbordihn.easynpc.data.attribute.NavigationType;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class EnvironmentalAttributeTest {
@@ -35,5 +36,43 @@ public final class EnvironmentalAttributeTest {
   public static void testNoGravityIsClearedOnPresetImport(GameTestHelper helper) {
     EnvironmentalAttributeTestHelper.assertNoGravityIsClearedOnPresetImport(helper, humanoid());
     helper.succeed();
+  }
+
+  public static void testFloatingNPCStaysCalmAtTheSurface(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertNPCFloatsCalmlyAtTheSurface(
+        helper, humanoid(), NavigationType.GROUND, true);
+  }
+
+  public static void testNPCWithoutFloatStaysCalmAtTheSurface(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertNPCFloatsCalmlyAtTheSurface(
+        helper, humanoid(), NavigationType.GROUND, false);
+  }
+
+  public static void testFloatingAquaticNPCStaysCalmAtTheSurface(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertNPCFloatsCalmlyAtTheSurface(
+        helper, humanoid(), NavigationType.AQUATIC, true);
+  }
+
+  public static void testFloatingNPCReachesTheShore(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertFloatingNPCReachesTheShore(helper, humanoid(), true);
+  }
+
+  public static void testNPCWithoutFloatReachesTheShore(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertFloatingNPCReachesTheShore(helper, humanoid(), false);
+  }
+
+  public static void testFloatingAquaticNPCFollowsThroughWater(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertFloatingAquaticNPCFollowsThroughWater(
+        helper, humanoid());
+  }
+
+  public static void testFloatingAquaticNPCStaysOffLilyPads(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertFloatingAquaticNPCStaysOffLilyPads(
+        helper, humanoid());
+  }
+
+  public static void testAquaticNPCAboveFloatLevelSinksAndFindsPath(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertAquaticNPCAboveFloatLevelSinksAndFindsPath(
+        helper, humanoid());
   }
 }

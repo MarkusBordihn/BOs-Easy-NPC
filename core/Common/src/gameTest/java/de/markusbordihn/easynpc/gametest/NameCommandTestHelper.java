@@ -43,6 +43,24 @@ public class NameCommandTestHelper {
         .getDisplayStringAttribute(DisplayAttributeType.NAME_VISIBILITY);
   }
 
+  public static void assertNameColorKeepsVisibility(
+      GameTestHelper helper, EntityType<?> entityType) {
+    EasyNPC<?> easyNPC = GameTestHelpers.mockEasyNPC(helper, entityType, NPC_POSITION);
+    easyNPC.registerEasyNPCDefaultData();
+    executeConsoleCommand(
+        helper, "easy_npc name set " + easyNPC.getEntityUUID() + " \"Test\" red near");
+
+    int colorResult =
+        executeConsoleCommand(helper, "easy_npc name color " + easyNPC.getEntityUUID() + " blue");
+
+    GameTestHelpers.assertEquals(helper, "Name color command result", 1, colorResult);
+    GameTestHelpers.assertEquals(
+        helper,
+        "Name visibility after color",
+        NameVisibilityType.NEAR.name(),
+        getNameVisibility(easyNPC));
+  }
+
   public static void assertNameClearHidesName(GameTestHelper helper, EntityType<?> entityType) {
     EasyNPC<?> easyNPC = GameTestHelpers.mockEasyNPC(helper, entityType, NPC_POSITION);
     easyNPC.registerEasyNPCDefaultData();

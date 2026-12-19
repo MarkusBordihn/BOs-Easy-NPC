@@ -23,6 +23,8 @@ import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataEntry;
 import de.markusbordihn.easynpc.data.objective.ObjectiveGoalFactory;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
+import java.util.function.Predicate;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -50,6 +52,14 @@ public record PathfinderMobObjectiveFactory(ObjectiveGoalFactory delegate)
     }
 
     return this.delegate.createTarget(objectiveDataEntry, easyNPC);
+  }
+
+  @Override
+  public Predicate<LivingEntity> createTargetSelector(
+      ObjectiveDataEntry objectiveDataEntry, EasyNPC<?> easyNPC) {
+    return this.isCompatible(easyNPC)
+        ? this.delegate.createTargetSelector(objectiveDataEntry, easyNPC)
+        : null;
   }
 
   @Override

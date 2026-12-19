@@ -71,4 +71,9 @@ public class RotationConfigurationScreen<T extends ConfigurationMenu>
         512,
         256);
   }
+
+  @Override
+  protected void renderLabels(GuiGraphicsExtractor guiGraphics, int x, int y) {
+    // No title bar area in background_small
+  }
 }

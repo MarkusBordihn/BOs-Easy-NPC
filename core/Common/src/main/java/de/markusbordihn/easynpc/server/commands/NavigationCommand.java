@@ -92,16 +92,16 @@ public class NavigationCommand extends Command {
       return sendFailureMessageNoNavigationData(context, easyNPC);
     }
 
-    BlockPos blockPos = new BlockPos((int) position.x, (int) position.y, (int) position.z);
+    BlockPos blockPos = BlockPos.containing(position);
     navigationData.setNPCHomePosition(blockPos);
     return sendSuccessMessage(
         context,
         "Set home position for EasyNPC "
-            + easyNPC
+            + nameOf(easyNPC)
             + " with UUID "
             + easyNPC.getEntityUUID()
             + " to "
-            + blockPos);
+            + blockPos.toShortString());
   }
 
   private static int setPosition(CommandSourceStack context, EasyNPC<?> easyNPC, Vec3 position) {
@@ -118,7 +118,7 @@ public class NavigationCommand extends Command {
     return sendSuccessMessage(
         context,
         "Set position for EasyNPC "
-            + easyNPC
+            + nameOf(easyNPC)
             + " with UUID "
             + easyNPC.getEntityUUID()
             + " to "
@@ -136,6 +136,6 @@ public class NavigationCommand extends Command {
     }
 
     navigationData.getGroundPathNavigation().recomputePath();
-    return sendSuccessMessage(context, "Reset navigation for EasyNPC " + easyNPC);
+    return sendSuccessMessage(context, "Reset navigation for EasyNPC " + nameOf(easyNPC));
   }
 }

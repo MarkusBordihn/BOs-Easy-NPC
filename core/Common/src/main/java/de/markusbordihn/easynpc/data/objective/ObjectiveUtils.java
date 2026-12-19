@@ -21,6 +21,8 @@ package de.markusbordihn.easynpc.data.objective;
 
 import de.markusbordihn.easynpc.data.objective.factory.ObjectiveFactoryResolver;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
+import java.util.function.Predicate;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 public class ObjectiveUtils {
@@ -37,5 +39,13 @@ public class ObjectiveUtils {
       ObjectiveDataEntry objectiveDataEntry, EasyNPC<?> easyNPC) {
     ObjectiveGoalFactory goalFactory = ObjectiveFactoryResolver.resolve(objectiveDataEntry);
     return goalFactory != null ? goalFactory.createTarget(objectiveDataEntry, easyNPC) : null;
+  }
+
+  public static Predicate<LivingEntity> createObjectiveTargetSelector(
+      ObjectiveDataEntry objectiveDataEntry, EasyNPC<?> easyNPC) {
+    ObjectiveGoalFactory goalFactory = ObjectiveFactoryResolver.resolve(objectiveDataEntry);
+    return goalFactory != null
+        ? goalFactory.createTargetSelector(objectiveDataEntry, easyNPC)
+        : null;
   }
 }
