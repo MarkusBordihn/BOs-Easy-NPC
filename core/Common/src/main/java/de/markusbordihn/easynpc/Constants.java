@@ -53,6 +53,12 @@ public final class Constants {
       new ResourceLocation(Constants.MOD_ID, "textures/gui/dialog/scene_medium.png");
   public static final ResourceLocation TEXTURE_DIALOG_SCENE_SMALL =
       new ResourceLocation(Constants.MOD_ID, "textures/gui/dialog/scene_small.png");
+  public static final ResourceLocation TEXTURE_DIALOG_SCENE_LARGE_RIGHT =
+      new ResourceLocation(Constants.MOD_ID, "textures/gui/dialog/scene_large_right.png");
+  public static final ResourceLocation TEXTURE_DIALOG_SCENE_MEDIUM_RIGHT =
+      new ResourceLocation(Constants.MOD_ID, "textures/gui/dialog/scene_medium_right.png");
+  public static final ResourceLocation TEXTURE_DIALOG_SCENE_SMALL_RIGHT =
+      new ResourceLocation(Constants.MOD_ID, "textures/gui/dialog/scene_small_right.png");
   public static final ResourceLocation TEXTURE_INVENTORY =
       new ResourceLocation(MINECRAFT_PREFIX, "textures/gui/container/inventory.png");
   public static final ResourceLocation TEXTURE_SPAWNER =

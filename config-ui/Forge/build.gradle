@@ -233,6 +233,14 @@ tasks.named('build') {
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
   doFirst {
     delete project.file('run/gametestserver/world')
+
+    // Forge 1.20.1 creates this world from server.properties and not as flat world like vanilla. In
+    // the default landscape, gravel falls into the tests.
+    project.mkdir('run/gametestserver')
+    ant.propertyfile(file: project.file('run/gametestserver/server.properties')) {
+      entry(key: 'level-type', value: 'minecraft:flat')
+      entry(key: 'generate-structures', value: 'false')
+    }
   }
 }
 

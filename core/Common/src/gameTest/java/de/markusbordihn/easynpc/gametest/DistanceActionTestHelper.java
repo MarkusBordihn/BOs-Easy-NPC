@@ -117,6 +117,26 @@ public class DistanceActionTestHelper {
         easyNPC.getEasyNPCStateData().getStateNumber(TOUCH_STATE));
   }
 
+  public static void assertDistanceActionsTriggerAgainWhileOthersStay(
+      GameTestHelper helper, EntityType<?> entityType) {
+    EasyNPC<?> easyNPC = createNPCWithDistanceActions(helper, entityType);
+    ServerPlayer returningPlayer =
+        GameTestHelpers.mockServerPlayer(helper, TOUCH_POSITION, "returning-player");
+    GameTestHelpers.mockServerPlayer(helper, TOUCH_POSITION, "staying-player");
+
+    easyNPC.getEasyNPCActionHandler().checkDistanceActions();
+    returningPlayer.setPos(helper.absoluteVec(OUT_OF_TOUCH_POSITION));
+    easyNPC.getEasyNPCActionHandler().checkDistanceActions();
+    returningPlayer.setPos(helper.absoluteVec(TOUCH_POSITION));
+    easyNPC.getEasyNPCActionHandler().checkDistanceActions();
+
+    GameTestHelpers.assertEquals(
+        helper,
+        "Only the returning player must trigger the touch action again",
+        3,
+        easyNPC.getEasyNPCStateData().getStateNumber(TOUCH_STATE));
+  }
+
   private static EasyNPC<?> createNPCWithDistanceActions(
       GameTestHelper helper, EntityType<?> entityType) {
     EasyNPC<?> easyNPC = GameTestHelpers.mockEasyNPC(helper, entityType, NPC_POSITION);

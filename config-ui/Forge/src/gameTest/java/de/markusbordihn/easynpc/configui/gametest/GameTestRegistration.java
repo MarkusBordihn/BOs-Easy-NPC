@@ -23,12 +23,29 @@ import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.gametest.GameTestFunctions;
 import java.util.Collection;
 import net.minecraft.gametest.framework.GameTestGenerator;
+import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.world.level.GameRules;
+import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.GameTestHolder;
 
 @GameTestHolder(Constants.MOD_ID)
+@Mod.EventBusSubscriber(modid = Constants.MOD_ID)
 public class GameTestRegistration {
+
+  // Vanilla game test servers turn natural spawning off, Forge 1.20.1 uses the default game rules.
+  @SubscribeEvent
+  public static void disableNaturalSpawning(ServerStartingEvent event) {
+    if (event.getServer() instanceof GameTestServer gameTestServer) {
+      gameTestServer
+          .getGameRules()
+          .getRule(GameRules.RULE_DOMOBSPAWNING)
+          .set(false, gameTestServer);
+    }
+  }
 
   @GameTestGenerator
   public Collection<TestFunction> gameTests() {

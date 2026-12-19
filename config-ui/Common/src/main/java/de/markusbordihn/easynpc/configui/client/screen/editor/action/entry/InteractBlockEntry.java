@@ -34,21 +34,21 @@ public class InteractBlockEntry extends ActionEntryWidget {
             new TextField(this.font, editorLeft, editorTop + 20, 70, 16));
     this.blockPosXTextField.setMaxLength(8);
     this.blockPosXTextField.setValue(String.valueOf(blockPos.getX()));
-    this.blockPosXTextField.setFilter(ValueUtils::isNumericValue);
+    this.blockPosXTextField.setFilter(ValueUtils::isNumericInput);
 
     this.blockPosYTextField =
         this.screen.addActionEntryWidget(
             new TextField(this.font, editorLeft + 100, editorTop + 20, 70, 16));
     this.blockPosYTextField.setMaxLength(8);
     this.blockPosYTextField.setValue(String.valueOf(blockPos.getY()));
-    this.blockPosYTextField.setFilter(ValueUtils::isNumericValue);
+    this.blockPosYTextField.setFilter(ValueUtils::isNumericInput);
 
     this.blockPosZTextField =
         this.screen.addActionEntryWidget(
             new TextField(this.font, editorLeft + 200, editorTop + 20, 70, 16));
     this.blockPosZTextField.setMaxLength(8);
     this.blockPosZTextField.setValue(String.valueOf(blockPos.getZ()));
-    this.blockPosZTextField.setFilter(ValueUtils::isNumericValue);
+    this.blockPosZTextField.setFilter(ValueUtils::isNumericInput);
   }
 
   @Override
@@ -70,6 +70,13 @@ public class InteractBlockEntry extends ActionEntryWidget {
                 Integer.parseInt(this.blockPosXTextField.getValue()),
                 Integer.parseInt(this.blockPosYTextField.getValue()),
                 Integer.parseInt(this.blockPosZTextField.getValue())));
+  }
+
+  @Override
+  public boolean isValid() {
+    return isCoordinate(this.blockPosXTextField)
+        && isCoordinate(this.blockPosYTextField)
+        && isCoordinate(this.blockPosZTextField);
   }
 
   @Override

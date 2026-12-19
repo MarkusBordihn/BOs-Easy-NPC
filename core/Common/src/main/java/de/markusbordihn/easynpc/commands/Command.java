@@ -87,11 +87,20 @@ public class Command {
     return SINGLE_SUCCESS;
   }
 
+  protected static String nameOf(EasyNPC<?> easyNPC) {
+    return easyNPC.getEntity().getName().getString();
+  }
+
   public static int sendFailureMessageNoData(
       CommandSourceStack context, EasyNPC<?> easyNPC, String dataName) {
     return sendFailureMessage(
         context,
-        "No " + dataName + " available for " + easyNPC + " with UUID " + easyNPC.getEntityUUID());
+        "No "
+            + dataName
+            + " available for "
+            + nameOf(easyNPC)
+            + " with UUID "
+            + easyNPC.getEntityUUID());
   }
 
   public static int sendFailureMessageNoNavigationData(

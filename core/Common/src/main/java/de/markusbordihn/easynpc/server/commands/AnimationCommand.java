@@ -201,10 +201,11 @@ public final class AnimationCommand extends Command {
     EasyNPC<?> easyNPC = EasyNPCArgument.getEntityWithAccess(context, NPC_TARGET_ARG);
     String animationName = StringArgumentType.getString(context, ANIMATION_ARG);
     if (!ModelAnimationAPI.playAnimation(easyNPC, animationName, playback, transition)) {
-      return sendFailureMessage(source, "Unable to play animation for " + easyNPC);
+      return sendFailureMessage(source, "Unable to play animation for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(source, "Playing animation " + animationName + " for " + easyNPC);
+    return sendSuccessMessage(
+        source, "Playing animation " + animationName + " for " + nameOf(easyNPC));
   }
 
   private static <T> T optionalArgument(
@@ -223,17 +224,17 @@ public final class AnimationCommand extends Command {
     }
 
     if (!ModelAnimationAPI.stopAnimation(easyNPC, transition)) {
-      return sendFailureMessage(context, "Unable to stop animation for " + easyNPC);
+      return sendFailureMessage(context, "Unable to stop animation for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Stopping animation for " + easyNPC);
+    return sendSuccessMessage(context, "Stopping animation for " + nameOf(easyNPC));
   }
 
   private static int restart(CommandSourceStack context, EasyNPC<?> easyNPC) {
     if (!ModelAnimationAPI.restartAnimation(easyNPC)) {
-      return sendFailureMessage(context, "Unable to restart animation for " + easyNPC);
+      return sendFailureMessage(context, "Unable to restart animation for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Restarting animation for " + easyNPC);
+    return sendSuccessMessage(context, "Restarting animation for " + nameOf(easyNPC));
   }
 }

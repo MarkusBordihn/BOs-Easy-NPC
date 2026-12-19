@@ -1,6 +1,7 @@
 package de.markusbordihn.easynpc.client.renderer.entity.standard;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import de.markusbordihn.easynpc.client.model.EasyNPCModelManager;
 import de.markusbordihn.easynpc.client.model.EasyNPCModelManagerAccessor;
 import de.markusbordihn.easynpc.client.model.ModModelLayers;
@@ -18,13 +19,16 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.phys.Vec3;
 
 public class PlayerRenderer<T extends PathfinderMob> extends LivingEntityRenderer<T, PlayerModel<T>>
     implements EasyNPCEntityRenderer {
 
   protected static final ResourceLocation DEFAULT_TEXTURE =
       HumanoidSkinVariant.STEVE.getTextureLocation();
+  private static final Vec3 CROUCHING_RENDER_OFFSET = new Vec3(0.0D, -0.125D, 0.0D);
 
   public PlayerRenderer(EntityRendererProvider.Context context) {
     this(context, false);
@@ -75,7 +79,31 @@ public class PlayerRenderer<T extends PathfinderMob> extends LivingEntityRendere
       }
     }
 
+    this.getModel().crouching = entity.isCrouching();
     super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+  }
+
+  @Override
+  public Vec3 getRenderOffset(T entity, float partialTicks) {
+    return entity.isCrouching()
+        ? CROUCHING_RENDER_OFFSET
+        : super.getRenderOffset(entity, partialTicks);
+  }
+
+  @Override
+  protected void setupRotations(
+      T entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
+    super.setupRotations(entity, poseStack, ageInTicks, rotationYaw, partialTicks);
+    float swimAmount = entity.getSwimAmount(partialTicks);
+    if (swimAmount <= 0.0F) {
+      return;
+    }
+
+    float swimPitch = entity.isInWater() ? -90.0F - entity.getXRot() : -90.0F;
+    poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(swimAmount, 0.0F, swimPitch)));
+    if (entity.isVisuallySwimming()) {
+      poseStack.translate(0.0F, -1.0F, 0.3F);
+    }
   }
 
   @Override

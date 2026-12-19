@@ -41,6 +41,18 @@ public class EasyModelEntitiesTest {
   }
 
   @GameTest(template = "gametest.3x3x3")
+  public void testExampleProfilesCoverEveryBodyType(GameTestHelper helper) {
+    EasyModelEntitiesTestHelper.assertExampleProfilesCoverEveryBodyType(helper);
+    helper.succeed();
+  }
+
+  @GameTest(template = "gametest.3x3x3")
+  public void testSpawnEggHasItsOwnName(GameTestHelper helper) {
+    EasyModelEntitiesTestHelper.assertSpawnEggHasItsOwnName(helper);
+    helper.succeed();
+  }
+
+  @GameTest(template = "gametest.3x3x3")
   public void testDefaultProfileDefinesTheNPC(GameTestHelper helper) {
     EasyModelEntitiesTestHelper.assertDefaultProfileDefinesTheNPC(helper, easyModelNPC());
     helper.succeed();

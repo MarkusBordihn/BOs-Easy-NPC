@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.data.preset;
 
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
+import de.markusbordihn.easynpc.entity.easynpc.data.AddonDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.InventoryDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.NavigationDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.PresetDataCapable;
@@ -98,6 +99,7 @@ public class PresetDataUtils {
   public static CompoundTag removeInventoryContents(CompoundTag entityData) {
     if (entityData != null) {
       entityData.remove(InventoryDataCapable.DATA_INVENTORY_TAG);
+      entityData.remove(AddonDataCapable.DATA_ADDON_INVENTORY_TAG);
     }
 
     return entityData;

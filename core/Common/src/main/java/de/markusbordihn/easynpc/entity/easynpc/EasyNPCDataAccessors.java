@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.entity.easynpc;
 
 import de.markusbordihn.easynpc.data.sound.SoundType;
 import de.markusbordihn.easynpc.entity.easynpc.data.ActionEventDataCapable;
+import de.markusbordihn.easynpc.entity.easynpc.data.AddonDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.AttackDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.AttributeDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.ConfigDataCapable;
@@ -54,6 +55,10 @@ public interface EasyNPCDataAccessors<E extends Mob> {
 
   default ActionEventDataCapable<E> getEasyNPCActionEventData() {
     return this instanceof ActionEventDataCapable<E> actionEventData ? actionEventData : null;
+  }
+
+  default AddonDataCapable<E> getEasyNPCAddonData() {
+    return this instanceof AddonDataCapable<E> addonData ? addonData : null;
   }
 
   default AttackDataCapable<E> getEasyNPCAttackData() {

@@ -19,21 +19,29 @@
 
 package de.markusbordihn.easynpc.gametest;
 
+import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.compat.CompatConstants;
 import de.markusbordihn.easynpc.compat.IntegrationRegistry;
 import de.markusbordihn.easynpc.compat.easymodelentities.EasyModelEntitiesManager;
 import de.markusbordihn.easynpc.data.attribute.NavigationType;
+import de.markusbordihn.easynpc.data.model.ModelType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.NavigationDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.npc.easymodelentities.EasyModelNPC;
 import de.markusbordihn.easynpc.handler.RenderHandler;
+import de.markusbordihn.easynpc.item.ModSpawnEggItem;
+import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public class EasyModelEntitiesTestHelper {
@@ -41,6 +49,19 @@ public class EasyModelEntitiesTestHelper {
   private static final Vec3 NPC_POSITION = new Vec3(1, 2, 1);
   private static final String FLOATING_PROFILE = "easy_model_entities_examples:entity/wisp_lantern";
   private static final String AQUATIC_PROFILE = "easy_model_entities_examples:entity/coral_drifter";
+  private static final String EXAMPLE_PROFILE_PREFIX = "easy_model_entities_examples:entity/";
+  private static final List<ExampleProfile> EXAMPLE_PROFILES =
+      List.of(
+          new ExampleProfile("little_explorer", "BIPED", ModelType.HUMANOID),
+          new ExampleProfile("acorn_trotter", "QUADRUPED", ModelType.QUADRUPED),
+          new ExampleProfile("stone_turtle", "AMPHIBIOUS", ModelType.QUADRUPED),
+          new ExampleProfile("coral_drifter", "AQUATIC", ModelType.QUADRUPED),
+          new ExampleProfile("dawn_sparrow", "WINGED", ModelType.AVIAN),
+          new ExampleProfile("skybound_wanderer", "WINGED_HUMANOID", ModelType.PIXIE),
+          new ExampleProfile("dust_skitter", "ARTHROPOD", ModelType.SPIDER),
+          new ExampleProfile("rune_cube", "CUBOID", ModelType.SLIME),
+          new ExampleProfile("wisp_lantern", "FLOATING", ModelType.SLIME),
+          new ExampleProfile("training_dummy", "STATIC", ModelType.SLIME));
 
   private EasyModelEntitiesTestHelper() {}
 
@@ -54,6 +75,38 @@ public class EasyModelEntitiesTestHelper {
         "The integration must list the default example profile",
         IntegrationRegistry.getModels(EasyModelEntitiesManager.INTEGRATION_ID)
             .contains(new ResourceLocation(EasyModelEntitiesManager.DEFAULT_PROFILE)));
+  }
+
+  public static void assertExampleProfilesCoverEveryBodyType(GameTestHelper helper) {
+    List<ResourceLocation> listedProfiles =
+        IntegrationRegistry.getModels(EasyModelEntitiesManager.INTEGRATION_ID);
+    for (ExampleProfile exampleProfile : EXAMPLE_PROFILES) {
+      ResourceLocation profileId =
+          new ResourceLocation(EXAMPLE_PROFILE_PREFIX + exampleProfile.name());
+      GameTestHelpers.assertTrue(
+          helper, profileId + " must be listed", listedProfiles.contains(profileId));
+      GameTestHelpers.assertEquals(
+          helper,
+          profileId + " must keep its body type",
+          exampleProfile.bodyType(),
+          EasyModelEntitiesManager.getProfileBodyType(profileId));
+      GameTestHelpers.assertEquals(
+          helper,
+          profileId + " must map to its model type",
+          exampleProfile.modelType(),
+          EasyModelEntitiesManager.getProfileModelType(profileId));
+    }
+  }
+
+  public static void assertSpawnEggHasItsOwnName(GameTestHelper helper) {
+    ResourceLocation spawnEggId =
+        new ResourceLocation(Constants.MOD_ID, EasyModelNPC.ID + ModSpawnEggItem.SUFFIX);
+    Item spawnEgg = BuiltInRegistries.ITEM.getOptional(spawnEggId).orElseThrow();
+    GameTestHelpers.assertEquals(
+        helper,
+        "The spawn egg must not repeat the NPC of its type name",
+        Component.translatable(Constants.ITEM_PREFIX + spawnEggId.getPath()).getContents(),
+        spawnEgg.getName(new ItemStack(spawnEgg)).getContents());
   }
 
   public static void assertDefaultProfileDefinesTheNPC(
@@ -151,4 +204,6 @@ public class EasyModelEntitiesTestHelper {
     GameTestHelpers.assertEquals(
         helper, "The NPC height must follow the profile", height, dimensions.height);
   }
+
+  private record ExampleProfile(String name, String bodyType, ModelType modelType) {}
 }

@@ -152,9 +152,9 @@ public class AttackObjective extends Command {
     }
 
     if (removedAny) {
-      return sendSuccessMessage(context, "Removed all attack objectives for " + easyNPC);
+      return sendSuccessMessage(context, "Removed all attack objectives for " + nameOf(easyNPC));
     } else {
-      return sendFailureMessage(context, "No attack objectives found for " + easyNPC);
+      return sendFailureMessage(context, "No attack objectives found for " + nameOf(easyNPC));
     }
   }
 
@@ -172,10 +172,11 @@ public class AttackObjective extends Command {
 
     if (!EasyNPCObjectiveHandler.removeObjective(easyNPC, objectiveType)) {
       return sendFailureMessage(
-          context, "Error removing attack target " + targetName + " for " + easyNPC);
+          context, "Error removing attack target " + targetName + " for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Removed attack target " + targetName + " for " + easyNPC);
+    return sendSuccessMessage(
+        context, "Removed attack target " + targetName + " for " + nameOf(easyNPC));
   }
 
   public static int list(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -191,8 +192,11 @@ public class AttackObjective extends Command {
             .collect(Collectors.joining(", "));
     sendSuccessMessage(
         context,
-        "Attack types for " + easyNPC + ": " + (attackTypes.isEmpty() ? "none" : attackTypes));
-    sendSuccessMessage(context, "Attack targets for " + easyNPC + ":");
+        "Attack types for "
+            + nameOf(easyNPC)
+            + ": "
+            + (attackTypes.isEmpty() ? "none" : attackTypes));
+    sendSuccessMessage(context, "Attack targets for " + nameOf(easyNPC) + ":");
 
     for (ObjectiveType objectiveType : ObjectiveType.values()) {
       if (BuiltInObjectiveFactories.isTargetObjective(objectiveType)
@@ -277,7 +281,8 @@ public class AttackObjective extends Command {
 
     String attackTypeNames =
         attackTypes.stream().map(ObjectiveType::getFriendlyName).collect(Collectors.joining(", "));
-    return sendSuccessMessage(context, "Set attack types " + attackTypeNames + " for " + easyNPC);
+    return sendSuccessMessage(
+        context, "Set attack types " + attackTypeNames + " for " + nameOf(easyNPC));
   }
 
   public static int removeAttackTypeObjective(
@@ -292,10 +297,12 @@ public class AttackObjective extends Command {
     }
 
     if (!EasyNPCObjectiveHandler.removeObjective(easyNPC, attackType)) {
-      return sendFailureMessage(context, "Attack type " + typeName + " not set for " + easyNPC);
+      return sendFailureMessage(
+          context, "Attack type " + typeName + " not set for " + nameOf(easyNPC));
     }
 
-    return sendSuccessMessage(context, "Removed attack type " + typeName + " for " + easyNPC);
+    return sendSuccessMessage(
+        context, "Removed attack type " + typeName + " for " + nameOf(easyNPC));
   }
 
   public static int setAttackTargetObjective(
@@ -315,7 +322,8 @@ public class AttackObjective extends Command {
       return sendFailureMessage(context, "Error adding or updating attack target!");
     }
 
-    return sendSuccessMessage(context, "Attack target " + targetName + " added for " + easyNPC);
+    return sendSuccessMessage(
+        context, "Attack target " + targetName + " added for " + nameOf(easyNPC));
   }
 
   private static ObjectiveDataCapable<?> getObjectiveData(

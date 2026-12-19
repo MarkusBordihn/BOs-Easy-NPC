@@ -34,6 +34,8 @@ public class ScaleNumberField extends TextField {
       double minValue,
       double maxValue) {
     super(font, x, y, width, height, value);
-    this.setFilter(text -> ValueUtils.isScaleValueInRange(text, minValue, maxValue));
+    this.setFilter(text ->
+        ValueUtils.isScaleValueInRange(text, minValue, maxValue)
+            || ValueUtils.isIncompleteNumber(text, minValue, maxValue));
   }
 }

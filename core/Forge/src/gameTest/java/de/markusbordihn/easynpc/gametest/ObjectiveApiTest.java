@@ -41,9 +41,25 @@ public class ObjectiveApiTest {
   }
 
   @GameTest(template = "gametest.3x3x3")
+  public void testAttackTargetFollowsAttackObjectives(GameTestHelper helper) {
+    ObjectiveApiTestHelper.assertAttackTargetFollowsAttackObjectives(helper, humanoid());
+    helper.succeed();
+  }
+
+  @GameTest(template = "gametest.3x3x3")
   public void testMeleeAttackUsesAttackSpeed(GameTestHelper helper) {
     ObjectiveApiTestHelper.assertMeleeAttackUsesAttackSpeed(helper, humanoid());
     helper.succeed();
+  }
+
+  @GameTest(template = "gametest.3x3x3")
+  public void testMeleeAttackReachesTargetInNextBlock(GameTestHelper helper) {
+    ObjectiveApiTestHelper.assertMeleeAttackReachesTargetInNextBlock(helper, humanoid());
+  }
+
+  @GameTest(template = "gametest.3x3x3")
+  public void testMeleeAttackReachesTargetInWater(GameTestHelper helper) {
+    ObjectiveApiTestHelper.assertMeleeAttackReachesTargetInWater(helper, humanoid());
   }
 
   @GameTest(template = "gametest.3x3x3")

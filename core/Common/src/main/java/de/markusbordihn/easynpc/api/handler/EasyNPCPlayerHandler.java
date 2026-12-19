@@ -19,6 +19,8 @@
 
 package de.markusbordihn.easynpc.api.handler;
 
+import de.markusbordihn.easynpc.access.AccessManager;
+import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.handler.PlayerIdleTracker;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -32,5 +34,9 @@ public class EasyNPCPlayerHandler {
 
   public static boolean isIdle(ServerPlayer serverPlayer, int seconds) {
     return serverPlayer != null && PlayerIdleTracker.isIdle(serverPlayer.getUUID(), seconds);
+  }
+
+  public static boolean canEditNPC(ServerPlayer serverPlayer, EasyNPC<?> easyNPC) {
+    return serverPlayer != null && easyNPC != null && AccessManager.hasAccess(serverPlayer, easyNPC);
   }
 }

@@ -44,4 +44,10 @@ public class DistanceActionTest {
     DistanceActionTestHelper.assertDistanceActionsTriggerAgainAfterLeaving(helper, humanoid());
     helper.succeed();
   }
+
+  @GameTest(template = "gametest.3x3x3")
+  public void testDistanceActionsTriggerAgainWhileOthersStay(GameTestHelper helper) {
+    DistanceActionTestHelper.assertDistanceActionsTriggerAgainWhileOthersStay(helper, humanoid());
+    helper.succeed();
+  }
 }

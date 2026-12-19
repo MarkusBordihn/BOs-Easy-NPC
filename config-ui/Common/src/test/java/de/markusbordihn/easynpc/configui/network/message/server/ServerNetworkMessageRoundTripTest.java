@@ -25,7 +25,11 @@ import de.markusbordihn.easynpc.data.action.ActionDataEntry;
 import de.markusbordihn.easynpc.data.action.ActionDataSet;
 import de.markusbordihn.easynpc.data.action.ActionDataType;
 import de.markusbordihn.easynpc.data.action.ActionEventType;
+import de.markusbordihn.easynpc.data.dialog.DialogAvatarSide;
+import de.markusbordihn.easynpc.data.dialog.DialogAvatarType;
+import de.markusbordihn.easynpc.data.dialog.DialogButtonConditionMode;
 import de.markusbordihn.easynpc.data.dialog.DialogDataEntry;
+import de.markusbordihn.easynpc.data.dialog.DialogOptionsData;
 import de.markusbordihn.easynpc.data.execution.ExecutionType;
 import de.markusbordihn.easynpc.data.model.ModelPartType;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataEntry;
@@ -152,6 +156,18 @@ class ServerNetworkMessageRoundTripTest {
     UUID uuid = UUID.randomUUID();
     UUID dialogId = UUID.randomUUID();
     DialogDataEntry dialogDataEntry = new DialogDataEntry("intro", "Intro", "Hello");
+    dialogDataEntry.setDialogOptions(
+        new DialogOptionsData(
+            true,
+            true,
+            true,
+            null,
+            null,
+            null,
+            DialogButtonConditionMode.LOCK,
+            DialogAvatarType.TEXTURE,
+            new ResourceLocation("minecraft", "textures/item/diamond.png"),
+            DialogAvatarSide.RIGHT));
     ObjectiveDataEntry objective = new ObjectiveDataEntry(ObjectiveType.LOOK_AT_PLAYER);
 
     SaveDialogMessage dialog =
