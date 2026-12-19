@@ -53,6 +53,24 @@ public final class EasyModelEntitiesTest {
     helper.succeed();
   }
 
+  public static void testExampleProfilesCoverEveryBodyType(GameTestHelper helper) {
+    if (skipWithoutEasyModelEntities(helper)) {
+      return;
+    }
+
+    EasyModelEntitiesTestHelper.assertExampleProfilesCoverEveryBodyType(helper);
+    helper.succeed();
+  }
+
+  public static void testSpawnEggHasItsOwnName(GameTestHelper helper) {
+    if (skipWithoutEasyModelEntities(helper)) {
+      return;
+    }
+
+    EasyModelEntitiesTestHelper.assertSpawnEggHasItsOwnName(helper);
+    helper.succeed();
+  }
+
   public static void testDefaultProfileDefinesTheNPC(GameTestHelper helper) {
     if (skipWithoutEasyModelEntities(helper)) {
       return;

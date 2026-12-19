@@ -19,6 +19,7 @@
 
 package de.markusbordihn.easynpc.gametest;
 
+import de.markusbordihn.easynpc.data.attribute.NavigationType;
 import de.markusbordihn.easynpc.entity.ModEntityType;
 import de.markusbordihn.easynpc.entity.ModNPCEntityType;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -42,5 +43,51 @@ public class EnvironmentalAttributeTest {
   public void testNoGravityIsClearedOnPresetImport(GameTestHelper helper) {
     EnvironmentalAttributeTestHelper.assertNoGravityIsClearedOnPresetImport(helper, humanoid());
     helper.succeed();
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3", maxTicks = 100)
+  public void testFloatingNPCStaysCalmAtTheSurface(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertNPCFloatsCalmlyAtTheSurface(
+        helper, humanoid(), NavigationType.GROUND, true);
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3", maxTicks = 100)
+  public void testNPCWithoutFloatStaysCalmAtTheSurface(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertNPCFloatsCalmlyAtTheSurface(
+        helper, humanoid(), NavigationType.GROUND, false);
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3", maxTicks = 100)
+  public void testFloatingAquaticNPCStaysCalmAtTheSurface(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertNPCFloatsCalmlyAtTheSurface(
+        helper, humanoid(), NavigationType.AQUATIC, true);
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3", maxTicks = 100)
+  public void testFloatingNPCReachesTheShore(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertFloatingNPCReachesTheShore(helper, humanoid(), true);
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3", maxTicks = 100)
+  public void testNPCWithoutFloatReachesTheShore(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertFloatingNPCReachesTheShore(helper, humanoid(), false);
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3", maxTicks = 1200)
+  public void testFloatingAquaticNPCFollowsThroughWater(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertFloatingAquaticNPCFollowsThroughWater(
+        helper, humanoid());
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3", maxTicks = 1200)
+  public void testFloatingAquaticNPCStaysOffLilyPads(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertFloatingAquaticNPCStaysOffLilyPads(
+        helper, humanoid());
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3", maxTicks = 300)
+  public void testAquaticNPCAboveFloatLevelSinksAndFindsPath(GameTestHelper helper) {
+    EnvironmentalAttributeTestHelper.assertAquaticNPCAboveFloatLevelSinksAndFindsPath(
+        helper, humanoid());
   }
 }

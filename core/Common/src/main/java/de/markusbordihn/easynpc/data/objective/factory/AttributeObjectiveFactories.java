@@ -24,15 +24,17 @@ import static de.markusbordihn.easynpc.data.objective.factory.BuiltInObjectiveFa
 import de.markusbordihn.easynpc.data.objective.ObjectiveType;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.CloseDoorGoal;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.CustomDoorInteractGoal;
+import de.markusbordihn.easynpc.entity.easynpc.ai.goal.CustomFloatGoal;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.SitOnOwnerShoulderGoal;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 
 final class AttributeObjectiveFactories {
 
   private AttributeObjectiveFactories() {}
 
   static void registerFactories() {
-    register(ObjectiveType.FLOAT, (objectiveDataEntry, easyNPC) -> new FloatGoal(easyNPC.getMob()));
+    register(
+        ObjectiveType.FLOAT,
+        (objectiveDataEntry, easyNPC) -> new CustomFloatGoal(easyNPC.getMob()));
 
     register(
         ObjectiveType.OPEN_DOOR,

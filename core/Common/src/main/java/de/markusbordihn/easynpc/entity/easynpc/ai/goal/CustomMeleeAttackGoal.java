@@ -23,9 +23,12 @@ import de.markusbordihn.easynpc.data.objective.ObjectiveType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.ObjectiveDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.handlers.SmartAttackHandler;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.level.pathfinder.Path;
 
 public class CustomMeleeAttackGoal<T extends EasyNPC<?>> extends MeleeAttackGoal {
 
@@ -33,6 +36,7 @@ public class CustomMeleeAttackGoal<T extends EasyNPC<?>> extends MeleeAttackGoal
   private static final double TICKS_PER_SECOND = 20.0D;
 
   private final T easyNPC;
+  private final double speedModifier;
 
   // Vanilla MeleeAttackGoal keeps its cooldown in a private field that is always reset to 20 ticks.
   private int ticksUntilNextAttack;
@@ -40,6 +44,7 @@ public class CustomMeleeAttackGoal<T extends EasyNPC<?>> extends MeleeAttackGoal
   public CustomMeleeAttackGoal(T easyNPC, double speedModifier, boolean mustSeeTarget) {
     super(easyNPC.getPathfinderMob(), speedModifier, mustSeeTarget);
     this.easyNPC = easyNPC;
+    this.speedModifier = speedModifier;
   }
 
   @Override
@@ -80,6 +85,39 @@ public class CustomMeleeAttackGoal<T extends EasyNPC<?>> extends MeleeAttackGoal
   public void tick() {
     this.ticksUntilNextAttack = Math.max(this.ticksUntilNextAttack - 1, 0);
     super.tick();
+    this.closeRemainingGap();
+  }
+
+  // Vanilla paths already end one block before the target, which can be just out of attack range.
+  private void closeRemainingGap() {
+    LivingEntity target = this.mob.getTarget();
+    Path path = this.mob.getNavigation().getPath();
+    if (target == null
+        || path == null
+        || !path.isDone()
+        || !path.canReach()
+        || path.getTarget().distManhattan(target.blockPosition()) > 1) {
+      return;
+    }
+
+    if (this.mob.isWithinMeleeAttackRange(target) || this.wouldFallOffTheEdge(target)) {
+      return;
+    }
+
+    // SmoothSwimmingMoveControl ignores a wanted position without an active path.
+    if (this.mob.getNavigation() instanceof WaterBoundPathNavigation navigation) {
+      navigation.moveTo(navigation.createPath(target.blockPosition(), 0), this.speedModifier);
+      return;
+    }
+
+    this.mob
+        .getMoveControl()
+        .setWantedPosition(target.getX(), target.getY(), target.getZ(), this.speedModifier);
+  }
+
+  private boolean wouldFallOffTheEdge(LivingEntity target) {
+    return this.mob.onGround()
+        && this.mob.level().noCollision(target, target.getBoundingBox().move(0.0D, -0.5D, 0.0D));
   }
 
   @Override

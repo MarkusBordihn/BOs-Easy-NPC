@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.data.dialog;
 
 import de.markusbordihn.easynpc.config.DialogOptionsConfig;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 
 public record DialogOptionsData(
     boolean allowEscClose,
@@ -29,7 +30,10 @@ public record DialogOptionsData(
     Integer avatarTop,
     Integer avatarLeft,
     Integer avatarScale,
-    DialogButtonConditionMode buttonConditionMode) {
+    DialogButtonConditionMode buttonConditionMode,
+    DialogAvatarType avatarType,
+    Identifier avatarSource,
+    DialogAvatarSide avatarSide) {
 
   public static final String DATA_ALLOW_ESC_CLOSE_TAG = "AllowEscClose";
   public static final String DATA_DISPLAY_AVATAR_TAG = "DisplayAvatar";
@@ -38,9 +42,42 @@ public record DialogOptionsData(
   public static final String DATA_AVATAR_SCALE_TAG = "AvatarScale";
   public static final String DATA_AVATAR_TOP_TAG = "AvatarTop";
   public static final String DATA_BUTTON_CONDITION_MODE_TAG = "ButtonConditionMode";
+  public static final String DATA_AVATAR_TYPE_TAG = "AvatarType";
+  public static final String DATA_AVATAR_SOURCE_TAG = "AvatarSource";
+  public static final String DATA_AVATAR_SIDE_TAG = "AvatarSide";
 
   public static final DialogOptionsData DEFAULT =
       new DialogOptionsData(true, true, true, null, null, null, DialogButtonConditionMode.LOCK);
+
+  public DialogOptionsData {
+    if (avatarType == null) {
+      avatarType = DialogAvatarType.ENTITY;
+    }
+    if (avatarSide == null) {
+      avatarSide = DialogAvatarSide.LEFT;
+    }
+  }
+
+  public DialogOptionsData(
+      boolean allowEscClose,
+      boolean showCloseButton,
+      boolean displayAvatar,
+      Integer avatarTop,
+      Integer avatarLeft,
+      Integer avatarScale,
+      DialogButtonConditionMode buttonConditionMode) {
+    this(
+        allowEscClose,
+        showCloseButton,
+        displayAvatar,
+        avatarTop,
+        avatarLeft,
+        avatarScale,
+        buttonConditionMode,
+        DialogAvatarType.ENTITY,
+        null,
+        DialogAvatarSide.LEFT);
+  }
 
   public DialogOptionsData(
       boolean allowEscClose,
@@ -102,6 +139,8 @@ public record DialogOptionsData(
             ? DialogButtonConditionMode.get(
                 compoundTag.getString(DATA_BUTTON_CONDITION_MODE_TAG).orElse(""))
             : DialogOptionsConfig.BUTTON_CONDITION_MODE;
+    Identifier avatarSource =
+        compoundTag.getString(DATA_AVATAR_SOURCE_TAG).map(Identifier::tryParse).orElse(null);
 
     return new DialogOptionsData(
         allowEscClose,
@@ -110,7 +149,10 @@ public record DialogOptionsData(
         avatarTop,
         avatarLeft,
         avatarScale,
-        buttonConditionMode);
+        buttonConditionMode,
+        DialogAvatarType.get(compoundTag.getString(DATA_AVATAR_TYPE_TAG).orElse("")),
+        avatarSource,
+        DialogAvatarSide.get(compoundTag.getString(DATA_AVATAR_SIDE_TAG).orElse("")));
   }
 
   public boolean hasAvatarTop() {
@@ -132,7 +174,10 @@ public record DialogOptionsData(
         && this.avatarTop == null
         && this.avatarLeft == null
         && this.avatarScale == null
-        && this.buttonConditionMode == DialogOptionsConfig.BUTTON_CONDITION_MODE;
+        && this.buttonConditionMode == DialogOptionsConfig.BUTTON_CONDITION_MODE
+        && this.avatarType == DialogAvatarType.ENTITY
+        && this.avatarSource == null
+        && this.avatarSide == DialogAvatarSide.LEFT;
   }
 
   public CompoundTag save(CompoundTag compoundTag) {
@@ -156,6 +201,15 @@ public record DialogOptionsData(
     }
     if (this.buttonConditionMode != DialogOptionsConfig.BUTTON_CONDITION_MODE) {
       compoundTag.putString(DATA_BUTTON_CONDITION_MODE_TAG, this.buttonConditionMode.name());
+    }
+    if (this.avatarType != DialogAvatarType.ENTITY) {
+      compoundTag.putString(DATA_AVATAR_TYPE_TAG, this.avatarType.name());
+    }
+    if (this.avatarSource != null) {
+      compoundTag.putString(DATA_AVATAR_SOURCE_TAG, this.avatarSource.toString());
+    }
+    if (this.avatarSide != DialogAvatarSide.LEFT) {
+      compoundTag.putString(DATA_AVATAR_SIDE_TAG, this.avatarSide.name());
     }
 
     return compoundTag;

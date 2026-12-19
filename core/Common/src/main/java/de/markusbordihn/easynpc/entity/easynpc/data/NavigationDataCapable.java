@@ -28,13 +28,13 @@ import de.markusbordihn.easynpc.data.render.RenderType;
 import de.markusbordihn.easynpc.data.synched.SynchedDataIndex;
 import de.markusbordihn.easynpc.data.ticker.TickerType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
+import de.markusbordihn.easynpc.entity.easynpc.ai.goal.CustomFloatGoal;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.CustomLookAtPlayerGoal;
 import de.markusbordihn.easynpc.utils.CompoundTagUtils;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -156,12 +156,10 @@ public interface NavigationDataCapable<T extends Mob> extends EasyNPC<T> {
       groundPathNavigation.stop();
     }
 
-    if (mob.getFluidHeight(FluidTags.WATER) > mob.getFluidJumpThreshold()) {
-      mob.getJumpControl().jump();
-    }
+    CustomFloatGoal.floatAtWaterSurface(mob);
   }
 
-  private boolean configuredCanFloat() {
+  default boolean configuredCanFloat() {
     EntityAttributes attributeData = this.getNavigationEntityAttributes();
     return attributeData == null
         || !attributeData.hasMovementAttributes()
@@ -290,6 +288,10 @@ public interface NavigationDataCapable<T extends Mob> extends EasyNPC<T> {
         : null;
   }
 
+  default boolean hasSwimDepthLimit() {
+    return this.getSwimDepthBelowSurface() > 0.0D || this.getSwimHeightAboveFloor() > 0.0D;
+  }
+
   default MovementAttributes getMovementAttributes() {
     EntityAttributes attributeData = this.getNavigationEntityAttributes();
     if (attributeData == null || !attributeData.hasMovementAttributes()) {
@@ -412,6 +414,7 @@ public interface NavigationDataCapable<T extends Mob> extends EasyNPC<T> {
       BlockState blockState = level.getBlockState(mob.getOnPos());
       mob.setOnGround(
           !blockState.is(Blocks.AIR)
+              && blockState.getFluidState().isEmpty()
               && !blockState.is(Blocks.GRASS_BLOCK)
               && !blockState.is(Blocks.WHITE_CARPET)
               && !blockState.is(Blocks.RED_CARPET));

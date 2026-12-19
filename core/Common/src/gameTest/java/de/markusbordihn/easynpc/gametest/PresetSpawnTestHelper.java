@@ -52,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
 public class PresetSpawnTestHelper {
 
   private static final Vec3 SOURCE_NPC_POSITION = new Vec3(1, 2, 1);
-  private static final BlockPos SPAWN_POSITION = new BlockPos(2, 2, 2);
+  private static final BlockPos SPAWN_POSITION = new BlockPos(1, 1, 1);
   private static final Vec3 PLAYER_POSITION = new Vec3(0, 2, 0);
   private static final String NPC_NAME = "Spawned From Preset";
   private static final String DIALOG_NAME = "Spawn Dialog";

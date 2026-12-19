@@ -47,6 +47,7 @@
   "entity.easy_npc.zombie_villager": "僵尸村民",
   "entity.easy_npc.zombified_piglin": "僵尸猪灵",
   "item.easy_npc.custom_data_test": "自定义数据测试物品",
+  "item.easy_npc.easy_model_entities_npc_spawn_egg": "Easy Model NPC刷怪蛋",
   "item.easy_npc.easy_npc_preset": "NPC 预设",
   "item.easy_npc.easy_npc_preset_empty": "空 NPC 预设",
   "item.easy_npc.epic_fight_spawn_egg": "Epic Fight %s 刷怪蛋",

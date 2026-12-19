@@ -93,19 +93,20 @@ public class ObjectiveCommand extends Command {
     Mob mob = easyNPC.getMob();
     mob.setTarget(null);
     mob.setLastHurtByMob(null);
-    return sendSuccessMessage(context, "Cleared target of " + easyNPC);
+    return sendSuccessMessage(context, "Cleared target of " + nameOf(easyNPC));
   }
 
   public static int setPriority(
       CommandSourceStack context, EasyNPC<?> easyNPC, String objective, int priority) {
     String objectiveId = resolveObjectiveId(easyNPC, objective);
     if (!EasyNPCObjectiveHandler.setPriority(easyNPC, objectiveId, priority)) {
-      return sendFailureMessage(context, "Objective " + objective + " not found for " + easyNPC);
+      return sendFailureMessage(
+          context, "Objective " + objective + " not found for " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
         context,
-        "Set priority of objective " + objectiveId + " to " + priority + " for " + easyNPC);
+        "Set priority of objective " + objectiveId + " to " + priority + " for " + nameOf(easyNPC));
   }
 
   private static String resolveObjectiveId(EasyNPC<?> easyNPC, String objective) {

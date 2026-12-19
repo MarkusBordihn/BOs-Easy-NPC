@@ -29,6 +29,7 @@ import de.markusbordihn.easynpc.entity.easynpc.ai.control.EasyNPCFlyingMoveContr
 import de.markusbordihn.easynpc.entity.easynpc.data.NavigationDataCapable;
 import de.markusbordihn.easynpc.handler.AttributeHandler;
 import de.markusbordihn.easynpc.handler.RenderHandler;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
@@ -77,6 +78,22 @@ public class NavigationTypeTestHelper {
         helper,
         "A ground NPC must not keep the hovering move control",
         !(easyNPC.getMob().getMoveControl() instanceof EasyNPCFlyingMoveControl));
+  }
+
+  public static void assertHomeCommandKeepsNegativeBlockPosition(
+      GameTestHelper helper, EntityType<?> entityType) {
+    EasyNPC<?> easyNPC = GameTestHelpers.mockEasyNPC(helper, entityType, NPC_POSITION);
+
+    GameTestHelpers.executeCommand(
+        helper,
+        GameTestHelpers.consoleCommandSource(helper, NPC_POSITION),
+        "easy_npc navigation set home " + easyNPC.getEntityUUID() + " -3.5 64 -7");
+
+    GameTestHelpers.assertEquals(
+        helper,
+        "Home position",
+        new BlockPos(-4, 64, -7),
+        easyNPC.getEasyNPCNavigationData().getNPCHomePosition());
   }
 
   public static void assertNavigationIsOnlyRefreshedOnChange(

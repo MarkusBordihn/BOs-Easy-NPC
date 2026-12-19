@@ -41,4 +41,9 @@ public final class DistanceActionTest {
     DistanceActionTestHelper.assertDistanceActionsTriggerAgainAfterLeaving(helper, humanoid());
     helper.succeed();
   }
+
+  public static void testDistanceActionsTriggerAgainWhileOthersStay(GameTestHelper helper) {
+    DistanceActionTestHelper.assertDistanceActionsTriggerAgainWhileOthersStay(helper, humanoid());
+    helper.succeed();
+  }
 }

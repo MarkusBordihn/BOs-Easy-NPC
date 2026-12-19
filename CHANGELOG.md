@@ -8,6 +8,40 @@ the [GitHub History][history] instead.
 Note: Please always back up your world / NPCs before updating to a new version!
 Check the [upgrade guide][upgrade_guide] for more information.
 
+### 7.23.0
+
+- Fixed humanoid NPCs not showing the vanilla "Crouching" and "Swimming" poses.
+- Fixed the hint below "Hide after (seconds)" missing in the boss bar settings.
+- Fixed the skin name showing below the skin previews instead of on them.
+- Fixed NPCs with "Follow Owner" and "Move back to Home" turning back and forth near the owner.
+- Fixed following NPCs stopping and starting again near their target or when it is out of reach.
+- Fixed NPC defense options like "Protect Owner" waiting until a fight with another mob was over.
+- Fixed fighting NPCs sometimes standing still in front of each other, just out of reach.
+- Fixed jumping NPCs like slimes stopping after a single jump on their way home or to a position.
+- Fixed NPCs with a hover height or swim depth never arriving at their home.
+- Fixed NPCs bouncing up and down in water and idle swimming NPCs rising out of it.
+- Fixed swimming NPCs with "Aquatic" navigation getting stuck on land at the shore.
+- Fixed swimming NPCs circling in shallow water or turning on the spot at the water surface.
+- Fixed `/easy_npc name color` making names visible from everywhere or hiding them completely.
+- Fixed `/easy_npc` home and pose positions being one block off at negative coordinates.
+- Fixed "Reset" on the default pose screen leaving the previous pose grayed out.
+- Fixed "Pose" opening the basic screen without position sliders for poses with moved parts.
+- Fixed the title floating above the position and rotation settings.
+- Fixed distance actions not running again for returning players while others stayed in range.
+- Fixed negative coordinates not being possible to type into an empty field.
+- Fixed block and move actions being savable with an empty coordinate, which crashed or used 0.
+- Fixed the Easy Model spawn egg being named "Easy Model NPC NPC Spawn Egg".
+- Fixed chat messages showing internal object details instead of NPC and player names.
+- Fixed "Aquatic" and "Flying" settings staying visible after switching back to "Automatic".
+- Changed "Move back to Home" to start only after the NPC has been idle for 10 seconds.
+- Changed following NPCs to stay with their target instead of strolling or going home.
+- Changed "Aquatic" NPCs with "Float" to swim deeper instead of wading at the surface.
+- Changed the optional Easy Model Entities dependency to require version 2.7.0 or newer.
+- Added item, block and image avatars and a right-side avatar position for dialogs to fix #789.
+- Added an add-on API for NPC attack targets, edit permissions and own data and items per NPC.
+- Improved walking NPCs to turn in small curves instead of snapping around corners.
+- Improved server performance of "Look at Item" while no matching item is nearby.
+
 ### 7.22.2
 
 - Fixed #377 by confirming NPCs can fly with the "Flying" navigation type.

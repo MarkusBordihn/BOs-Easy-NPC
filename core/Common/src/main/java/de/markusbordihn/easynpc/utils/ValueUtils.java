@@ -96,6 +96,10 @@ public class ValueUtils {
     return text != null && (text.isEmpty() || (text.matches("^-?\\d+$")));
   }
 
+  public static boolean isNumericInput(String text) {
+    return isNumericValue(text) || "-".equals(text);
+  }
+
   public static boolean isPositionValueInRange(String text, double min, double max) {
     return text != null
         && !text.isEmpty()

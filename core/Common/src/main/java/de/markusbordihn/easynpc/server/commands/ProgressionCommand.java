@@ -118,14 +118,14 @@ public class ProgressionCommand extends Command {
 
     ProgressionDataCapable<?> progressionData = easyNPC.getEasyNPCProgressionData();
     if (progressionData == null) {
-      return sendFailureMessage(context, "No progression data available for " + easyNPC);
+      return sendFailureMessageNoData(context, easyNPC, "progression data");
     }
 
     return sendSuccessMessage(
         context,
         String.format(
             "%s: Level %d | XP: %d/%d (%d, %.1f%%) | Attribute Scaling: %s",
-            easyNPC,
+            nameOf(easyNPC),
             progressionData.getExperienceLevel(),
             progressionData.getExperience(),
             progressionData.getExperienceForNextLevel(),
@@ -141,7 +141,7 @@ public class ProgressionCommand extends Command {
 
     ProgressionDataCapable<?> progressionData = easyNPC.getEasyNPCProgressionData();
     if (progressionData == null) {
-      return sendFailureMessage(context, "No progression data available for " + easyNPC);
+      return sendFailureMessageNoData(context, easyNPC, "progression data");
     }
 
     int oldLevel = progressionData.getExperienceLevel();
@@ -151,7 +151,7 @@ public class ProgressionCommand extends Command {
         context,
         String.format(
             "%s level changed from %d to %d (XP: %d)",
-            easyNPC, oldLevel, level, progressionData.getExperience()));
+            nameOf(easyNPC), oldLevel, level, progressionData.getExperience()));
   }
 
   private static int setExperience(CommandSourceStack context, EasyNPC<?> easyNPC, int experience) {
@@ -161,7 +161,7 @@ public class ProgressionCommand extends Command {
 
     ProgressionDataCapable<?> progressionData = easyNPC.getEasyNPCProgressionData();
     if (progressionData == null) {
-      return sendFailureMessage(context, "No progression data available for " + easyNPC);
+      return sendFailureMessageNoData(context, easyNPC, "progression data");
     }
 
     int oldExperience = progressionData.getExperience();
@@ -170,7 +170,8 @@ public class ProgressionCommand extends Command {
     int newLevel = progressionData.getExperienceLevel();
 
     String message =
-        String.format("%s XP changed from %d to %d", easyNPC, oldExperience, experience);
+        String.format(
+            "%s XP changed from %d to %d", nameOf(easyNPC), oldExperience, experience);
     if (oldLevel != newLevel) {
       message += String.format(" (Level: %d → %d)", oldLevel, newLevel);
     }
@@ -186,7 +187,7 @@ public class ProgressionCommand extends Command {
 
     ProgressionDataCapable<?> progressionData = easyNPC.getEasyNPCProgressionData();
     if (progressionData == null) {
-      return sendFailureMessage(context, "No progression data available for " + easyNPC);
+      return sendFailureMessageNoData(context, easyNPC, "progression data");
     }
 
     int oldExperience = progressionData.getExperience();
@@ -198,7 +199,7 @@ public class ProgressionCommand extends Command {
             "%s %d XP to %s (%d → %d)",
             experienceAmount >= 0 ? "Added" : "Removed",
             Math.abs(experienceAmount),
-            easyNPC,
+            nameOf(easyNPC),
             oldExperience,
             progressionData.getExperience());
 
@@ -218,7 +219,7 @@ public class ProgressionCommand extends Command {
 
     ProgressionDataCapable<?> progressionData = easyNPC.getEasyNPCProgressionData();
     if (progressionData == null) {
-      return sendFailureMessage(context, "No progression data available for " + easyNPC);
+      return sendFailureMessageNoData(context, easyNPC, "progression data");
     }
 
     progressionData.setAttributeScalingEnabled(enabled);
@@ -227,6 +228,8 @@ public class ProgressionCommand extends Command {
         context,
         String.format(
             "%s attribute scaling %s (Level: %d)",
-            easyNPC, enabled ? "enabled" : "disabled", progressionData.getExperienceLevel()));
+            nameOf(easyNPC),
+            enabled ? "enabled" : "disabled",
+            progressionData.getExperienceLevel()));
   }
 }

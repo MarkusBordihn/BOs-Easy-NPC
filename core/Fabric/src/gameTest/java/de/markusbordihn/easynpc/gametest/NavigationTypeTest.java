@@ -50,6 +50,12 @@ public class NavigationTypeTest {
   }
 
   @GameTest(structure = "easy_npc:gametest.3x3x3")
+  public void testHomeCommandKeepsNegativeBlockPosition(GameTestHelper helper) {
+    NavigationTypeTestHelper.assertHomeCommandKeepsNegativeBlockPosition(helper, humanoid());
+    helper.succeed();
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3")
   public void testGravityIsRestoredAfterFlying(GameTestHelper helper) {
     NavigationTypeTestHelper.assertGravityIsRestoredAfterFlying(helper, humanoid());
     helper.succeed();

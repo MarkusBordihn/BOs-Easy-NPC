@@ -176,7 +176,12 @@ public class DialogCommand extends Command {
 
     easyNPC.getEasyNPCDialogData().openDefaultDialog(serverPlayer);
     return sendSuccessMessage(
-        context, "► Open dialog for " + easyNPC + " with " + serverPlayer, ChatFormatting.GREEN);
+        context,
+        "► Open dialog for "
+            + nameOf(easyNPC)
+            + " with "
+            + serverPlayer.getName().getString(),
+        ChatFormatting.GREEN);
   }
 
   public static int openDialog(
@@ -236,7 +241,12 @@ public class DialogCommand extends Command {
     easyNPC.getEasyNPCDialogData().openDialog(serverPlayer, dialogUUID);
     return sendSuccessMessage(
         context,
-        "► Open dialog for " + easyNPC + " with " + serverPlayer + " and dialog " + dialogUUID,
+        "► Open dialog for "
+            + nameOf(easyNPC)
+            + " with "
+            + serverPlayer.getName().getString()
+            + " and dialog "
+            + labelOf(easyNPC, dialogUUID),
         ChatFormatting.GREEN);
   }
 
@@ -274,20 +284,35 @@ public class DialogCommand extends Command {
     if (easyNPC.getEasyNPCDialogData().openDialogIfConditionsMet(serverPlayer, dialogUUID)) {
       return sendSuccessMessage(
           context,
-          "► Open dialog for " + easyNPC + " with " + serverPlayer + " and dialog " + dialogUUID,
+          "► Open dialog for "
+              + nameOf(easyNPC)
+              + " with "
+              + serverPlayer.getName().getString()
+              + " and dialog "
+              + labelOf(easyNPC, dialogUUID),
           ChatFormatting.GREEN);
     }
 
     return sendSuccessMessage(
         context,
-        "► Dialog " + dialogUUID + " not opened for " + serverPlayer + ": conditions are not met.",
+        "► Dialog "
+            + labelOf(easyNPC, dialogUUID)
+            + " not opened for "
+            + serverPlayer.getName().getString()
+            + ": conditions are not met.",
         ChatFormatting.YELLOW);
+  }
+
+  private static String labelOf(EasyNPC<?> easyNPC, UUID dialogUUID) {
+    return easyNPC.getEasyNPCDialogData().getDialogDataSet().getDialog(dialogUUID).getLabel();
   }
 
   public static int closeDialog(CommandSourceStack context, ServerPlayer serverPlayer) {
     serverPlayer.closeContainer();
 
     return sendSuccessMessage(
-        context, "► Closed dialog screen for player " + serverPlayer, ChatFormatting.YELLOW);
+        context,
+        "► Closed dialog screen for player " + serverPlayer.getName().getString(),
+        ChatFormatting.YELLOW);
   }
 }

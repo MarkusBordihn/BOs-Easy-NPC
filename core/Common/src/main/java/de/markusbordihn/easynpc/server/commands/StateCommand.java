@@ -145,11 +145,11 @@ public class StateCommand extends Command {
 
     StateEntry stateEntry = stateData.getState(stateId);
     if (stateEntry == null) {
-      return sendSuccessMessage(context, "State " + stateId + " is not set for " + easyNPC);
+      return sendSuccessMessage(context, "State " + stateId + " is not set for " + nameOf(easyNPC));
     }
 
     return sendSuccessMessage(
-        context, "State " + stateId + " of " + easyNPC + " is " + describe(stateEntry));
+        context, "State " + stateId + " of " + nameOf(easyNPC) + " is " + describe(stateEntry));
   }
 
   private static int listStates(CommandSourceStack context, EasyNPC<?> easyNPC) {
@@ -160,12 +160,12 @@ public class StateCommand extends Command {
 
     StateDataSet stateDataSet = stateData.getStateDataSet();
     if (stateDataSet == null || stateDataSet.isEmpty()) {
-      return sendSuccessMessage(context, "No states are set for " + easyNPC);
+      return sendSuccessMessage(context, "No states are set for " + nameOf(easyNPC));
     }
 
     StringBuilder message =
         new StringBuilder("States of ")
-            .append(easyNPC)
+            .append(nameOf(easyNPC))
             .append(" (")
             .append(easyNPC.getEntityUUID())
             .append("):");
@@ -193,7 +193,7 @@ public class StateCommand extends Command {
 
     stateData.setState(stateId, stateEntry);
     return sendSuccessMessage(
-        context, "Set state " + stateId + " of " + easyNPC + " to " + describe(stateEntry));
+        context, "Set state " + stateId + " of " + nameOf(easyNPC) + " to " + describe(stateEntry));
   }
 
   private static int changeState(
@@ -208,7 +208,12 @@ public class StateCommand extends Command {
         StateOperation.INCREASE.apply(stateData.getState(stateId), String.valueOf(amount)));
     return sendSuccessMessage(
         context,
-        "Changed state " + stateId + " of " + easyNPC + " to " + stateData.getStateNumber(stateId));
+        "Changed state "
+            + stateId
+            + " of "
+            + nameOf(easyNPC)
+            + " to "
+            + stateData.getStateNumber(stateId));
   }
 
   private static int toggleState(
@@ -221,7 +226,12 @@ public class StateCommand extends Command {
     stateData.setState(stateId, !stateData.getStateFlag(stateId));
     return sendSuccessMessage(
         context,
-        "Toggled state " + stateId + " of " + easyNPC + " to " + stateData.getStateFlag(stateId));
+        "Toggled state "
+            + stateId
+            + " of "
+            + nameOf(easyNPC)
+            + " to "
+            + stateData.getStateFlag(stateId));
   }
 
   private static int removeState(
@@ -232,7 +242,7 @@ public class StateCommand extends Command {
     }
 
     stateData.removeState(stateId);
-    return sendSuccessMessage(context, "Removed state " + stateId + " from " + easyNPC);
+    return sendSuccessMessage(context, "Removed state " + stateId + " from " + nameOf(easyNPC));
   }
 
   private static String describe(StateEntry stateEntry) {
@@ -247,7 +257,7 @@ public class StateCommand extends Command {
 
     StateDataCapable<?> stateData = easyNPC.getEasyNPCStateData();
     if (stateData == null) {
-      sendFailureMessage(context, easyNPC + " does not support states");
+      sendFailureMessage(context, nameOf(easyNPC) + " does not support states");
     }
 
     return stateData;

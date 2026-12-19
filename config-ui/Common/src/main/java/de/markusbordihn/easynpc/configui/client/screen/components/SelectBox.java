@@ -25,6 +25,7 @@ import de.markusbordihn.easynpc.client.screen.components.TextField;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
@@ -92,9 +93,9 @@ public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
     return true;
   }
 
-  private static boolean containsLabel(List<? extends SelectOption<?>> options, String label) {
+  private static boolean containsValue(List<? extends SelectOption<?>> options, Object value) {
     for (SelectOption<?> option : options) {
-      if (option.label().equalsIgnoreCase(label)) {
+      if (Objects.equals(option.value(), value)) {
         return true;
       }
     }
@@ -219,9 +220,9 @@ public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
           this.filteredOptions.add(option);
         }
       }
-      if (this.customValueFactory != null && !containsLabel(this.filteredOptions, searchText)) {
+      if (this.customValueFactory != null) {
         SelectOption<T> customOption = this.customValueFactory.apply(searchText);
-        if (customOption != null) {
+        if (customOption != null && !containsValue(this.filteredOptions, customOption.value())) {
           this.filteredOptions.add(0, customOption);
         }
       }
@@ -236,10 +237,11 @@ public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
       optionIndex = this.options.size() - 1;
     }
 
+    boolean hasChanged = optionIndex != this.selectedIndex;
     this.selectedIndex = optionIndex;
     this.closeDropdown();
     this.playDownSound(Minecraft.getInstance().getSoundManager());
-    if (this.onChange != null) {
+    if (hasChanged && this.onChange != null) {
       this.onChange.accept(option.value());
     }
   }
