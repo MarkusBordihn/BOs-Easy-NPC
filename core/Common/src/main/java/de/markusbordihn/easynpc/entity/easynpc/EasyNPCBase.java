@@ -20,8 +20,13 @@
 package de.markusbordihn.easynpc.entity.easynpc;
 
 import de.markusbordihn.easynpc.data.action.UniqueActionIdAssigner;
+import de.markusbordihn.easynpc.data.attribute.NavigationType;
+import de.markusbordihn.easynpc.data.server.ServerEntityData;
 import de.markusbordihn.easynpc.data.status.StatusDataType;
+import de.markusbordihn.easynpc.data.synched.SynchedDataIndex;
+import de.markusbordihn.easynpc.data.ticker.TickerType;
 import de.markusbordihn.easynpc.entity.easynpc.data.ActionEventDataCapable;
+import de.markusbordihn.easynpc.entity.easynpc.data.AddonDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.AttackDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.AttributeDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.ConfigDataCapable;
@@ -50,20 +55,29 @@ import de.markusbordihn.easynpc.entity.easynpc.handlers.ActionHandler;
 import de.markusbordihn.easynpc.entity.easynpc.handlers.AttributeHandler;
 import de.markusbordihn.easynpc.entity.easynpc.handlers.BaseTickHandler;
 import de.markusbordihn.easynpc.entity.easynpc.handlers.PendingActionHandler;
+import de.markusbordihn.easynpc.server.player.FakePlayer;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public interface EasyNPCBase<E extends Mob>
     extends EasyNPC<E>,
         ActionEventDataCapable<E>,
+        AddonDataCapable<E>,
         ActionHandler<E>,
         AttackDataCapable<E>,
         AttributeDataCapable<E>,
@@ -92,6 +106,133 @@ public interface EasyNPCBase<E extends Mob>
         TickerDataCapable<E>,
         TradingDataCapable<E>,
         VariantDataCapable<E> {
+
+  EasyNPCRuntimeState getEasyNPCRuntimeState();
+
+  @Override
+  default int getTicker(TickerType tickerType) {
+    return this.getEasyNPCRuntimeState().getTickers().getOrDefault(tickerType, 0);
+  }
+
+  @Override
+  default void setTicker(TickerType tickerType, int ticker) {
+    this.getEasyNPCRuntimeState().getTickers().put(tickerType, ticker);
+  }
+
+  @Override
+  default int getCustomTicker(Identifier tickerId) {
+    return this.getEasyNPCRuntimeState().getCustomTickers().getOrDefault(tickerId, 0);
+  }
+
+  @Override
+  default void setCustomTicker(Identifier tickerId, int ticker) {
+    this.getEasyNPCRuntimeState().getCustomTickers().put(tickerId, ticker);
+  }
+
+  @Override
+  default EnumMap<StatusDataType, Boolean> getStatusDataFlags() {
+    return this.getEasyNPCRuntimeState().getStatusDataFlags();
+  }
+
+  @Override
+  default EnumMap<StatusDataType, Long> getStatusDataTimestamps() {
+    return this.getEasyNPCRuntimeState().getStatusDataTimestamps();
+  }
+
+  @Override
+  default SimpleContainer getEasyNPCInventory() {
+    return this.getEasyNPCRuntimeState().getInventory();
+  }
+
+  @Override
+  default CompoundTag getAddonDataTag() {
+    return this.getEasyNPCRuntimeState().getAddonDataTag();
+  }
+
+  @Override
+  default void setAddonDataTag(CompoundTag addonDataTag) {
+    this.getEasyNPCRuntimeState().setAddonDataTag(addonDataTag);
+  }
+
+  @Override
+  default CompoundTag getAddonInventoryTag() {
+    return this.getEasyNPCRuntimeState().getAddonInventoryTag();
+  }
+
+  @Override
+  default void setAddonInventoryTag(CompoundTag addonInventoryTag) {
+    this.getEasyNPCRuntimeState().setAddonInventoryTag(addonInventoryTag);
+  }
+
+  @Override
+  default Map<Identifier, SimpleContainer> getAddonInventories() {
+    return this.getEasyNPCRuntimeState().getAddonInventories();
+  }
+
+  @Override
+  default MerchantOffers getMerchantTradingOffers() {
+    return this.getEasyNPCRuntimeState().getMerchantTradingOffers();
+  }
+
+  @Override
+  default void setMerchantTradingOffers(MerchantOffers merchantOffers) {
+    this.getEasyNPCRuntimeState().setMerchantTradingOffers(merchantOffers);
+  }
+
+  @Override
+  default int getNPCDataVersion() {
+    return this.getEasyNPCRuntimeState().getNPCDataVersion();
+  }
+
+  @Override
+  default void setNPCDataVersion(int version) {
+    this.getEasyNPCRuntimeState().setNPCDataVersion(version);
+  }
+
+  @Override
+  default FakePlayer getFakePlayer(ServerLevel level, BlockPos blockPos) {
+    return this.getEasyNPCRuntimeState().getFakePlayer(level, blockPos);
+  }
+
+  @Override
+  default NavigationType getAppliedNavigationType() {
+    return this.getEasyNPCRuntimeState().getAppliedNavigationType();
+  }
+
+  @Override
+  default <T> void defineSynchedEntityData(
+      SynchedEntityData.Builder builder, SynchedDataIndex synchedDataIndex, T defaultData) {
+    this.getEasyNPCRuntimeState()
+        .getSynchedEntityData()
+        .define(builder, synchedDataIndex, defaultData);
+  }
+
+  @Override
+  default <T> void setSynchedEntityData(
+      SynchedDataIndex synchedDataIndex, T data, boolean forceUpdate) {
+    if (synchedDataIndex.persistent) {
+      this.markNPCDataUpdated(synchedDataIndex);
+    }
+    this.getEasyNPCRuntimeState().getSynchedEntityData().set(synchedDataIndex, data, forceUpdate);
+  }
+
+  @Override
+  default <T> T getSynchedEntityData(SynchedDataIndex synchedDataIndex) {
+    return this.getEasyNPCRuntimeState().getSynchedEntityData().get(synchedDataIndex);
+  }
+
+  @Override
+  default void defineServerEntityData() {
+    this.getEasyNPCRuntimeState().setServerEntityData(new ServerEntityData(this.getEntity()));
+  }
+
+  @Override
+  default ServerEntityData getServerEntityData() {
+    if (this.getEasyNPCRuntimeState().getServerEntityData() == null) {
+      this.defineServerEntityData();
+    }
+    return this.getEasyNPCRuntimeState().getServerEntityData();
+  }
 
   default void registerEasyNPCDefaultVariant(Enum<?> variant) {
     log.debug("Register default variant for {} with variant {} ...", this, variant);
@@ -257,6 +398,8 @@ public interface EasyNPCBase<E extends Mob>
         InventoryDataCapable::addAdditionalInventoryData,
         valueOutput);
     this.handleEasyNPCData(
+        "addon", this.getEasyNPCAddonData(), AddonDataCapable::addAdditionalAddonData, valueOutput);
+    this.handleEasyNPCData(
         "model", this.getEasyNPCModelData(), ModelDataCapable::addAdditionalModelData, valueOutput);
     this.handleEasyNPCData(
         "navigation",
@@ -361,6 +504,8 @@ public interface EasyNPCBase<E extends Mob>
         this.getEasyNPCInventoryData(),
         InventoryDataCapable::readAdditionalInventoryData,
         valueInput);
+    this.handleEasyNPCData(
+        "addon", this.getEasyNPCAddonData(), AddonDataCapable::readAdditionalAddonData, valueInput);
     this.handleEasyNPCData(
         "model", this.getEasyNPCModelData(), ModelDataCapable::readAdditionalModelData, valueInput);
     NavigationDataCapable<E> navigationData = this.getEasyNPCNavigationData();

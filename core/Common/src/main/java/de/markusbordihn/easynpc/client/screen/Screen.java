@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.client.screen;
 
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.client.screen.components.CloseButton;
+import de.markusbordihn.easynpc.client.screen.components.OverlayWidget;
 import de.markusbordihn.easynpc.client.screen.components.Text;
 import de.markusbordihn.easynpc.data.screen.AdditionalScreenDataInterface;
 import de.markusbordihn.easynpc.data.screen.ScreenData;
@@ -30,6 +31,7 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -62,6 +64,7 @@ public class Screen<
   protected boolean renderDefaultScreenBackground = true;
   protected Button closeButton = null;
   protected boolean compactMode = false;
+  protected boolean deferOverlayRendering = false;
   protected int titleLabelX;
   protected int titleLabelY;
   protected int leftPos;
@@ -157,6 +160,24 @@ public class Screen<
     this.xMouse = x;
     this.yMouse = y;
     super.render(guiGraphics, x, y, partialTicks);
+    if (!this.deferOverlayRendering) {
+      this.renderOverlays(guiGraphics, x, y, partialTicks);
+    }
+  }
+
+  protected void renderOverlays(GuiGraphics guiGraphics, int x, int y, float partialTicks) {
+    boolean stratumStarted = false;
+    for (GuiEventListener child : this.children()) {
+      if (!(child instanceof OverlayWidget overlayWidget) || !overlayWidget.hasOverlay()) {
+        continue;
+      }
+
+      if (!stratumStarted) {
+        guiGraphics.nextStratum();
+        stratumStarted = true;
+      }
+      overlayWidget.renderOverlay(guiGraphics, x, y, partialTicks);
+    }
   }
 
   @Override

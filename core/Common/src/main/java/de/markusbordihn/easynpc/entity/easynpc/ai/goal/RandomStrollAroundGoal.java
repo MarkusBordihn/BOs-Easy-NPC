@@ -24,7 +24,6 @@ import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.ai.control.JumpEasyNPCMoveControl;
 import de.markusbordihn.easynpc.entity.easynpc.data.NavigationDataCapable;
 import java.util.EnumSet;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -108,11 +107,7 @@ public class RandomStrollAroundGoal<T extends EasyNPC<?>> extends Goal {
 
       MoveControl moveControl = this.mob.getMoveControl();
       if (moveControl instanceof JumpEasyNPCMoveControl jumpMoveControl) {
-        jumpMoveControl.setDirection(
-            (float) (Mth.atan2(z - this.mob.getZ(), x - this.mob.getX()) * (180.0 / Math.PI))
-                - 90.0F,
-            false);
-        jumpMoveControl.setWantedMovement(this.speedModifier);
+        jumpMoveControl.jumpTowards(x, z, this.speedModifier, false);
       } else {
         moveControl.setWantedPosition(x, y, z, this.speedModifier);
       }

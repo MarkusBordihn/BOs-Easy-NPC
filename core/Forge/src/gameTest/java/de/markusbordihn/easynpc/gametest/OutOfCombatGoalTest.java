@@ -43,8 +43,44 @@ public final class OutOfCombatGoalTest {
     helper.succeed();
   }
 
-  public static void testMoveBackToHomeGoalWaitsBeforeRetry(GameTestHelper helper) {
-    OutOfCombatGoalTestHelper.assertMoveBackToHomeGoalWaitsBeforeRetry(helper, humanoid());
+  public static void testMoveBackToHomeGoalWaitsForIdleTime(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertMoveBackToHomeGoalWaitsForIdleTime(helper, humanoid());
+    helper.succeed();
+  }
+
+  public static void testFollowGoalWaitsBetweenStopAndResumeDistance(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertFollowGoalWaitsBetweenStopAndResumeDistance(
+        helper, humanoid());
+    helper.succeed();
+  }
+
+  public static void testFollowGoalWaitsWhileTargetIsUnreachable(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertFollowGoalWaitsWhileTargetIsUnreachable(helper, humanoid());
+    helper.succeed();
+  }
+
+  public static void testFollowerClimbsStepAfterJumpIsEnabledAgain(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertFollowerClimbsStepAfterJumpIsEnabledAgain(helper, humanoid());
+  }
+
+  public static void testMoveBackToHomeIgnoresHeightOnlyWithHoverHeight(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertMoveBackToHomeIgnoresHeightOnlyWithHoverHeight(
+        helper, humanoid());
+    helper.succeed();
+  }
+
+  public static void testWalkingMoveControlTurnsInSmallSteps(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertWalkingMoveControlTurnsInSmallSteps(helper, humanoid());
+    helper.succeed();
+  }
+
+  public static void testFollowGoalEndsWhenAnotherTargetIsCloser(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertFollowGoalEndsWhenAnotherTargetIsCloser(helper, humanoid());
+    helper.succeed();
+  }
+
+  public static void testJumpingNPCKeepsJumpingTowardsItsTarget(GameTestHelper helper) {
+    OutOfCombatGoalTestHelper.assertJumpingNPCKeepsJumpingTowardsItsTarget(helper, slime());
     helper.succeed();
   }
 

@@ -34,6 +34,7 @@ class ProjectileRenderClientTest extends ClientTestBase {
   private static final int VIEW_Y = PLATFORM_Y + 1;
   private static final double PROJECTILE_Y = VIEW_Y + 1.5;
   private static final long SETTLED_TICKS = 5;
+  private static final long FLIGHT_STATE_SYNC_TICKS = 2;
   private static final double VISIBLE_CHANGE_RATIO = 0.0005;
   private static final CompareOptions PROJECTILE_COMPARE =
       CompareOptions.DEFAULT
@@ -70,6 +71,7 @@ class ProjectileRenderClientTest extends ClientTestBase {
 
     client.await(Until.entityPresent(Parameters.of("type", entityId)));
     client.compare(emptyPlatformFrame, PROJECTILE_COMPARE);
+    client.await(Until.ticksElapsed(FLIGHT_STATE_SYNC_TICKS));
     client.saveScreenshot(projectileType);
   }
 }

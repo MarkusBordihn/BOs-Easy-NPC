@@ -55,6 +55,26 @@ public class EasyModelEntitiesTest {
   }
 
   @GameTest(structure = "easy_npc:gametest.3x3x3")
+  public void testExampleProfilesCoverEveryBodyType(GameTestHelper helper) {
+    if (skipWithoutEasyModelEntities(helper)) {
+      return;
+    }
+
+    EasyModelEntitiesTestHelper.assertExampleProfilesCoverEveryBodyType(helper);
+    helper.succeed();
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3")
+  public void testSpawnEggHasItsOwnName(GameTestHelper helper) {
+    if (skipWithoutEasyModelEntities(helper)) {
+      return;
+    }
+
+    EasyModelEntitiesTestHelper.assertSpawnEggHasItsOwnName(helper);
+    helper.succeed();
+  }
+
+  @GameTest(structure = "easy_npc:gametest.3x3x3")
   public void testDefaultProfileDefinesTheNPC(GameTestHelper helper) {
     if (skipWithoutEasyModelEntities(helper)) {
       return;

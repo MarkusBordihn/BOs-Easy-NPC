@@ -26,12 +26,12 @@ public class PositiveNumberField extends TextField {
 
   public PositiveNumberField(Font font, int x, int y, int width) {
     super(font, x, y, width);
-    this.setFilter(ValueUtils::isPositiveNumericValueOrZero);
+    this.setFilter(ValueUtils::isPositiveNumericInput);
   }
 
   public PositiveNumberField(Font font, int x, int y, int width, int value, int maxLength) {
     super(font, x, y, width, value, maxLength);
-    this.setFilter(ValueUtils::isPositiveNumericValueOrZero);
+    this.setFilter(ValueUtils::isPositiveNumericInput);
   }
 
   public PositiveNumberField(Font font, int x, int y, int width, int height, double value) {

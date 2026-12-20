@@ -20,6 +20,8 @@
 package de.markusbordihn.easynpc.entity.easynpc.ai.control;
 
 import de.markusbordihn.easynpc.entity.easynpc.ai.SwimDepthRange;
+import de.markusbordihn.easynpc.entity.easynpc.ai.goal.CustomFloatGoal;
+import de.markusbordihn.easynpc.entity.easynpc.data.NavigationDataCapable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
@@ -34,6 +36,7 @@ public class EasyNPCSwimmingMoveControl extends SmoothSwimmingMoveControl {
 
   private static final float IN_WATER_SPEED_MODIFIER = 0.02F;
   private static final float OUTSIDE_WATER_SPEED_MODIFIER = 0.1F;
+  private static final double MAX_DRIFT_SPEED = 0.0051D;
   private static final double DEPTH_EASING = 0.2D;
   private static final double DEPTH_MAX_SPEED = 0.12D;
   private static final double MIN_HORIZONTAL_STEERING_DISTANCE = 0.25D;
@@ -44,12 +47,25 @@ public class EasyNPCSwimmingMoveControl extends SmoothSwimmingMoveControl {
 
   @Override
   public void setWantedPosition(double x, double y, double z, double speed) {
+    if (this.floatsAtWaterSurface()) {
+      super.setWantedPosition(x, this.mob.getY(), z, speed);
+      return;
+    }
+
     SwimDepthRange swimDepthRange = SwimDepthRange.of(this.mob, BlockPos.containing(x, y, z));
     super.setWantedPosition(x, swimDepthRange.clamp(y), z, speed);
   }
 
+  private boolean floatsAtWaterSurface() {
+    return this.mob instanceof NavigationDataCapable<?> navigationData
+        && navigationData.configuredCanFloat()
+        && !navigationData.hasSwimDepthLimit();
+  }
+
   @Override
   public void tick() {
+    this.stayInWaterAtTheShore();
+    this.sinkToFloatLevel();
     if (this.operation == MoveControl.Operation.MOVE_TO && !this.mob.getNavigation().isDone()) {
       this.tickFollowingPath();
       return;
@@ -63,6 +79,51 @@ public class EasyNPCSwimmingMoveControl extends SmoothSwimmingMoveControl {
     SwimDepthRange swimDepthRange = SwimDepthRange.of(this.mob, this.mob.blockPosition());
     if (swimDepthRange.isRestricted()) {
       this.applyDepthCorrection(swimDepthRange.clamp(this.mob.getY()));
+      return;
+    }
+
+    this.stopUpwardDrift();
+  }
+
+  // LivingEntity#travel lifts swimming mobs over a shore edge, but water navigation finds no path
+  // on land, so the mob would be stranded there.
+  private void stayInWaterAtTheShore() {
+    if (!this.mob.isInWater() || !this.mob.horizontalCollision) {
+      return;
+    }
+
+    Vec3 deltaMovement = this.mob.getDeltaMovement();
+    this.mob.setDeltaMovement(
+        deltaMovement.x,
+        Math.min(deltaMovement.y, CustomFloatGoal.getRiseSpeedToWaterSurface(this.mob)),
+        deltaMovement.z);
+  }
+
+  // Gravity in water equals the 0.005 of SmoothSwimmingMoveControl, so a mob that overshoots the
+  // surface while rising would keep hanging too far above it.
+  private void sinkToFloatLevel() {
+    if (!this.mob.isInWater() || !this.floatsAtWaterSurface()) {
+      return;
+    }
+
+    double heightAboveFloatLevel = -CustomFloatGoal.getDepthBelowFloatLevel(this.mob);
+    if (heightAboveFloatLevel <= 0.0D) {
+      return;
+    }
+
+    Vec3 deltaMovement = this.mob.getDeltaMovement();
+    this.mob.setDeltaMovement(
+        deltaMovement.x,
+        Math.min(deltaMovement.y, -heightAboveFloatLevel * DEPTH_EASING),
+        deltaMovement.z);
+  }
+
+  // SmoothSwimmingMoveControl adds 0.005 against the sinking, but LivingEntity#aiStep clears the
+  // small remaining speed before, so an idle mob would rise until it leaves the water.
+  private void stopUpwardDrift() {
+    Vec3 deltaMovement = this.mob.getDeltaMovement();
+    if (deltaMovement.y > 0.0D && deltaMovement.y <= MAX_DRIFT_SPEED) {
+      this.mob.setDeltaMovement(deltaMovement.x, 0.0D, deltaMovement.z);
     }
   }
 

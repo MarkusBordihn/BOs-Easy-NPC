@@ -21,10 +21,8 @@ package de.markusbordihn.easynpc.configui.clienttest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.GameClient.TemporaryChange;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.CompareOptions;
-import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Weather;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureCrop;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureImage;
 import java.util.UUID;
@@ -34,7 +32,6 @@ import org.junit.jupiter.api.Test;
 class WandHighlightClientTest extends ClientTestBase {
 
   private static final String WAND_ITEM = "easy_npc_config_ui:easy_npc_wand";
-  private static final long NOON_DAY_TIME = 6000;
   private static final long NPC_RENDER_TICKS = 20;
   private static final long PLATFORM_LIGHTING_TICKS = 40;
   private static final long SETTLED_TICKS = 5;
@@ -46,54 +43,51 @@ class WandHighlightClientTest extends ClientTestBase {
   @Test
   @DisplayName("Holding the wand outlines nearby NPCs")
   void holdingWandOutlinesNearbyNPCs() {
-    try (TemporaryChange noon = client.setDayTime(NOON_DAY_TIME);
-        TemporaryChange clearWeather = client.setWeather(Weather.CLEAR)) {
-      client.closeAllScreens();
-      client.await(Until.noScreen());
-      client.clearInventory();
-      buildTestPlatform();
-      client.teleport(0.5, STAND_Y, 0.5, 0, 0);
-      client.await(Until.ticksElapsed(PLATFORM_LIGHTING_TICKS));
-      client.await(Until.settled(SETTLED_TICKS));
-      String emptyPlatformFrame = client.retainFrame();
+    client.closeAllScreens();
+    client.await(Until.noScreen());
+    client.clearInventory();
+    buildTestPlatform();
+    client.teleport(0.5, STAND_Y, 0.5, 0, 0);
+    client.await(Until.ticksElapsed(PLATFORM_LIGHTING_TICKS));
+    client.await(Until.settled(SETTLED_TICKS));
+    String emptyPlatformFrame = client.retainFrame();
 
-      CaptureImage frameSize = client.screenshot().image();
-      UUID testNpc = client.spawnEntity(TEST_NPC_TYPE, 0.5, STAND_Y, 3.5, true);
-      client.await(Until.ticksElapsed(NPC_RENDER_TICKS));
-      CaptureCrop npcBounds =
-          client
-              .compare(
-                  emptyPlatformFrame,
-                  MODEL_COMPARE.withRegion(
-                      (int) frameSize.width() / 4,
-                      0,
-                      (int) frameSize.width() / 2,
-                      (int) (frameSize.height() * NPC_SEARCH_HEIGHT_SHARE)))
-              .comparison()
-              .changedBounds()
-              .orElseThrow();
-      String plainNPCFrame = client.retainFrame();
+    CaptureImage frameSize = client.screenshot().image();
+    UUID testNpc = client.spawnEntity(TEST_NPC_TYPE, 0.5, STAND_Y, 3.5, true);
+    client.await(Until.ticksElapsed(NPC_RENDER_TICKS));
+    CaptureCrop npcBounds =
+        client
+            .compare(
+                emptyPlatformFrame,
+                MODEL_COMPARE.withRegion(
+                    (int) frameSize.width() / 4,
+                    0,
+                    (int) frameSize.width() / 2,
+                    (int) (frameSize.height() * NPC_SEARCH_HEIGHT_SHARE)))
+            .comparison()
+            .changedBounds()
+            .orElseThrow();
+    String plainNPCFrame = client.retainFrame();
 
-      client.equip(WAND_ITEM);
-      client.await(Until.ticksElapsed(HIGHLIGHT_ARRIVAL_TICKS));
-      double highlightChange =
-          client
-              .compare(
-                  plainNPCFrame,
-                  MODEL_COMPARE.withRegion(
-                      (int) npcBounds.x(),
-                      (int) npcBounds.y(),
-                      (int) npcBounds.width(),
-                      (int) npcBounds.height()))
-              .comparison()
-              .changedRatio();
-      client.saveScreenshot("wand_highlight");
-      client.clearInventory();
-      client.removeEntity(testNpc);
+    client.equip(WAND_ITEM);
+    client.await(Until.ticksElapsed(HIGHLIGHT_ARRIVAL_TICKS));
+    double highlightChange =
+        client
+            .compare(
+                plainNPCFrame,
+                MODEL_COMPARE.withRegion(
+                    (int) npcBounds.x(),
+                    (int) npcBounds.y(),
+                    (int) npcBounds.width(),
+                    (int) npcBounds.height()))
+            .comparison()
+            .changedRatio();
+    client.saveScreenshot("wand_highlight");
+    client.clearInventory();
+    client.removeEntity(testNpc);
 
-      assertTrue(
-          highlightChange >= MINIMUM_HIGHLIGHT_CHANGED_RATIO,
-          "Wand highlight changes only " + highlightChange + " of the NPC area");
-    }
+    assertTrue(
+        highlightChange >= MINIMUM_HIGHLIGHT_CHANGED_RATIO,
+        "Wand highlight changes only " + highlightChange + " of the NPC area");
   }
 }

@@ -319,6 +319,7 @@ public class SoundConfigurationScreen<T extends ConfigurationMenu> extends Confi
   @Override
   public void init() {
     super.init();
+    this.deferOverlayRendering = true;
 
     AdditionalScreenData additionalScreenData = this.getAdditionalScreenData();
     if (additionalScreenData != null) {
@@ -411,6 +412,8 @@ public class SoundConfigurationScreen<T extends ConfigurationMenu> extends Confi
           this.contentLeftPos + 2,
           soundEntryRow.top() + 4);
     }
+
+    this.renderOverlays(guiGraphics, x, y, partialTicks);
   }
 
   private static final class SoundEntryRow {

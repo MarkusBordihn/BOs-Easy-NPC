@@ -19,10 +19,12 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
+import de.markusbordihn.easynpc.client.screen.components.OverlayWidget;
 import de.markusbordihn.easynpc.client.screen.components.TextField;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
@@ -38,7 +40,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
 
-public class SelectBox<T> extends AbstractWidget {
+public class SelectBox<T> extends AbstractWidget implements OverlayWidget {
 
   private static final int MAX_VISIBLE_ENTRIES = 6;
   private static final int SEARCH_THRESHOLD = 8;
@@ -90,9 +92,9 @@ public class SelectBox<T> extends AbstractWidget {
     return true;
   }
 
-  private static boolean containsLabel(List<? extends SelectOption<?>> options, String label) {
+  private static boolean containsValue(List<? extends SelectOption<?>> options, Object value) {
     for (SelectOption<?> option : options) {
-      if (option.label().equalsIgnoreCase(label)) {
+      if (Objects.equals(option.value(), value)) {
         return true;
       }
     }
@@ -217,9 +219,9 @@ public class SelectBox<T> extends AbstractWidget {
           this.filteredOptions.add(option);
         }
       }
-      if (this.customValueFactory != null && !containsLabel(this.filteredOptions, searchText)) {
+      if (this.customValueFactory != null) {
         SelectOption<T> customOption = this.customValueFactory.apply(searchText);
-        if (customOption != null) {
+        if (customOption != null && !containsValue(this.filteredOptions, customOption.value())) {
           this.filteredOptions.add(0, customOption);
         }
       }
@@ -234,10 +236,11 @@ public class SelectBox<T> extends AbstractWidget {
       optionIndex = this.options.size() - 1;
     }
 
+    boolean hasChanged = optionIndex != this.selectedIndex;
     this.selectedIndex = optionIndex;
     this.closeDropdown();
     this.playDownSound(Minecraft.getInstance().getSoundManager());
-    if (this.onChange != null) {
+    if (hasChanged && this.onChange != null) {
       this.onChange.accept(option.value());
     }
   }
@@ -362,15 +365,16 @@ public class SelectBox<T> extends AbstractWidget {
           arrowTop + row + 1,
           textColor);
     }
+  }
 
-    if (!this.open) {
-      return;
-    }
+  @Override
+  public boolean hasOverlay() {
+    return this.open && this.visible;
+  }
 
-    // Drop-down list rendered above sibling widgets.
-    guiGraphics.pose().pushMatrix();
-    this.renderDropdown(guiGraphics, font, mouseX, mouseY, partialTicks);
-    guiGraphics.pose().popMatrix();
+  @Override
+  public void renderOverlay(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    this.renderDropdown(guiGraphics, Minecraft.getInstance().font, mouseX, mouseY, partialTicks);
   }
 
   private void renderDropdown(

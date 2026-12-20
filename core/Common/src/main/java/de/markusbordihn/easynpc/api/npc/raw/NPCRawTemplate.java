@@ -28,35 +28,29 @@ import de.markusbordihn.easynpc.data.configuration.ConfigurationData;
 import de.markusbordihn.easynpc.data.model.ModelType;
 import de.markusbordihn.easynpc.data.npc.NPCType;
 import de.markusbordihn.easynpc.data.npc.RawNPCType;
-import de.markusbordihn.easynpc.data.server.ServerEntityData;
 import de.markusbordihn.easynpc.data.skin.SkinModel;
 import de.markusbordihn.easynpc.data.skin.variant.ZombieSkinVariant;
 import de.markusbordihn.easynpc.data.sound.SoundType;
-import de.markusbordihn.easynpc.data.status.StatusDataType;
 import de.markusbordihn.easynpc.data.synched.SynchedDataIndex;
-import de.markusbordihn.easynpc.data.synched.SynchedEntityData;
-import de.markusbordihn.easynpc.data.ticker.TickerType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPCBase;
+import de.markusbordihn.easynpc.entity.easynpc.EasyNPCRuntimeState;
 import de.markusbordihn.easynpc.entity.easynpc.ai.control.EasyNPCBodyRotationControl;
 import de.markusbordihn.easynpc.entity.easynpc.ai.control.EasyNPCFlyingMoveControl;
 import de.markusbordihn.easynpc.entity.easynpc.ai.control.EasyNPCLookControl;
 import de.markusbordihn.easynpc.entity.easynpc.ai.control.EasyNPCSwimmingLookControl;
 import de.markusbordihn.easynpc.entity.easynpc.ai.control.EasyNPCSwimmingMoveControl;
+import de.markusbordihn.easynpc.entity.easynpc.ai.control.EasyNPCWalkingMoveControl;
 import de.markusbordihn.easynpc.entity.easynpc.ai.navigation.EasyNPCWaterBoundPathNavigation;
 import de.markusbordihn.easynpc.entity.easynpc.handlers.AttackHandler;
-import de.markusbordihn.easynpc.entity.easynpc.handlers.BossBarHandler;
 import de.markusbordihn.easynpc.entity.easynpc.handlers.InteractionHandler;
 import de.markusbordihn.easynpc.entity.easynpc.handlers.SpawnRandomnessHandler;
 import de.markusbordihn.easynpc.entity.easynpc.handlers.VisibilityHandler;
 import de.markusbordihn.easynpc.handler.AttributeHandler;
 import de.markusbordihn.easynpc.handler.VisibilityConditionTracker;
 import de.markusbordihn.easynpc.network.syncher.EntityDataSerializersManager;
-import de.markusbordihn.easynpc.server.player.FakePlayer;
 import de.markusbordihn.easynpc.utils.TextUtils;
 import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -64,8 +58,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -102,7 +96,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -137,138 +130,125 @@ public class NPCRawTemplate extends Zombie
   static {
     entityDataAccessorMap.put(
         SynchedDataIndex.ACTION_HAS_INTERACTION_EVENT,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializers.BOOLEAN));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.ATTACK_IS_CHARGING_CROSSBOW,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializers.BOOLEAN));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.ENTITY_ATTRIBUTES,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.ENTITY_ATTRIBUTES));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.DISPLAY_ATTRIBUTE_SET,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.DISPLAY_ATTRIBUTE));
     entityDataAccessorMap.put(
         SynchedDataIndex.DISPLAY_HAS_VISIBILITY_CONDITIONS,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializers.BOOLEAN));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.MODEL_POSE,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.MODEL_POSE));
     entityDataAccessorMap.put(
         SynchedDataIndex.MODEL_POSE_NAME,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializers.STRING));
     entityDataAccessorMap.put(
         SynchedDataIndex.MODEL_ANIMATION,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.MODEL_ANIMATION_DATA));
     entityDataAccessorMap.put(
         SynchedDataIndex.MODEL_ROOT_DATA,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.ROOT_MODEL_DATA));
     entityDataAccessorMap.put(
         SynchedDataIndex.MODEL_POSITION,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.MODEL_PART_POSITION));
     entityDataAccessorMap.put(
         SynchedDataIndex.MODEL_ROTATION,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.MODEL_PART_ROTATION));
     entityDataAccessorMap.put(
         SynchedDataIndex.MODEL_SCALE,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.MODEL_PART_SCALE));
     entityDataAccessorMap.put(
         SynchedDataIndex.MODEL_VISIBILITY,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.MODEL_PART_VISIBILITY));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.NAVIGATION_HOME_POSITION,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializers.BLOCK_POS));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.OWNER_REFERENCE,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.PAUSED,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializers.BOOLEAN));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.PROFESSION,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.PROFESSION));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.PROGRESSION,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.PROGRESSION));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.RENDER_DATA,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.RENDER_DATA_ENTRY));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.SKIN_DATA,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.SKIN_DATA_ENTRY));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.SOUND_DATA_SET,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.SOUND_DATA_SET));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.TRADING_DATA_SET,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.TRADING_DATA_SET));
     entityDataAccessorMap.put(
         SynchedDataIndex.TRADING_INVENTORY,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.COMPOUND_TAG));
     entityDataAccessorMap.put(
         SynchedDataIndex.TRADING_MERCHANT_OFFERS,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializersManager.MERCHANT_OFFERS));
 
     entityDataAccessorMap.put(
         SynchedDataIndex.VARIANT_TYPE,
-        net.minecraft.network.syncher.SynchedEntityData.defineId(
+        SynchedEntityData.defineId(
             NPCRawTemplate.class, EntityDataSerializers.STRING));
   }
 
-  private final EnumMap<TickerType, Integer> tickerMap = new EnumMap<>(TickerType.class);
-  private final Map<Identifier, Integer> customTickerMap = new HashMap<>();
-  private final EnumMap<StatusDataType, Boolean> statusDataFlagMap =
-      new EnumMap<>(StatusDataType.class);
-  private final EnumMap<StatusDataType, Long> statusDataTimestampMap =
-      new EnumMap<>(StatusDataType.class);
-  private final BossBarHandler bossBarHandler = new BossBarHandler();
-  private final SimpleContainer easyNPCInventory = new SimpleContainer(INVENTORY_SIZE);
-  protected MerchantOffers merchantTradingOffers;
-  private ServerEntityData serverEntityData;
+  private EasyNPCRuntimeState runtimeState;
   private int attackAnimationTick;
-  private int npcDataVersion = -1;
   private long persistentAngerEndTime;
   private EntityReference<LivingEntity> persistentAngerTarget;
-  private SynchedEntityData synchedEntityData;
   private Player tradingPlayer;
-  private FakePlayer fakePlayer;
-  private NavigationType appliedNavigationType;
   private MoveControl defaultMoveControl;
   private LookControl defaultLookControl;
 
@@ -280,55 +260,28 @@ public class NPCRawTemplate extends Zombie
   public NPCRawTemplate(EntityType<? extends Zombie> entityType, Level level) {
     super(entityType, level);
     this.lookControl = new EasyNPCLookControl(this);
-    this.easyNPCInventory.addListener(changedContainer -> this.markNPCDataUpdated("inventory"));
+    if (this.moveControl.getClass() == MoveControl.class) {
+      this.moveControl = new EasyNPCWalkingMoveControl(this);
+    }
     // Minecraft 1.21.11 Mob#<init> resets Mob#persistenceRequired after defineSynchedData, see
     // #862.
     this.setPersistenceRequired();
   }
 
+  // Lazy, because Entity#defineSynchedData runs in the vanilla constructor before field initializers.
+  @Override
+  public EasyNPCRuntimeState getEasyNPCRuntimeState() {
+    if (this.runtimeState == null) {
+      this.runtimeState =
+          new EasyNPCRuntimeState(
+              this, entityDataAccessorMap, () -> this.markNPCDataUpdated("inventory"));
+    }
+    return this.runtimeState;
+  }
+
   @Override
   public NPCType getNPCType() {
     return NPC_TYPE;
-  }
-
-  @Override
-  public FakePlayer getFakePlayer(ServerLevel level, BlockPos blockPos) {
-    if (FakePlayer.isInvalidFakePlayer(this.fakePlayer)) {
-      this.fakePlayer = new FakePlayer(level, blockPos);
-      return this.fakePlayer;
-    }
-
-    return this.fakePlayer.updatePosition(level, blockPos);
-  }
-
-  @Override
-  public int getTicker(TickerType tickerType) {
-    return this.tickerMap.getOrDefault(tickerType, 0);
-  }
-
-  @Override
-  public void setTicker(TickerType tickerType, int ticker) {
-    this.tickerMap.put(tickerType, ticker);
-  }
-
-  @Override
-  public int getCustomTicker(Identifier tickerId) {
-    return this.customTickerMap.getOrDefault(tickerId, 0);
-  }
-
-  @Override
-  public void setCustomTicker(Identifier tickerId, int ticker) {
-    this.customTickerMap.put(tickerId, ticker);
-  }
-
-  @Override
-  public EnumMap<StatusDataType, Boolean> getStatusDataFlags() {
-    return this.statusDataFlagMap;
-  }
-
-  @Override
-  public EnumMap<StatusDataType, Long> getStatusDataTimestamps() {
-    return this.statusDataTimestampMap;
   }
 
   @Override
@@ -369,7 +322,7 @@ public class NPCRawTemplate extends Zombie
       this.updatePersistentAnger((ServerLevel) this.level(), true);
       this.handleWaterEscapeTick();
       this.handleBlockedVehicleMountingTick();
-      this.bossBarHandler.tick(this);
+      this.getEasyNPCRuntimeState().getBossBarHandler().tick(this);
     }
   }
 
@@ -388,7 +341,7 @@ public class NPCRawTemplate extends Zombie
   @Override
   public void die(DamageSource damageSource) {
     this.handleDieEvent(damageSource);
-    this.bossBarHandler.removeAllPlayers();
+    this.getEasyNPCRuntimeState().getBossBarHandler().removeAllPlayers();
     super.die(damageSource);
   }
 
@@ -399,11 +352,6 @@ public class NPCRawTemplate extends Zombie
   }
 
   @Override
-  public SimpleContainer getEasyNPCInventory() {
-    return this.easyNPCInventory;
-  }
-
-  @Override
   public boolean canPickUpLoot() {
     return this.canPickUpItemsIntoInventory();
   }
@@ -411,7 +359,7 @@ public class NPCRawTemplate extends Zombie
   @Override
   public boolean wantsToPickUp(ServerLevel serverLevel, ItemStack itemStack) {
     if (this.canPickUpItemsIntoInventory()) {
-      return this.easyNPCInventory.canAddItem(itemStack);
+      return this.getEasyNPCInventory().canAddItem(itemStack);
     }
 
     return super.wantsToPickUp(serverLevel, itemStack);
@@ -425,13 +373,14 @@ public class NPCRawTemplate extends Zombie
     }
 
     ItemStack itemStack = itemEntity.getItem();
-    if (!this.easyNPCInventory.canAddItem(itemStack)) {
+    SimpleContainer inventory = this.getEasyNPCInventory();
+    if (!inventory.canAddItem(itemStack)) {
       return;
     }
 
     this.onItemPickup(itemEntity);
     int pickedUpCount = itemStack.getCount();
-    ItemStack remainingItemStack = this.easyNPCInventory.addItem(itemStack);
+    ItemStack remainingItemStack = inventory.addItem(itemStack);
     this.take(itemEntity, pickedUpCount - remainingItemStack.getCount());
     if (remainingItemStack.isEmpty()) {
       itemEntity.discard();
@@ -460,7 +409,7 @@ public class NPCRawTemplate extends Zombie
 
   @Override
   public void remove(RemovalReason removalReason) {
-    this.bossBarHandler.removeAllPlayers();
+    this.getEasyNPCRuntimeState().getBossBarHandler().removeAllPlayers();
     VisibilityConditionTracker.removeNPC(this);
     super.remove(removalReason);
   }
@@ -469,14 +418,14 @@ public class NPCRawTemplate extends Zombie
   public void startSeenByPlayer(ServerPlayer serverPlayer) {
     super.startSeenByPlayer(serverPlayer);
     VisibilityConditionTracker.startSeenByPlayer(this, serverPlayer);
-    this.bossBarHandler.startSeenByPlayer(serverPlayer);
+    this.getEasyNPCRuntimeState().getBossBarHandler().startSeenByPlayer(serverPlayer);
   }
 
   @Override
   public void stopSeenByPlayer(ServerPlayer serverPlayer) {
     super.stopSeenByPlayer(serverPlayer);
     VisibilityConditionTracker.stopSeenByPlayer(this, serverPlayer);
-    this.bossBarHandler.stopSeenByPlayer(serverPlayer);
+    this.getEasyNPCRuntimeState().getBossBarHandler().stopSeenByPlayer(serverPlayer);
   }
 
   @Override
@@ -522,16 +471,6 @@ public class NPCRawTemplate extends Zombie
   }
 
   @Override
-  public MerchantOffers getMerchantTradingOffers() {
-    return this.merchantTradingOffers;
-  }
-
-  @Override
-  public void setMerchantTradingOffers(MerchantOffers merchantOffers) {
-    this.merchantTradingOffers = merchantOffers;
-  }
-
-  @Override
   public void rewardTradeXp(MerchantOffer merchantOffer) {
     this.rewardMerchantTradeXp(merchantOffer);
   }
@@ -539,16 +478,6 @@ public class NPCRawTemplate extends Zombie
   @Override
   public void stopTrading() {
     this.stopMerchantTrading();
-  }
-
-  @Override
-  public int getNPCDataVersion() {
-    return this.npcDataVersion;
-  }
-
-  @Override
-  public void setNPCDataVersion(int version) {
-    this.npcDataVersion = version;
   }
 
   @Override
@@ -658,42 +587,6 @@ public class NPCRawTemplate extends Zombie
   @Override
   public GoalSelector getEntityTargetSelector() {
     return this.targetSelector;
-  }
-
-  @Override
-  public <T> void defineSynchedEntityData(
-      Builder builder, SynchedDataIndex synchedDataIndex, T defaultData) {
-    if (this.synchedEntityData == null) {
-      this.synchedEntityData = new SynchedEntityData(this, entityDataAccessorMap);
-    }
-    this.synchedEntityData.define(builder, synchedDataIndex, defaultData);
-  }
-
-  @Override
-  public <T> void setSynchedEntityData(
-      SynchedDataIndex synchedDataIndex, T data, boolean forceUpdate) {
-    if (synchedDataIndex.persistent) {
-      this.markNPCDataUpdated(synchedDataIndex);
-    }
-    this.synchedEntityData.set(synchedDataIndex, data, forceUpdate);
-  }
-
-  @Override
-  public <T> T getSynchedEntityData(SynchedDataIndex synchedDataIndex) {
-    return this.synchedEntityData.get(synchedDataIndex);
-  }
-
-  @Override
-  public void defineServerEntityData() {
-    this.serverEntityData = new ServerEntityData(this);
-  }
-
-  @Override
-  public ServerEntityData getServerEntityData() {
-    if (this.serverEntityData == null) {
-      this.defineServerEntityData();
-    }
-    return this.serverEntityData;
   }
 
   @Override
@@ -971,7 +864,7 @@ public class NPCRawTemplate extends Zombie
   protected PathNavigation createNavigation(Level level) {
     // Called from the Mob constructor, where the synched data may not exist yet. The navigation is
     // rebuilt on the first base tick, so falling back to the vanilla navigation is safe here.
-    if (this.synchedEntityData == null) {
+    if (this.runtimeState == null) {
       return super.createNavigation(level);
     }
 
@@ -980,11 +873,6 @@ public class NPCRawTemplate extends Zombie
       case AQUATIC -> new EasyNPCWaterBoundPathNavigation(this, level);
       default -> super.createNavigation(level);
     };
-  }
-
-  @Override
-  public NavigationType getAppliedNavigationType() {
-    return this.appliedNavigationType;
   }
 
   @Override
@@ -1018,7 +906,7 @@ public class NPCRawTemplate extends Zombie
     this.setPathfindingMalus(
         PathType.WATER,
         navigationType == NavigationType.AQUATIC ? 0.0F : PathType.WATER.getMalus());
-    this.appliedNavigationType = navigationType;
+    this.getEasyNPCRuntimeState().setAppliedNavigationType(navigationType);
     this.refreshGroundNavigation();
     this.navigation.stop();
   }

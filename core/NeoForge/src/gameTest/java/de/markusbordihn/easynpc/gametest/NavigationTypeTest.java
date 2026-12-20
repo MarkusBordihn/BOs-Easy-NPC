@@ -44,6 +44,11 @@ public final class NavigationTypeTest {
     helper.succeed();
   }
 
+  public static void testHomeCommandKeepsNegativeBlockPosition(GameTestHelper helper) {
+    NavigationTypeTestHelper.assertHomeCommandKeepsNegativeBlockPosition(helper, humanoid());
+    helper.succeed();
+  }
+
   public static void testGravityIsRestoredAfterFlying(GameTestHelper helper) {
     NavigationTypeTestHelper.assertGravityIsRestoredAfterFlying(helper, humanoid());
     helper.succeed();

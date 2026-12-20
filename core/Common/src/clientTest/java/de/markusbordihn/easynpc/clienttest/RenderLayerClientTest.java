@@ -27,7 +27,6 @@ import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.CompareOpt
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.EntitySpawn;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Parameters;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Screenshot;
-import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Weather;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureCrop;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -50,7 +49,6 @@ class RenderLayerClientTest extends ClientTestBase {
   private static final long SETTLED_TICKS = 5;
   private static final long LAYER_RENDER_TICKS = 20;
   private static final long PLATFORM_LIGHTING_TICKS = 40;
-  private static final long NOON_DAY_TIME = 6000;
   private static final long MIDNIGHT_DAY_TIME = 18000;
   private static final String HUMANOID_TYPE = "easy_npc:humanoid";
   private static final String ZOMBIE_TYPE = "easy_npc:zombie";
@@ -197,19 +195,13 @@ class RenderLayerClientTest extends ClientTestBase {
   void disabledSkinLayersRemoveOverlayLayer(String entityType) {
     EntitySpawn npcSpawn = EntitySpawn.of("easy_npc:" + entityType, 0.5, VIEW_Y, 3.5);
 
-    try (TemporaryChange noon = client.setDayTime(NOON_DAY_TIME);
-        TemporaryChange clearWeather = client.setWeather(Weather.CLEAR)) {
-      double layerChange =
-          fullAreaChange(
-              npcSpawn,
-              DEFAULT_SKIN_DATA,
-              DISABLED_LAYERS_SKIN_DATA,
-              entityType + "_disabled_layers");
+    double layerChange =
+        fullAreaChange(
+            npcSpawn, DEFAULT_SKIN_DATA, DISABLED_LAYERS_SKIN_DATA, entityType + "_disabled_layers");
 
-      assertTrue(
-          layerChange >= MINIMUM_LAYER_CHANGED_RATIO,
-          entityType + " with disabled layers differs only in " + layerChange);
-    }
+    assertTrue(
+        layerChange >= MINIMUM_LAYER_CHANGED_RATIO,
+        entityType + " with disabled layers differs only in " + layerChange);
   }
 
   @Test
@@ -217,16 +209,13 @@ class RenderLayerClientTest extends ClientTestBase {
   void hiddenHorseHeadIsNotRendered() {
     EntitySpawn npcSpawn = EntitySpawn.of(HORSE_TYPE, 0.5, VIEW_Y, 4.5);
 
-    try (TemporaryChange noon = client.setDayTime(NOON_DAY_TIME);
-        TemporaryChange clearWeather = client.setWeather(Weather.CLEAR)) {
-      double headChange =
-          headAreaChange(
-              npcSpawn, CUSTOM_POSE_MODEL_DATA, HIDDEN_HEAD_MODEL_DATA, "horse_hidden_head");
+    double headChange =
+        headAreaChange(
+            npcSpawn, CUSTOM_POSE_MODEL_DATA, HIDDEN_HEAD_MODEL_DATA, "horse_hidden_head");
 
-      assertTrue(
-          headChange >= MINIMUM_HEAD_CHANGED_RATIO,
-          "Horse with hidden head differs only in " + headChange + " of its head area");
-    }
+    assertTrue(
+        headChange >= MINIMUM_HEAD_CHANGED_RATIO,
+        "Horse with hidden head differs only in " + headChange + " of its head area");
   }
 
   @ParameterizedTest(name = "{0}")
@@ -236,24 +225,21 @@ class RenderLayerClientTest extends ClientTestBase {
     EntitySpawn npcSpawn = EntitySpawn.of(ZOMBIE_TYPE, 0.5, VIEW_Y, 3.5);
     String headItemData = headItem.equals("skull") ? SKULL_EQUIPMENT_DATA : HELMET_EQUIPMENT_DATA;
 
-    try (TemporaryChange noon = client.setDayTime(NOON_DAY_TIME);
-        TemporaryChange clearWeather = client.setWeather(Weather.CLEAR)) {
-      double visibleHeadItemChange =
-          headAreaChange(npcSpawn, "", headItemData, "zombie_visible_" + headItem);
-      double hiddenHeadItemChange =
-          headAreaChange(
-              npcSpawn,
-              HIDDEN_HELMET_MODEL_DATA,
-              joinNPCData(headItemData, HIDDEN_HELMET_MODEL_DATA),
-              "zombie_hidden_" + headItem);
+    double visibleHeadItemChange =
+        headAreaChange(npcSpawn, "", headItemData, "zombie_visible_" + headItem);
+    double hiddenHeadItemChange =
+        headAreaChange(
+            npcSpawn,
+            HIDDEN_HELMET_MODEL_DATA,
+            joinNPCData(headItemData, HIDDEN_HELMET_MODEL_DATA),
+            "zombie_hidden_" + headItem);
 
-      assertTrue(
-          visibleHeadItemChange >= MINIMUM_HEAD_CHANGED_RATIO,
-          "Visible " + headItem + " changes only " + visibleHeadItemChange + " of the head area");
-      assertTrue(
-          hiddenHeadItemChange <= MAXIMUM_HIDDEN_HEAD_ITEM_CHANGED_RATIO,
-          "Hidden " + headItem + " still changes " + hiddenHeadItemChange + " of the head area");
-    }
+    assertTrue(
+        visibleHeadItemChange >= MINIMUM_HEAD_CHANGED_RATIO,
+        "Visible " + headItem + " changes only " + visibleHeadItemChange + " of the head area");
+    assertTrue(
+        hiddenHeadItemChange <= MAXIMUM_HIDDEN_HEAD_ITEM_CHANGED_RATIO,
+        "Hidden " + headItem + " still changes " + hiddenHeadItemChange + " of the head area");
   }
 
   @Test
@@ -261,20 +247,17 @@ class RenderLayerClientTest extends ClientTestBase {
   void halfOpacityRendersTranslucent() {
     EntitySpawn npcSpawn = EntitySpawn.of(HUMANOID_TYPE, 0.5, VIEW_Y, 3.5);
 
-    try (TemporaryChange noon = client.setDayTime(NOON_DAY_TIME);
-        TemporaryChange clearWeather = client.setWeather(Weather.CLEAR)) {
-      double opacityChange =
-          fullAreaChange(
-              npcSpawn,
-              DEFAULT_SKIN_DATA,
-              DEFAULT_SKIN_DATA,
-              "humanoid_half_opacity",
-              HALF_OPACITY_ATTRIBUTE);
+    double opacityChange =
+        fullAreaChange(
+            npcSpawn,
+            DEFAULT_SKIN_DATA,
+            DEFAULT_SKIN_DATA,
+            "humanoid_half_opacity",
+            HALF_OPACITY_ATTRIBUTE);
 
-      assertTrue(
-          opacityChange >= MINIMUM_OPACITY_CHANGED_RATIO,
-          "Half opacity differs only in " + opacityChange + " of the NPC area");
-    }
+    assertTrue(
+        opacityChange >= MINIMUM_OPACITY_CHANGED_RATIO,
+        "Half opacity differs only in " + opacityChange + " of the NPC area");
   }
 
   @Test
@@ -282,17 +265,12 @@ class RenderLayerClientTest extends ClientTestBase {
   void lightLevelRendersBrighterAtNight() {
     EntitySpawn npcSpawn = EntitySpawn.of(HUMANOID_TYPE, 0.5, VIEW_Y, 3.5);
 
-    CaptureCrop npcBounds;
-    try (TemporaryChange noon = client.setDayTime(NOON_DAY_TIME);
-        TemporaryChange clearWeather = client.setWeather(Weather.CLEAR)) {
-      String emptyPlatformFrame = retainEmptyPlatformFrame();
-      UUID boundsNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA);
-      npcBounds = changedBounds(emptyPlatformFrame);
-      removeAndAwaitAbsent(boundsNPCUUID);
-    }
+    String emptyPlatformFrame = retainEmptyPlatformFrame();
+    UUID boundsNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA);
+    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
+    removeAndAwaitAbsent(boundsNPCUUID);
 
-    try (TemporaryChange midnight = client.setDayTime(MIDNIGHT_DAY_TIME);
-        TemporaryChange clearWeather = client.setWeather(Weather.CLEAR)) {
+    try (TemporaryChange midnight = client.setDayTime(MIDNIGHT_DAY_TIME)) {
       client.await(Until.ticksElapsed(PLATFORM_LIGHTING_TICKS));
       UUID litNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA, FULL_LIGHT_LEVEL_ATTRIBUTE);
       client.await(Until.ticksElapsed(LAYER_RENDER_TICKS));
@@ -319,22 +297,19 @@ class RenderLayerClientTest extends ClientTestBase {
   void invisibleNPCRendersEmptyPlatform() {
     EntitySpawn npcSpawn = EntitySpawn.of(HUMANOID_TYPE, 0.5, VIEW_Y, 3.5);
 
-    try (TemporaryChange noon = client.setDayTime(NOON_DAY_TIME);
-        TemporaryChange clearWeather = client.setWeather(Weather.CLEAR)) {
-      String emptyPlatformFrame = retainEmptyPlatformFrame();
-      UUID visibleNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA);
-      CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
-      removeAndAwaitAbsent(visibleNPCUUID);
+    String emptyPlatformFrame = retainEmptyPlatformFrame();
+    UUID visibleNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA);
+    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
+    removeAndAwaitAbsent(visibleNPCUUID);
 
-      UUID invisibleNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA, INVISIBLE_ATTRIBUTE);
-      client.await(Until.ticksElapsed(LAYER_RENDER_TICKS));
-      double invisibleChange = regionChange(emptyPlatformFrame, npcBounds, npcBounds.height());
-      client.saveScreenshot("humanoid_invisible");
-      removeAndAwaitAbsent(invisibleNPCUUID);
+    UUID invisibleNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA, INVISIBLE_ATTRIBUTE);
+    client.await(Until.ticksElapsed(LAYER_RENDER_TICKS));
+    double invisibleChange = regionChange(emptyPlatformFrame, npcBounds, npcBounds.height());
+    client.saveScreenshot("humanoid_invisible");
+    removeAndAwaitAbsent(invisibleNPCUUID);
 
-      assertTrue(
-          invisibleChange <= MAXIMUM_INVISIBLE_CHANGED_RATIO,
-          "Invisible NPC still changes " + invisibleChange + " of its area");
-    }
+    assertTrue(
+        invisibleChange <= MAXIMUM_INVISIBLE_CHANGED_RATIO,
+        "Invisible NPC still changes " + invisibleChange + " of its area");
   }
 }

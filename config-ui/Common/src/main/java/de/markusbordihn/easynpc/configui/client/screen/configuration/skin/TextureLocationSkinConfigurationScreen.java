@@ -120,7 +120,7 @@ public abstract class TextureLocationSkinConfigurationScreen<T extends Configura
       UUID textureKey = textureKeys[i];
       this.renderSkinEntity(guiGraphics, left, top, skinModel, textureKey);
 
-      int topNamePos = Math.round((top - 76) / SKIN_NAME_SCALING);
+      int topNamePos = Math.round((top - 176) / SKIN_NAME_SCALING);
       int leftNamePos = Math.round((left - 21) / SKIN_NAME_SCALING);
       int scaledMouseX = Math.round(mouseX / SKIN_NAME_SCALING);
       int scaledMouseY = Math.round(mouseY / SKIN_NAME_SCALING);

@@ -27,7 +27,10 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 public class LookAtItemGoal<T extends EasyNPC<?>> extends LookAtTargetGoal<T> {
 
+  private static final int FAILED_SEARCH_COOLDOWN_TICKS = 20;
+
   private final Ingredient items;
+  private int nextSearchTick;
 
   public LookAtItemGoal(T easyNPC, Ingredient items, float lookDistance) {
     super(easyNPC, lookDistance);
@@ -36,6 +39,18 @@ public class LookAtItemGoal<T extends EasyNPC<?>> extends LookAtTargetGoal<T> {
 
   @Override
   protected Entity findTargetEntity() {
+    if (this.mob.tickCount < this.nextSearchTick) {
+      return null;
+    }
+
+    Entity nearestItem = this.findNearestItem();
+    if (nearestItem == null) {
+      this.nextSearchTick = this.mob.tickCount + FAILED_SEARCH_COOLDOWN_TICKS;
+    }
+    return nearestItem;
+  }
+
+  private Entity findNearestItem() {
     return this.mob
         .level()
         .getEntitiesOfClass(

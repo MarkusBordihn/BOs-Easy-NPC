@@ -170,7 +170,7 @@ public class MoveActionEntry extends ActionEntryWidget {
         this.screen.addActionEntryWidget(
             new TextField(this.font, left, top, COORDINATE_FIELD_WIDTH, 16));
     textField.setMaxLength(COORDINATE_MAX_LENGTH);
-    textField.setFilter(ValueUtils::isNumericValue);
+    textField.setFilter(ValueUtils::isNumericInput);
     textField.setValue(String.valueOf(value));
     return textField;
   }
@@ -272,6 +272,13 @@ public class MoveActionEntry extends ActionEntryWidget {
 
   @Override
   public boolean isValid() {
+    if (this.requiresPosition()
+        && !(isCoordinate(this.blockPosXTextField)
+            && isCoordinate(this.blockPosYTextField)
+            && isCoordinate(this.blockPosZTextField))) {
+      return false;
+    }
+
     return this.targetTypeButton != null
         && this.selectedMoveActionData().hasResolvableTarget(this.selectedBlockPos());
   }
@@ -326,11 +333,6 @@ public class MoveActionEntry extends ActionEntryWidget {
   }
 
   private int intValue(TextField textField) {
-    String value = textField.getValue().trim();
-    if (!ValueUtils.isNumericValue(value) || value.isEmpty() || "-".equals(value)) {
-      return 0;
-    }
-
-    return Integer.parseInt(value);
+    return isCoordinate(textField) ? Integer.parseInt(textField.getValue()) : 0;
   }
 }

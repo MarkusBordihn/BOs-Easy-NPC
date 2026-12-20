@@ -35,7 +35,6 @@ import de.markusbordihn.easynpc.data.attribute.InteractionAttributeType;
 import de.markusbordihn.easynpc.data.attribute.MovementAttributeType;
 import de.markusbordihn.easynpc.data.attribute.NavigationType;
 import de.markusbordihn.easynpc.entity.easynpc.data.AttributeDataCapable;
-import de.markusbordihn.easynpc.entity.easynpc.data.NavigationDataCapable;
 import de.markusbordihn.easynpc.network.components.TextComponent;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -71,16 +70,15 @@ public class AbilitiesAttributeConfigurationScreen<T extends ConfigurationMenu>
   }
 
   private void refreshNavigationSliders() {
-    NavigationDataCapable<?> navigationData = this.getEasyNPC().getEasyNPCNavigationData();
-    boolean isFlying =
-        this.navigationType == NavigationType.FLYING
-            || (this.navigationType == NavigationType.DEFAULT && navigationData.canFly());
+    NavigationType effectiveNavigationType =
+        this.navigationType == NavigationType.DEFAULT
+            ? this.getEasyNPC().getEasyNPCNavigationData().defaultNavigationType()
+            : this.navigationType;
+    boolean isFlying = effectiveNavigationType == NavigationType.FLYING;
     this.hoverHeightSlider.visible = isFlying;
     this.minHoverHeightSlider.visible = isFlying;
 
-    boolean isAquatic =
-        this.navigationType == NavigationType.AQUATIC
-            || (this.navigationType == NavigationType.DEFAULT && navigationData.canSwim());
+    boolean isAquatic = effectiveNavigationType == NavigationType.AQUATIC;
     this.swimDepthBelowSurfaceSlider.visible = isAquatic;
     this.swimHeightAboveFloorSlider.visible = isAquatic;
   }
