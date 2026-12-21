@@ -19,66 +19,117 @@
 
 package de.markusbordihn.easynpc.configui.clienttest;
 
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class ConfigurationSubPageClientTest extends ClientTestBase {
 
-  @ParameterizedTest(name = "{0} > {1}")
-  @CsvSource({
-    "actions, basic, BasicActionConfigurationScreen",
-    "actions, dialog_actions, DialogActionConfigurationScreen",
-    "actions, distance_actions, DistanceActionConfigurationScreen",
-    "actions, interval_actions, IntervalActionConfigurationScreen",
-    "attributes, abilities, AbilitiesAttributeConfigurationScreen",
-    "attributes, base, BaseAttributeConfigurationScreen",
-    "attributes, combat, CombatAttributeConfigurationScreen",
-    "attributes, display, DisplayAttributeConfigurationScreen",
-    "attributes, misc, MiscAttributeConfigurationScreen",
-    "dialog, disable_dialog, NoneDialogConfigurationScreen",
-    "dialog, basic, BasicDialogConfigurationScreen",
-    "dialog, yes_no_dialog, YesNoDialogConfigurationScreen",
-    "dialog, advanced, AdvancedDialogConfigurationScreen",
-    "objective, basic, BasicObjectiveConfigurationScreen",
-    "objective, follow, FollowObjectiveConfigurationScreen",
-    "objective, attack, AttackObjectiveConfigurationScreen",
-    "objective, target, TargetObjectiveConfigurationScreen",
-    "objective, flee, FleeObjectiveConfigurationScreen",
-    "objective, look, LookObjectiveConfigurationScreen",
-    "pose, default, DefaultPoseConfigurationScreen",
-    "pose, basic, BasicPoseConfigurationScreen",
-    "pose, advanced, AdvancedPoseConfigurationScreen",
-    "pose, custom, CustomPoseConfigurationScreen",
-    "edit_skin, default, DefaultSkinConfigurationScreen",
-    "edit_skin, player_skin, PlayerSkinConfigurationScreen",
-    "edit_skin, url_skin, UrlSkinConfigurationScreen",
-    "edit_skin, custom, CustomSkinConfigurationScreen",
-    "edit_skin, advanced_skin, AdvancedSkinConfigurationScreen",
-    "change_model, default, DefaultModelConfigurationScreen",
-    "change_model, custom, CustomModelConfigurationScreen",
-    "sound, basic, BasicSoundConfigurationScreen",
-    "sound, combat, CombatSoundConfigurationScreen",
-    "sound, interaction, InteractionSoundConfigurationScreen",
-    "sound, trade, TradeSoundConfigurationScreen",
-    "trading, disable_trading, NoneTradingConfigurationContainerScreen",
-    "trading, basic, BasicTradingConfigurationContainerScreen",
-    "trading, advanced, AdvancedTradingConfigurationContainerScreen",
-    "trading, custom, CustomTradingConfigurationContainerScreen",
-    "export, local, ExportLocalPresetConfigurationScreen",
-    "export, custom, ExportCustomPresetConfigurationScreen",
-    "export, world_preset, ExportWorldPresetConfigurationScreen",
-    "import, local, ImportLocalPresetConfigurationScreen",
-    "import, default, ImportDefaultPresetConfigurationScreen",
-    "import, world_preset, ImportWorldPresetConfigurationScreen",
-    "import, custom, ImportCustomPresetConfigurationScreen"
-  })
-  @DisplayName("Configuration tab opens and renders its sub page")
-  void tabOpensSubPage(String categoryLabel, String tabLabel, String screenClassName) {
+  private static final Category OPTIONAL_CUSTOM_EXPORT =
+      new Category("export", new SubPage("custom", "ExportCustomPresetConfigurationScreen"));
+
+  private static final List<Category> CATEGORIES =
+      List.of(
+          new Category(
+              "actions",
+              new SubPage("basic", "BasicActionConfigurationScreen"),
+              new SubPage("dialog_actions", "DialogActionConfigurationScreen"),
+              new SubPage("distance_actions", "DistanceActionConfigurationScreen"),
+              new SubPage("interval_actions", "IntervalActionConfigurationScreen")),
+          new Category(
+              "attributes",
+              new SubPage("abilities", "AbilitiesAttributeConfigurationScreen"),
+              new SubPage("base", "BaseAttributeConfigurationScreen"),
+              new SubPage("combat", "CombatAttributeConfigurationScreen"),
+              new SubPage("display", "DisplayAttributeConfigurationScreen"),
+              new SubPage("misc", "MiscAttributeConfigurationScreen")),
+          new Category(
+              "dialog",
+              new SubPage("disable_dialog", "NoneDialogConfigurationScreen"),
+              new SubPage("basic", "BasicDialogConfigurationScreen"),
+              new SubPage("yes_no_dialog", "YesNoDialogConfigurationScreen"),
+              new SubPage("advanced", "AdvancedDialogConfigurationScreen")),
+          new Category(
+              "objective",
+              new SubPage("basic", "BasicObjectiveConfigurationScreen"),
+              new SubPage("follow", "FollowObjectiveConfigurationScreen"),
+              new SubPage("attack", "AttackObjectiveConfigurationScreen"),
+              new SubPage("target", "TargetObjectiveConfigurationScreen"),
+              new SubPage("flee", "FleeObjectiveConfigurationScreen"),
+              new SubPage("look", "LookObjectiveConfigurationScreen")),
+          new Category(
+              "pose",
+              new SubPage("default", "DefaultPoseConfigurationScreen"),
+              new SubPage("basic", "BasicPoseConfigurationScreen"),
+              new SubPage("advanced", "AdvancedPoseConfigurationScreen"),
+              new SubPage("custom", "CustomPoseConfigurationScreen")),
+          new Category(
+              "edit_skin",
+              new SubPage("default", "DefaultSkinConfigurationScreen"),
+              new SubPage("player_skin", "PlayerSkinConfigurationScreen"),
+              new SubPage("url_skin", "UrlSkinConfigurationScreen"),
+              new SubPage("custom", "CustomSkinConfigurationScreen"),
+              new SubPage("advanced_skin", "AdvancedSkinConfigurationScreen")),
+          new Category(
+              "change_model",
+              new SubPage("default", "DefaultModelConfigurationScreen"),
+              new SubPage("custom", "CustomModelConfigurationScreen")),
+          new Category(
+              "sound",
+              new SubPage("basic", "BasicSoundConfigurationScreen"),
+              new SubPage("combat", "CombatSoundConfigurationScreen"),
+              new SubPage("interaction", "InteractionSoundConfigurationScreen"),
+              new SubPage("trade", "TradeSoundConfigurationScreen")),
+          new Category(
+              "trading",
+              new SubPage("disable_trading", "NoneTradingConfigurationContainerScreen"),
+              new SubPage("basic", "BasicTradingConfigurationContainerScreen"),
+              new SubPage("advanced", "AdvancedTradingConfigurationContainerScreen"),
+              new SubPage("custom", "CustomTradingConfigurationContainerScreen")),
+          new Category(
+              "export",
+              new SubPage("local", "ExportLocalPresetConfigurationScreen"),
+              new SubPage("world_preset", "ExportWorldPresetConfigurationScreen")),
+          new Category(
+              "import",
+              new SubPage("local", "ImportLocalPresetConfigurationScreen"),
+              new SubPage("default", "ImportDefaultPresetConfigurationScreen"),
+              new SubPage("world_preset", "ImportWorldPresetConfigurationScreen"),
+              new SubPage("custom", "ImportCustomPresetConfigurationScreen")),
+          OPTIONAL_CUSTOM_EXPORT);
+
+  private static List<Category> categories() {
+    return CATEGORIES;
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("categories")
+  @DisplayName("Configuration category opens and renders its sub pages")
+  void categoryOpensItsSubPages(Category category) {
     openMainConfiguration(spawnTestNpc());
 
-    openSubPage(categoryLabel, tabLabel, screenClassName);
-
-    client.saveScreenshot(categoryLabel + "-" + tabLabel);
+    SubPage firstSubPage = category.subPages().get(0);
+    openSubPage(category.label(), firstSubPage.tabLabel(), firstSubPage.screenClassName());
+    for (SubPage subPage : category.subPages()) {
+      openTab(subPage.tabLabel(), subPage.screenClassName());
+      client.saveScreenshot(category.label() + "-" + subPage.tabLabel());
+    }
   }
+
+  private record Category(String label, List<SubPage> subPages) {
+
+    private Category(String label, SubPage... subPages) {
+      this(label, List.of(subPages));
+    }
+
+    @Override
+    public String toString() {
+      return this.label
+          + " > "
+          + String.join(", ", this.subPages.stream().map(SubPage::tabLabel).toList());
+    }
+  }
+
+  private record SubPage(String tabLabel, String screenClassName) {}
 }

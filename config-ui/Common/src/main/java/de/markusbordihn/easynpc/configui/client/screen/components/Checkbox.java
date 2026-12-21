@@ -22,6 +22,7 @@ package de.markusbordihn.easynpc.configui.client.screen.components;
 import de.markusbordihn.easynpc.client.screen.components.Text;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.network.components.TextComponent;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -40,17 +41,22 @@ public class Checkbox extends AbstractButton {
   private static final int BOX_SIZE = 16;
   private static final int LABEL_GAP = 2;
 
-  protected final Checkbox.OnChange onChange;
+  protected final Consumer<Checkbox> onChange;
   private final boolean showLabel;
   private final Font font;
   private boolean selected;
 
-  public Checkbox(int left, int top, String label, boolean selected, Checkbox.OnChange onChange) {
+  public Checkbox(int left, int top, String label, boolean selected, Consumer<Checkbox> onChange) {
     this(left, top, TextComponent.getTextComponent(label), selected, true, onChange);
   }
 
   public Checkbox(
-      int left, int top, String label, String data, boolean selected, Checkbox.OnChange onChange) {
+      int left,
+      int top,
+      String label,
+      String data,
+      boolean selected,
+      Consumer<Checkbox> onChange) {
     this(left, top, TextComponent.getTextComponent(label, data), selected, true, onChange);
   }
 
@@ -68,7 +74,7 @@ public class Checkbox extends AbstractButton {
       Component component,
       boolean selected,
       boolean showLabel,
-      Checkbox.OnChange onChange) {
+      Consumer<Checkbox> onChange) {
     super(left, top, getWidgetWidth(component, showLabel), 16, component);
     this.selected = selected;
     this.showLabel = showLabel;
@@ -89,7 +95,7 @@ public class Checkbox extends AbstractButton {
   public void onPress(InputWithModifiers input) {
     this.selected = !this.selected;
     if (this.onChange != null) {
-      this.onChange.onChange(this);
+      this.onChange.accept(this);
     }
   }
 
@@ -157,9 +163,5 @@ public class Checkbox extends AbstractButton {
     }
 
     return 0;
-  }
-
-  public interface OnChange {
-    void onChange(Checkbox checkbox);
   }
 }

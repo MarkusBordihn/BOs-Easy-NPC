@@ -19,64 +19,21 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
-import de.markusbordihn.easynpc.configui.Constants;
-import de.markusbordihn.easynpc.network.components.TextComponent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.components.Button.OnPress;
 
-@SuppressWarnings("unused")
-public class ReloadButton extends SpriteButton {
+public class ReloadButton extends IconButton {
 
-  private static final int DEFAULT_HEIGHT = 18;
-  private static final int DEFAULT_WIDTH_SMALL = 16;
-  private static final int SPRITE_HEIGHT = 12;
-  private static final int SPRITE_OFFSET_X = 92;
-  private static final int SPRITE_OFFSET_Y = 4;
-  private static final int SPRITE_WIDTH = 12;
-  private static final int SPRITE_X = 5;
-  private static final int SPRITE_Y = 3;
-  private static final Identifier TEXTURE = Constants.TEXTURE_CONFIGURATION;
-
-  public ReloadButton(int left, int top, OnPress onPress) {
-    this(left, top, DEFAULT_WIDTH_SMALL, DEFAULT_HEIGHT, onPress);
-  }
+  private static final Icon ICON = new Icon(5, 3, 92, 4);
+  private static final Icon SMALL_BUTTON_ICON = new Icon(5, 2, 92, 4);
 
   public ReloadButton(int left, int top, int width, int height, String label, OnPress onPress) {
-    this(left, top, width, height, TextComponent.getTextComponent(label), onPress);
-  }
-
-  public ReloadButton(
-      int left, int top, int width, int height, Component component, OnPress onPress) {
     super(
         left,
         top,
         width,
         height,
-        component,
-        TEXTURE,
-        SPRITE_X,
-        height <= 16 ? 2 : SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
-        onPress);
-  }
-
-  public ReloadButton(int left, int top, int width, int height, OnPress onPress) {
-    super(
-        left,
-        top,
-        width,
-        height,
-        TEXTURE,
-        SPRITE_X,
-        height <= 16 ? 2 : SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
+        label,
+        height <= DEFAULT_HEIGHT ? SMALL_BUTTON_ICON : ICON,
         onPress);
   }
 }

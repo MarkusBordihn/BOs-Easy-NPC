@@ -40,43 +40,42 @@ import de.markusbordihn.easynpc.client.renderer.entity.standard.PlayerRenderer;
 import de.markusbordihn.easynpc.client.renderer.entity.standard.PlayerSlimRenderer;
 import de.markusbordihn.easynpc.entity.EpicFightEntityType;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.world.entity.Entity;
 
 public enum ModEpicFightEntityRenderer {
-  CAVE_SPIDER(EpicFightEntityType.CAVE_SPIDER, () -> SpiderRawRenderer::new),
-  CREEPER(EpicFightEntityType.CREEPER, () -> CreeperRawRenderer::new),
-  DROWNED(EpicFightEntityType.DROWNED, () -> DrownedRawRenderer::new),
-  ENDERMAN(EpicFightEntityType.ENDERMAN, () -> EnderManRawRenderer::new),
-  EVOKER(EpicFightEntityType.EVOKER, () -> context -> new EvokerRawRenderer<>(context, true)),
-  HUSK(EpicFightEntityType.HUSK, () -> HuskRawRenderer::new),
+  CAVE_SPIDER(EpicFightEntityType.CAVE_SPIDER, SpiderRawRenderer::new),
+  CREEPER(EpicFightEntityType.CREEPER, CreeperRawRenderer::new),
+  DROWNED(EpicFightEntityType.DROWNED, DrownedRawRenderer::new),
+  ENDERMAN(EpicFightEntityType.ENDERMAN, EnderManRawRenderer::new),
+  EVOKER(EpicFightEntityType.EVOKER, context -> new EvokerRawRenderer<>(context, true)),
+  HUSK(EpicFightEntityType.HUSK, HuskRawRenderer::new),
   HUMANOID_SLIM(
-      EpicFightEntityType.HUMANOID_SLIM, () -> context -> new PlayerSlimRenderer(context, true)),
-  HUMANOID(EpicFightEntityType.HUMANOID, () -> context -> new PlayerRenderer(context, false, true)),
-  IRON_GOLEM(EpicFightEntityType.IRON_GOLEM, () -> IronGolemRawRenderer::new),
-  PIGLIN_BRUTE(EpicFightEntityType.PIGLIN_BRUTE, () -> PiglinBruteRawRenderer::new),
-  PIGLIN(EpicFightEntityType.PIGLIN, () -> PiglinRawRenderer::new),
-  PILLAGER(EpicFightEntityType.PILLAGER, () -> context -> new PillagerRawRenderer(context, true)),
-  SKELETON(EpicFightEntityType.SKELETON, () -> SkeletonRawRenderer::new),
-  SPIDER(EpicFightEntityType.SPIDER, () -> SpiderRawRenderer::new),
-  STRAY(EpicFightEntityType.STRAY, () -> SkeletonRawRenderer::new),
-  VEX(EpicFightEntityType.VEX, () -> VexRawRenderer::new),
+      EpicFightEntityType.HUMANOID_SLIM, context -> new PlayerSlimRenderer(context, true)),
+  HUMANOID(EpicFightEntityType.HUMANOID, context -> new PlayerRenderer(context, false, true)),
+  IRON_GOLEM(EpicFightEntityType.IRON_GOLEM, IronGolemRawRenderer::new),
+  PIGLIN_BRUTE(EpicFightEntityType.PIGLIN_BRUTE, PiglinBruteRawRenderer::new),
+  PIGLIN(EpicFightEntityType.PIGLIN, PiglinRawRenderer::new),
+  PILLAGER(EpicFightEntityType.PILLAGER, context -> new PillagerRawRenderer(context, true)),
+  SKELETON(EpicFightEntityType.SKELETON, SkeletonRawRenderer::new),
+  SPIDER(EpicFightEntityType.SPIDER, SpiderRawRenderer::new),
+  STRAY(EpicFightEntityType.STRAY, SkeletonRawRenderer::new),
+  VEX(EpicFightEntityType.VEX, VexRawRenderer::new),
   VINDICATOR(
-      EpicFightEntityType.VINDICATOR, () -> context -> new VindicatorRawRenderer(context, true)),
-  WITCH(EpicFightEntityType.WITCH, () -> WitchRawRenderer::new),
-  WITHER_SKELETON(EpicFightEntityType.WITHER_SKELETON, () -> SkeletonRawRenderer::new),
-  ZOMBIE_VILLAGER(EpicFightEntityType.ZOMBIE_VILLAGER, () -> ZombieVillagerRawRenderer::new),
-  ZOMBIE(EpicFightEntityType.ZOMBIE, () -> ZombieRawRenderer::new),
-  ZOMBIFIED_PIGLIN(EpicFightEntityType.ZOMBIFIED_PIGLIN, () -> ZombifiedPiglinRawRenderer::new);
+      EpicFightEntityType.VINDICATOR, context -> new VindicatorRawRenderer(context, true)),
+  WITCH(EpicFightEntityType.WITCH, WitchRawRenderer::new),
+  WITHER_SKELETON(EpicFightEntityType.WITHER_SKELETON, SkeletonRawRenderer::new),
+  ZOMBIE_VILLAGER(EpicFightEntityType.ZOMBIE_VILLAGER, ZombieVillagerRawRenderer::new),
+  ZOMBIE(EpicFightEntityType.ZOMBIE, ZombieRawRenderer::new),
+  ZOMBIFIED_PIGLIN(EpicFightEntityType.ZOMBIFIED_PIGLIN, ZombifiedPiglinRawRenderer::new);
 
   private final EpicFightEntityType entityType;
-  private final Supplier<Function<Context, EntityRenderer<? extends Entity, ?>>> renderer;
+  private final Function<Context, EntityRenderer<? extends Entity, ?>> renderer;
 
   ModEpicFightEntityRenderer(
       final EpicFightEntityType entityType,
-      final Supplier<Function<Context, EntityRenderer<? extends Entity, ?>>> renderer) {
+      final Function<Context, EntityRenderer<? extends Entity, ?>> renderer) {
     this.entityType = entityType;
     this.renderer = renderer;
   }
@@ -86,6 +85,6 @@ public enum ModEpicFightEntityRenderer {
   }
 
   public Function<Context, EntityRenderer<? extends Entity, ?>> getRenderer() {
-    return this.renderer.get();
+    return this.renderer;
   }
 }

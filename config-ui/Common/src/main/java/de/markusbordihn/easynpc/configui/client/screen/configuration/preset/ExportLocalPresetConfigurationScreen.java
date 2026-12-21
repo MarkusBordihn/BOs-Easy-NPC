@@ -28,7 +28,6 @@ import de.markusbordihn.easynpc.data.preset.PresetExportFormat;
 import de.markusbordihn.easynpc.io.CustomPresetDataFiles;
 import de.markusbordihn.easynpc.network.components.TextComponent;
 import java.io.File;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -39,7 +38,6 @@ public class ExportLocalPresetConfigurationScreen<T extends ConfigurationMenu>
     extends ExportPresetConfigurationScreen<T> {
 
   private static boolean lastSnbtFormatPreference = false;
-  protected Button openLocalExportPresetFolder;
   private File localPresetFile;
   private Checkbox snbtCheckbox;
 
@@ -86,15 +84,14 @@ public class ExportLocalPresetConfigurationScreen<T extends ConfigurationMenu>
             checkbox -> lastSnbtFormatPreference = checkbox.selected());
     this.addRenderableWidget(this.snbtCheckbox);
 
-    this.openLocalExportPresetFolder =
-        this.addRenderableWidget(
-            new FileBrowserButton(
-                this.exportPresetButton.getX() + this.exportPresetButton.getWidth() + 20,
-                this.exportPresetButton.getY(),
-                140,
-                20,
-                "open_export_folder",
-                button -> Util.getPlatform().openFile(this.localPresetFile.getParentFile())));
+    this.addRenderableWidget(
+        new FileBrowserButton(
+            this.exportPresetButton.getX() + this.exportPresetButton.getWidth() + 20,
+            this.exportPresetButton.getY(),
+            140,
+            20,
+            "open_export_folder",
+            button -> Util.getPlatform().openFile(this.localPresetFile.getParentFile())));
   }
 
   private void showSnbtWarning() {

@@ -22,6 +22,7 @@ package de.markusbordihn.easynpc.configui.client.screen.configuration.skin;
 import de.markusbordihn.easynpc.client.screen.components.Text;
 import de.markusbordihn.easynpc.client.screen.components.TextButton;
 import de.markusbordihn.easynpc.client.texture.TextureManager;
+import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
 import de.markusbordihn.easynpc.configui.client.screen.configuration.ConfigurationScreen;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
@@ -29,6 +30,7 @@ import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
 import de.markusbordihn.easynpc.data.profession.Profession;
 import de.markusbordihn.easynpc.entity.easynpc.data.ConfigurationDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.ProfessionDataCapable;
+import de.markusbordihn.easynpc.entity.easynpc.data.SkinDataCapable;
 import de.markusbordihn.easynpc.network.components.TextComponent;
 import java.util.ArrayList;
 import java.util.List;
@@ -145,64 +147,42 @@ public class SkinConfigurationScreen<T extends ConfigurationMenu> extends Config
   }
 
   protected void renderSkinSelectionBackground(GuiGraphicsExtractor guiGraphics) {
-    guiGraphics.fill(
-        this.contentLeftPos,
-        this.contentTopPos + 104,
-        this.contentLeftPos + 302,
-        this.contentTopPos + 190,
-        0xff000000);
-    guiGraphics.fill(
-        this.contentLeftPos + 1,
-        this.contentTopPos + 105,
-        this.contentLeftPos + 301,
-        this.contentTopPos + 189,
-        0xffaaaaaa);
+    this.renderPreviewBackground(guiGraphics, this.contentTopPos + 104);
+  }
+
+  protected Checkbox addDisableSkinLayersCheckbox(int top) {
+    SkinDataCapable<?> skinData = this.getEasyNPC().getEasyNPCSkinData();
+    return this.addRenderableWidget(
+        new Checkbox(
+            this.contentLeftPos + 55,
+            top,
+            "disable_skin_layers",
+            skinData.getSkinDataEntry().disableLayers(),
+            checkbox ->
+                NetworkMessageHandlerManager.getServerHandler()
+                    .setSkin(
+                        this.getEasyNPCUUID(),
+                        skinData.getSkinDataEntry().withDisableLayers(checkbox.selected()))));
+  }
+
+  protected void updateNumberOfSkins(int numberOfSkins) {
+    this.numOfSkins = numberOfSkins;
+    if (this.lastNumOfSkins != this.numOfSkins) {
+      this.checkSkinNavigationButtonState();
+      this.lastNumOfSkins = this.numOfSkins;
+    }
   }
 
   @Override
   public void init() {
     super.init();
 
-    this.defaultSkinButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos,
-                this.buttonTopPos,
-                64,
-                "default",
-                onPress -> this.openConfiguration(ConfigurationType.DEFAULT_SKIN)));
-    this.playerSkinButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.defaultSkinButton.getX() + this.defaultSkinButton.getWidth(),
-                this.buttonTopPos,
-                62,
-                "player_skin",
-                onPress -> this.openConfiguration(ConfigurationType.PLAYER_SKIN)));
-    this.urlSkinButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.playerSkinButton.getX() + this.playerSkinButton.getWidth(),
-                this.buttonTopPos,
-                40,
-                "url_skin",
-                onPress -> this.openConfiguration(ConfigurationType.URL_SKIN)));
-    this.customSkinButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.urlSkinButton.getX() + this.urlSkinButton.getWidth(),
-                this.buttonTopPos,
-                80,
-                "custom",
-                onPress -> this.openConfiguration(ConfigurationType.CUSTOM_SKIN)));
+    this.defaultSkinButton = this.addTabButton(64, "default", ConfigurationType.DEFAULT_SKIN);
+    this.playerSkinButton = this.addTabButton(62, "player_skin", ConfigurationType.PLAYER_SKIN);
+    this.urlSkinButton = this.addTabButton(40, "url_skin", ConfigurationType.URL_SKIN);
+    this.customSkinButton = this.addTabButton(80, "custom", ConfigurationType.CUSTOM_SKIN);
     this.advancedSkinButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.customSkinButton.getX() + this.customSkinButton.getWidth(),
-                this.buttonTopPos,
-                56,
-                "advanced_skin",
-                onPress -> this.openConfiguration(ConfigurationType.ADVANCED_SKIN)));
+        this.addTabButton(56, "advanced_skin", ConfigurationType.ADVANCED_SKIN);
 
     TextureManager.clearLastErrorMessage();
 

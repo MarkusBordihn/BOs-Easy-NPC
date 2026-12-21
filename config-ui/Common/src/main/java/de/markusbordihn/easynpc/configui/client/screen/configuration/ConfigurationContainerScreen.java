@@ -37,6 +37,7 @@ public class ConfigurationContainerScreen<T extends ConfigUIMenu> extends Contai
   protected int buttonTopPos;
   protected int contentLeftPos;
   protected int contentTopPos;
+  private int nextTabButtonLeft;
 
   public ConfigurationContainerScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
@@ -59,6 +60,20 @@ public class ConfigurationContainerScreen<T extends ConfigUIMenu> extends Contai
                 10,
                 "<",
                 onPress -> this.openConfiguration(ConfigurationType.MAIN)));
+    this.nextTabButtonLeft = this.buttonLeftPos;
+  }
+
+  protected Button addTabButton(int width, String label, ConfigurationType configurationType) {
+    Button tabButton =
+        this.addRenderableWidget(
+            new TextButton(
+                this.nextTabButtonLeft,
+                this.buttonTopPos,
+                width,
+                label,
+                onPress -> this.openConfiguration(configurationType)));
+    this.nextTabButtonLeft += width;
+    return tabButton;
   }
 
   @Override

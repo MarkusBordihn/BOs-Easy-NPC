@@ -76,6 +76,7 @@ public class PlayerSkinConfigurationScreen<T extends ConfigurationMenu>
             skinButton.getY() + skinButton.getHeight() - RELOAD_BUTTON_HEIGHT,
             RELOAD_BUTTON_WIDTH,
             RELOAD_BUTTON_HEIGHT,
+            null,
             onPress -> PlayerTextureManager.refreshTexture(textureModelKey)));
   }
 

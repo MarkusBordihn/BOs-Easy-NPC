@@ -86,7 +86,7 @@ class PendingActionChainTest {
     List<ActionDataEntry> fallbackActions = List.of(command("say fallback"));
     PendingActionChain pendingActionChain =
         new PendingActionChain(
-            ActionEventType.ON_OWNER_LOGIN,
+            ActionEventType.ON_INTERACTION,
             123,
             INITIATOR_UUID,
             remainingActions,
@@ -96,7 +96,7 @@ class PendingActionChainTest {
     PendingActionChain loadedChain = PendingActionChain.fromTag(pendingActionChain.createTag());
 
     assertNotNull(loadedChain);
-    assertEquals(ActionEventType.ON_OWNER_LOGIN, loadedChain.actionEventType());
+    assertEquals(ActionEventType.ON_INTERACTION, loadedChain.actionEventType());
     assertEquals(123, loadedChain.remainingTicks());
     assertEquals(INITIATOR_UUID, loadedChain.initiatorUUID());
     assertSameActions(remainingActions, loadedChain.remainingActions());

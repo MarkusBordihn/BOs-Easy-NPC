@@ -19,61 +19,27 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
-import de.markusbordihn.easynpc.configui.Constants;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.components.Button.OnPress;
 
-public class DeleteButton extends SpriteButton {
+public class DeleteButton extends IconButton {
 
-  private static final int DEFAULT_HEIGHT = 18;
-  private static final int DEFAULT_WIDTH_SMALL = 18;
-  private static final int SPRITE_HEIGHT = 12;
-  private static final int SPRITE_OFFSET_X = 65;
-  private static final int SPRITE_OFFSET_Y = 155;
-  private static final int SPRITE_WIDTH = 12;
-  private static final int SPRITE_X = 4;
-  private static final int SPRITE_Y = 4;
-  private static final Identifier TEXTURE = Constants.TEXTURE_CONFIGURATION;
-
-  public DeleteButton(int left, int top, int width, int height, OnPress onPress) {
-    super(
-        left,
-        top,
-        width,
-        height,
-        width > DEFAULT_WIDTH_SMALL ? "delete" : "",
-        TEXTURE,
-        SPRITE_X,
-        SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
-        onPress);
-  }
+  private static final int HEIGHT = 18;
+  private static final int SMALL_WIDTH = 18;
+  private static final Icon ICON = new Icon(4, 4, 65, 155);
 
   public DeleteButton(int left, int top, OnPress onPress) {
-    this(left, top, DEFAULT_WIDTH_SMALL, onPress);
+    this(left, top, SMALL_WIDTH, onPress);
   }
 
   public DeleteButton(int left, int top, int width, OnPress onPress) {
-    this(left, top, width, DEFAULT_HEIGHT, onPress);
+    this(left, top, width, HEIGHT, onPress);
+  }
+
+  public DeleteButton(int left, int top, int width, int height, OnPress onPress) {
+    super(left, top, width, height, width > SMALL_WIDTH ? "delete" : "", ICON, onPress);
   }
 
   public DeleteButton(int left, int top, int width, String label, OnPress onPress) {
-    super(
-        left,
-        top,
-        width,
-        DEFAULT_HEIGHT,
-        label,
-        TEXTURE,
-        SPRITE_X,
-        SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
-        onPress);
+    super(left, top, width, HEIGHT, label, ICON, onPress);
   }
 }

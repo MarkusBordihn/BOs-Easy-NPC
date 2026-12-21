@@ -38,13 +38,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-class SkinLayerVisibilityClientTest extends ClientTestBase {
+class SkinLayerVisibilityClientTest extends ViewingPlatformTestBase {
 
-  private static final int PLATFORM_Y = 100;
-  private static final int VIEW_Y = PLATFORM_Y + 1;
-  private static final long SETTLED_TICKS = 5;
   private static final long HIDDEN_LAYER_NPC_RENDER_TICKS = 20;
-  private static final long PLATFORM_LIGHTING_TICKS = 40;
   private static final String FOREIGN_NPC_TYPE = "easy_npc:zombie";
   private static final String LAYER_TEMPLATE_SKIN_DATA =
       "SkinData:{Type:\"RESOURCE_LOCATION\","
@@ -75,15 +71,6 @@ class SkinLayerVisibilityClientTest extends ClientTestBase {
   private static final double MAXIMUM_HEAD_CHANGED_RATIO = 0.08;
   private static final double MAXIMUM_BODY_CHANGED_RATIO = 0.08;
   private static final CompareOptions MODEL_COMPARE = CompareOptions.DEFAULT.withTolerance(32);
-
-  private static String retainEmptyPlatformFrame() {
-    awaitWorldSetupCapability();
-    placeScene("viewing_platform", -3, PLATFORM_Y, -1);
-    client.teleport(0.5, VIEW_Y, 0.5, 0, 0);
-    client.await(Until.ticksElapsed(PLATFORM_LIGHTING_TICKS));
-    String emptyPlatformFrame = client.retainFrame();
-    return emptyPlatformFrame;
-  }
 
   private static List<String> changedNPCsInSharedScene(String label, List<SceneNPC> sceneNPCs) {
     String emptyPlatformFrame = retainEmptyPlatformFrame();

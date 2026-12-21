@@ -11,14 +11,14 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 
 public class FairyRenderer
-    extends HumanoidMobRenderer<Fairy, HumanoidRenderState, FairyModel<HumanoidRenderState>>
+    extends HumanoidMobRenderer<Fairy, HumanoidRenderState, FairyModel>
     implements EasyNPCEntityRenderer {
 
   protected static final Identifier DEFAULT_TEXTURE = FairySkinVariant.GREEN.getTextureLocation();
 
   public FairyRenderer(
       EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation) {
-    super(context, new FairyModel<>(context.bakeLayer(modelLayerLocation)), 0.3F);
+    super(context, new FairyModel(context.bakeLayer(modelLayerLocation)), 0.3F);
   }
 
   @Override
