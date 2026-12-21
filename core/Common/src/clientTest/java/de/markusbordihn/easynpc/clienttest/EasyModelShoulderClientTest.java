@@ -26,21 +26,18 @@ import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.CompareOptions;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Parameters;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 @EnabledIfModLoaded("easy_model_entities")
-class EasyModelShoulderClientTest extends ClientTestBase {
+class EasyModelShoulderClientTest extends ViewingPlatformTestBase {
 
   private static final String EASY_MODEL_NPC_TYPE = "easy_npc:easy_model_entities_npc";
   private static final String SHOULDER_PROFILE = "easy_model_entities_examples:entity/dawn_sparrow";
-  private static final int PLATFORM_Y = 100;
-  private static final int VIEW_Y = PLATFORM_Y + 1;
   private static final int GUI_WIDTH = 640;
-  private static final int GUI_HEIGHT = 360;
+  private static final int HEIGHT_ABOVE_SWAYING_PLAYER_ARMS = 190;
   private static final int HALF_GUI_WIDTH = GUI_WIDTH / 2;
   private static final long RENDER_TICKS = 20;
   private static final long VISIBLE_CHANGE_PIXELS = 500;
@@ -48,11 +45,13 @@ class EasyModelShoulderClientTest extends ClientTestBase {
   private static final double SHOULDER_OFFSET_DOWN = -0.25;
   private static final long SKY_SETTLE_AFTER_TELEPORT_TICKS = 100;
   private static final CompareOptions LEFT_HALF_COMPARE =
-      CompareOptions.DEFAULT.withTolerance(8).withRegion(0, 0, HALF_GUI_WIDTH, GUI_HEIGHT);
+      CompareOptions.DEFAULT
+          .withTolerance(8)
+          .withRegion(0, 0, HALF_GUI_WIDTH, HEIGHT_ABOVE_SWAYING_PLAYER_ARMS);
   private static final CompareOptions RIGHT_HALF_COMPARE =
       CompareOptions.DEFAULT
           .withTolerance(8)
-          .withRegion(HALF_GUI_WIDTH, 0, HALF_GUI_WIDTH, GUI_HEIGHT);
+          .withRegion(HALF_GUI_WIDTH, 0, HALF_GUI_WIDTH, HEIGHT_ABOVE_SWAYING_PLAYER_ARMS);
 
   // Player.aiStep ignores fall triggers for 20 ticks after an entity landed on the shoulder.
   private static final long SHOULDER_GUARD_TICKS = 30;
@@ -66,13 +65,6 @@ class EasyModelShoulderClientTest extends ClientTestBase {
     client.await(Until.entityPresent(Parameters.of("uuid", npcUUID.toString())));
     client.runCommand("easy_npc render set species " + npcUUID + " \"" + SHOULDER_PROFILE + "\"");
     return npcUUID;
-  }
-
-  @BeforeEach
-  void standOnPlatform() {
-    awaitWorldSetupCapability();
-    placeScene("viewing_platform", -3, PLATFORM_Y, -1);
-    client.teleport(0.5, VIEW_Y, 0.5, 0, 0);
   }
 
   @ParameterizedTest(name = "{0}")

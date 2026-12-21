@@ -280,46 +280,4 @@ public interface NetworkHandlerInterface {
     }
     this.addClientMessage(type, networkMessage);
   }
-
-  default void logRegisterClientNetworkMessageHandler(
-      final CustomPacketPayload.Type<?> messageID, final Class<?> networkMessage) {
-    log.debug(
-        "{} Registering client network message {} with {}",
-        LOG_PREFIX,
-        networkMessage.getSimpleName(),
-        messageID);
-  }
-
-  default void logRegisterClientNetworkMessageHandler(
-      final CustomPacketPayload.Type<?> messageID,
-      final Class<?> networkMessage,
-      final int registrationID) {
-    log.debug(
-        "{} Registering client network message {} with {} ({})",
-        LOG_PREFIX,
-        networkMessage.getSimpleName(),
-        messageID,
-        registrationID);
-  }
-
-  default void logRegisterServerNetworkMessageHandler(
-      final CustomPacketPayload.Type<?> messageID, final Class<?> networkMessage) {
-    log.debug(
-        "{} Registering server network message {} with {}",
-        LOG_PREFIX,
-        networkMessage.getSimpleName(),
-        messageID);
-  }
-
-  default void logRegisterServerNetworkMessageHandler(
-      final CustomPacketPayload.Type<?> messageID,
-      final Class<?> networkMessage,
-      final int registrationID) {
-    log.debug(
-        "{} Registering server network message {} with {} ({})",
-        LOG_PREFIX,
-        networkMessage.getSimpleName(),
-        messageID,
-        registrationID);
-  }
 }

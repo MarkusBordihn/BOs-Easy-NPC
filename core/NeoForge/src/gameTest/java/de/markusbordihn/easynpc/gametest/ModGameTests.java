@@ -742,6 +742,10 @@ public final class ModGameTests {
         "distance_actions_trigger_again_while_others_stay",
         DistanceActionTest::testDistanceActionsTriggerAgainWhileOthersStay,
         DEFAULT_STRUCTURE);
+    register(
+        "owner_is_greeted_again_after_login",
+        DistanceActionTest::testOwnerIsGreetedAgainAfterLogin,
+        DEFAULT_STRUCTURE);
 
     register(
         "navigation_type_changes_the_navigation",
@@ -1234,6 +1238,11 @@ public final class ModGameTests {
     register(
         "sound_action_without_a_valid_sound_is_skipped",
         SoundActionTest::testSoundActionWithoutAValidSoundIsSkipped,
+        DEFAULT_STRUCTURE);
+
+    register(
+        "lever_is_pulled_with_and_without_held_item",
+        InteractBlockActionTest::testLeverIsPulledWithAndWithoutHeldItem,
         DEFAULT_STRUCTURE);
 
     register(

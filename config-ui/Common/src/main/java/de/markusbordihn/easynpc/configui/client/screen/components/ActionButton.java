@@ -19,36 +19,13 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
-import de.markusbordihn.easynpc.configui.Constants;
 import net.minecraft.client.gui.components.Button.OnPress;
-import net.minecraft.resources.Identifier;
 
-public class ActionButton extends SpriteButton {
+public class ActionButton extends IconButton {
 
-  public static final int DEFAULT_HEIGHT = 16;
-  public static final int SPRITE_HEIGHT = 12;
-  public static final int SPRITE_OFFSET_X = 80;
-  public static final int SPRITE_OFFSET_Y = 155;
-  public static final int SPRITE_WIDTH = 12;
-  public static final int SPRITE_X = 4;
-  public static final int SPRITE_Y = 3;
-  private static final Identifier TEXTURE = Constants.TEXTURE_CONFIGURATION;
+  private static final Icon ICON = new Icon(4, 3, 80, 155);
 
   public ActionButton(int left, int top, int width, String label, OnPress onPress) {
-    super(
-        left,
-        top,
-        width,
-        DEFAULT_HEIGHT,
-        label,
-        TEXTURE,
-        SPRITE_X,
-        SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
-        onPress);
+    super(left, top, width, DEFAULT_HEIGHT, label, ICON, onPress);
   }
 }

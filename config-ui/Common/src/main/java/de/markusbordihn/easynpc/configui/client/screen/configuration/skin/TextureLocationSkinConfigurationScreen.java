@@ -27,7 +27,7 @@ import de.markusbordihn.easynpc.client.texture.TextureManager;
 import de.markusbordihn.easynpc.client.texture.TextureModelKey;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.configui.client.renderer.screen.EntityConfigScreenRenderer;
-import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
+import de.markusbordihn.easynpc.configui.client.screen.components.PreviewNameLabel;
 import de.markusbordihn.easynpc.configui.client.screen.components.SkinSelectionButton;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
@@ -36,9 +36,7 @@ import de.markusbordihn.easynpc.data.render.EntityRenderOverrides;
 import de.markusbordihn.easynpc.data.skin.SkinDataEntry;
 import de.markusbordihn.easynpc.data.skin.SkinModel;
 import de.markusbordihn.easynpc.data.skin.SkinType;
-import de.markusbordihn.easynpc.entity.easynpc.data.SkinDataCapable;
 import de.markusbordihn.easynpc.network.components.TextComponent;
-import de.markusbordihn.easynpc.utils.TextUtils;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Set;
@@ -52,7 +50,6 @@ import net.minecraft.world.entity.player.Inventory;
 public abstract class TextureLocationSkinConfigurationScreen<T extends ConfigurationMenu>
     extends SkinConfigurationScreen<T> {
 
-  private static final float SKIN_NAME_SCALING = 0.7f;
   private static final int ADD_SKIN_DELAY = 20;
   private final String textureSkinLocationLabel;
   private final int disableLayersCheckboxTop;
@@ -104,12 +101,7 @@ public abstract class TextureLocationSkinConfigurationScreen<T extends Configura
     this.skinButtons = new ArrayList<>();
     SkinModel skinModel = this.getEasyNPC().getEasyNPCSkinData().getSkinModel();
     UUID[] textureKeys = this.getTextureCacheKeys(skinModel).toArray(UUID[]::new);
-    this.numOfSkins = textureKeys.length;
-
-    if (this.lastNumOfSkins != this.numOfSkins) {
-      this.checkSkinNavigationButtonState();
-      this.lastNumOfSkins = this.numOfSkins;
-    }
+    this.updateNumberOfSkins(textureKeys.length);
 
     for (int i = this.skinStartIndex;
         i < this.numOfSkins && i < this.skinStartIndex + this.maxSkinsPerPage;
@@ -120,24 +112,15 @@ public abstract class TextureLocationSkinConfigurationScreen<T extends Configura
       UUID textureKey = textureKeys[i];
       this.renderSkinEntity(guiGraphics, left, top, skinModel, textureKey);
 
-      int topNamePos = Math.round((top - 176) / SKIN_NAME_SCALING);
-      int leftNamePos = Math.round((left - 21) / SKIN_NAME_SCALING);
-      int scaledMouseX = Math.round(mouseX / SKIN_NAME_SCALING);
-      int scaledMouseY = Math.round(mouseY / SKIN_NAME_SCALING);
-      guiGraphics.pose().pushMatrix();
-      guiGraphics.pose().translate(0, 100);
-      guiGraphics.pose().scale(SKIN_NAME_SCALING, SKIN_NAME_SCALING);
-      Text.drawLimitedHoverString(
-          guiGraphics,
-          this.font,
-          TextUtils.normalizeString(textureKey.toString()),
-          leftNamePos,
-          topNamePos,
-          Constants.FONT_COLOR_DARK_GREEN,
-          11,
-          scaledMouseX,
-          scaledMouseY);
-      guiGraphics.pose().popMatrix();
+      new PreviewNameLabel(this.font, left, top)
+          .renderLine(
+              guiGraphics,
+              0,
+              textureKey.toString(),
+              Constants.FONT_COLOR_DARK_GREEN,
+              11,
+              mouseX,
+              mouseY);
 
       skinPosition++;
     }
@@ -194,8 +177,8 @@ public abstract class TextureLocationSkinConfigurationScreen<T extends Configura
   public void init() {
     super.init();
 
-    SkinDataCapable<?> skinData = this.getEasyNPC().getEasyNPCSkinData();
-    this.numOfSkins = this.getTextureCacheKeys(skinData.getSkinModel()).size();
+    SkinModel skinModel = this.getEasyNPC().getEasyNPCSkinData().getSkinModel();
+    this.numOfSkins = this.getTextureCacheKeys(skinModel).size();
 
     this.textureSkinLocationBox =
         new TextField(this.font, this.contentLeftPos, this.contentTopPos + 50, 180);
@@ -224,17 +207,7 @@ public abstract class TextureLocationSkinConfigurationScreen<T extends Configura
                 onPress -> this.clearTextureSkinLocation()));
     this.clearTextureSettingsButton.active = false;
 
-    this.addRenderableWidget(
-        new Checkbox(
-            this.contentLeftPos + 55,
-            this.contentTopPos + this.disableLayersCheckboxTop,
-            "disable_skin_layers",
-            skinData.getSkinDataEntry().disableLayers(),
-            checkbox ->
-                NetworkMessageHandlerManager.getServerHandler()
-                    .setSkin(
-                        this.getEasyNPCUUID(),
-                        skinData.getSkinDataEntry().withDisableLayers(checkbox.selected()))));
+    this.addDisableSkinLayersCheckbox(this.contentTopPos + this.disableLayersCheckboxTop);
 
     this.defineProfessionButtons(this.contentLeftPos + 185, this.contentTopPos + 85);
 

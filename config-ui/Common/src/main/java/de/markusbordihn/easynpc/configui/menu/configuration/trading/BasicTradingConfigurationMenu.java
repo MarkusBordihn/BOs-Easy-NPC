@@ -20,31 +20,19 @@
 package de.markusbordihn.easynpc.configui.menu.configuration.trading;
 
 import de.markusbordihn.easynpc.configui.handler.TradingContainerHandler;
-import de.markusbordihn.easynpc.configui.menu.configuration.trading.slot.ItemASlot;
-import de.markusbordihn.easynpc.configui.menu.configuration.trading.slot.ItemBSlot;
-import de.markusbordihn.easynpc.configui.menu.configuration.trading.slot.ItemResultSlot;
 import de.markusbordihn.easynpc.data.trading.TradingSettings;
-import de.markusbordihn.easynpc.security.NpcFeature;
-import de.markusbordihn.easynpc.security.SecurityManager;
+import de.markusbordihn.easynpc.entity.easynpc.data.TradingDataCapable;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraft.world.item.trading.MerchantOffers;
 
 public class BasicTradingConfigurationMenu extends TradingConfigurationMenu {
 
-  public static final int SLOT_SIZE = 18;
-  public static final int TRADING_SLOT_SIZE = 18;
   public static final int TRADING_START_POSITION_X = 22;
   public static final int TRADING_START_POSITION_Y = 30;
   public static final int TRADING_START_POSITION_SECOND_ROW_X = TRADING_START_POSITION_X + 165;
-  protected static final int TRADING_CONTAINER_SIZE = TradingSettings.BASIC_TRADING_OFFERS * 3;
-  protected final Container tradingContainer;
 
   public BasicTradingConfigurationMenu(
       final MenuType<?> menuType, final int containerId, final Inventory playerInventory) {
@@ -56,7 +44,12 @@ public class BasicTradingConfigurationMenu extends TradingConfigurationMenu {
       int containerId,
       final Inventory playerInventory,
       final CompoundTag data) {
-    this(menuType, containerId, playerInventory, new SimpleContainer(TRADING_CONTAINER_SIZE), data);
+    this(
+        menuType,
+        containerId,
+        playerInventory,
+        new SimpleContainer(TradingSettings.BASIC_TRADING_OFFERS * SLOTS_PER_TRADING_OFFER),
+        data);
   }
 
   public BasicTradingConfigurationMenu(
@@ -65,26 +58,13 @@ public class BasicTradingConfigurationMenu extends TradingConfigurationMenu {
       final Inventory playerInventory,
       final Container tradingContainer,
       final CompoundTag data) {
-    super(menuType, windowId, playerInventory, data);
-
-    checkContainerSize(tradingContainer, TRADING_CONTAINER_SIZE);
-
-    this.tradingContainer = tradingContainer;
-
-    if (!this.level.isClientSide()) {
-      MerchantOffers merchantOffers = this.getEasyNPC().getEasyNPCTradingData().getTradingOffers();
-      if (merchantOffers != null) {
-        for (int tradingOffer = 0;
-            tradingOffer < TradingSettings.BASIC_TRADING_OFFERS
-                && tradingOffer < merchantOffers.size();
-            tradingOffer++) {
-          MerchantOffer merchantOffer = merchantOffers.get(tradingOffer);
-          this.tradingContainer.setItem((tradingOffer * 3), merchantOffer.getBaseCostA());
-          this.tradingContainer.setItem((tradingOffer * 3) + 1, merchantOffer.getCostB());
-          this.tradingContainer.setItem((tradingOffer * 3) + 2, merchantOffer.getResult());
-        }
-      }
-    }
+    super(
+        menuType,
+        windowId,
+        playerInventory,
+        tradingContainer,
+        TradingSettings.BASIC_TRADING_OFFERS,
+        data);
 
     int slotPositionX = TRADING_START_POSITION_X;
     int slotPositionY = TRADING_START_POSITION_Y;
@@ -96,66 +76,20 @@ public class BasicTradingConfigurationMenu extends TradingConfigurationMenu {
         slotPositionY = TRADING_START_POSITION_Y;
       }
 
-      this.addSlot(
-          new ItemASlot(this, tradingContainer, (tradingOffer * 3), slotPositionX, slotPositionY));
-
-      this.addSlot(
-          new ItemBSlot(
-              this,
-              tradingContainer,
-              (tradingOffer * 3) + 1,
-              slotPositionX + TRADING_SLOT_SIZE + TRADING_SLOT_SIZE,
-              slotPositionY));
-
-      this.addSlot(
-          new ItemResultSlot(
-              this,
-              tradingContainer,
-              (tradingOffer * 3) + 2,
-              slotPositionX + ((TRADING_SLOT_SIZE + TRADING_SLOT_SIZE + 5) * 2),
-              slotPositionY));
-
+      this.addTradingOfferSlots(
+          tradingOffer,
+          slotPositionX,
+          slotPositionX + TRADING_SLOT_SIZE * 2,
+          slotPositionX + TRADING_SLOT_SIZE * 4 + 10,
+          slotPositionY);
       slotPositionY += TRADING_SLOT_SIZE + 1;
     }
 
-    int playerInventoryStartPositionY = 156;
-    int playerInventoryStartPositionX = 8;
-    for (int inventoryRow = 0; inventoryRow < 3; ++inventoryRow) {
-      for (int inventoryColumn = 0; inventoryColumn < 9; ++inventoryColumn) {
-        this.addSlot(
-            new Slot(
-                playerInventory,
-                inventoryColumn + inventoryRow * 9 + 9,
-                playerInventoryStartPositionX + inventoryColumn * SLOT_SIZE,
-                playerInventoryStartPositionY + inventoryRow * SLOT_SIZE, Slot.Section.INVENTORY));
-      }
-    }
-
-    int hotbarStartPositionY = 216;
-    int hotbarStartPositionX = 8;
-    for (int playerInventorySlot = 0; playerInventorySlot < 9; ++playerInventorySlot) {
-      this.addSlot(
-          new Slot(
-              playerInventory,
-              playerInventorySlot,
-              hotbarStartPositionX + playerInventorySlot * SLOT_SIZE,
-              hotbarStartPositionY, Slot.Section.HOTBAR));
-    }
+    this.addPlayerInventorySlots(playerInventory, 8, 156, 216);
   }
 
   @Override
-  public void setTradingChanged() {
-    if (this.level.isClientSide()) {
-      return;
-    }
-
-    if (!(this.player instanceof ServerPlayer serverPlayer)
-        || !SecurityManager.checkFeatureAccess(serverPlayer, this.getEasyNPC(), NpcFeature.TRADING)
-            .allowed()) {
-      return;
-    }
-
-    TradingContainerHandler.setBasicTradingOffers(
-        this.getEasyNPC().getEasyNPCTradingData(), this.tradingContainer);
+  protected void saveTradingOffers(TradingDataCapable<?> tradingData) {
+    TradingContainerHandler.setBasicTradingOffers(tradingData, this.tradingContainer);
   }
 }

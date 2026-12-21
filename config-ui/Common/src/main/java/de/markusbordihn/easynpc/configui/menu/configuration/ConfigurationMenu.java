@@ -23,8 +23,11 @@ import de.markusbordihn.easynpc.configui.menu.ConfigUIMenu;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 
 public class ConfigurationMenu extends ConfigUIMenu {
+
+  public static final int SLOT_SIZE = 18;
 
   public ConfigurationMenu(
       final MenuType<?> menuType, final int containerId, final Inventory playerInventory) {
@@ -37,5 +40,30 @@ public class ConfigurationMenu extends ConfigUIMenu {
       final Inventory playerInventory,
       final CompoundTag data) {
     super(menuType, containerId, playerInventory, data);
+  }
+
+  protected void addPlayerInventorySlots(
+      Inventory playerInventory, int left, int inventoryTop, int hotbarTop) {
+    for (int row = 0; row < 3; ++row) {
+      for (int column = 0; column < 9; ++column) {
+        this.addSlot(
+            new Slot(
+                playerInventory,
+                column + row * 9 + 9,
+                left + column * SLOT_SIZE,
+                inventoryTop + row * SLOT_SIZE,
+                Slot.Section.INVENTORY));
+      }
+    }
+
+    for (int column = 0; column < 9; ++column) {
+      this.addSlot(
+          new Slot(
+              playerInventory,
+              column,
+              left + column * SLOT_SIZE,
+              hotbarTop,
+              Slot.Section.HOTBAR));
+    }
   }
 }

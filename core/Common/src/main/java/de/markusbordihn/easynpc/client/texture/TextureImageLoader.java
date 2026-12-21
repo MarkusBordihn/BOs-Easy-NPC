@@ -41,12 +41,28 @@ public class TextureImageLoader {
   }
 
   static NativeImage getNativeImageForSkinModel(SkinModel skinModel, File file) {
-    return getNativeImage(file, usesPlayerSkinLayout(skinModel));
+    return processSkinModelImage(skinModel, getNativeImage(file, false));
   }
 
   static NativeImage getNativeImageForSkinModel(
       SkinModel skinModel, byte[] pngBytes, Object textureSource) {
-    return getNativeImage(pngBytes, usesPlayerSkinLayout(skinModel), textureSource);
+    return processSkinModelImage(skinModel, getNativeImage(pngBytes, false, textureSource));
+  }
+
+  static NativeImage processSkinModelImage(SkinModel skinModel, NativeImage nativeImage) {
+    if (nativeImage == null) {
+      return null;
+    }
+
+    if (usesPlayerSkinLayout(skinModel)) {
+      return processPlayerSkin(nativeImage);
+    }
+
+    if (skinModel == SkinModel.FAIRY) {
+      return LegacyFairySkinConverter.convertLegacyLayout(nativeImage);
+    }
+
+    return nativeImage;
   }
 
   public static NativeImage getNativeImage(File file, boolean legacySupport) {

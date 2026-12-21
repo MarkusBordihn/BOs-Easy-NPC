@@ -98,7 +98,7 @@ public class DataPresetDataFiles {
         return PresetFileHandler.extractMetadata(inputStream, resourceLocation);
       }
     } catch (Exception e) {
-      log.warn("Failed to load metadata for DATA preset {}: {}", resourceLocation, e.getMessage());
+      log.warn("Failed to load metadata for DATA preset {}", resourceLocation, e);
       return PresetMetadata.createDefault();
     }
   }

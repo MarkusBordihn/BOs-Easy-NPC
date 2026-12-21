@@ -19,435 +19,102 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.editor.action;
 
-import de.markusbordihn.easynpc.client.screen.components.Text;
-import de.markusbordihn.easynpc.client.screen.components.TextButton;
-import de.markusbordihn.easynpc.configui.Constants;
-import de.markusbordihn.easynpc.configui.client.screen.EditorScreen;
 import de.markusbordihn.easynpc.configui.client.screen.components.ActionsButton;
-import de.markusbordihn.easynpc.configui.client.screen.components.AddButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.DialogButtonButton;
-import de.markusbordihn.easynpc.configui.data.editor.EditorType;
+import de.markusbordihn.easynpc.configui.client.screen.editor.DataListEditorScreen;
 import de.markusbordihn.easynpc.configui.menu.editor.EditorMenu;
-import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
 import de.markusbordihn.easynpc.data.action.ActionDataEntry;
 import de.markusbordihn.easynpc.data.action.ActionDataSet;
-import de.markusbordihn.easynpc.data.action.ActionEventType;
-import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
-import de.markusbordihn.easynpc.network.components.TextComponent;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public class ActionDataEditorContainerScreen<T extends EditorMenu> extends EditorScreen<T> {
-
-  private static final int HOME_BUTTON_X_OFFSET = 3;
-  private static final int HOME_BUTTON_Y_OFFSET = 3;
-  private static final int HOME_BUTTON_WIDTH = 10;
-  private static final int HOME_BUTTON_HEIGHT = 16;
-  private static final int NAVIGATION_BUTTON_WIDTH = 140;
-  private static final int LIST_X_OFFSET = 5;
-  private static final int LIST_Y_START = 40;
-  private static final int LIST_Y_END = 200;
-  private static final int LIST_TOTAL_WIDTH = 314;
-  private static final int HEADER_Y_OFFSET = 25;
-  private static final int HEADER_HEIGHT = 18;
-  private static final int ENTRY_HEIGHT = 21;
-  private static final int FOOTER_Y_OFFSET = 210;
-  private static final int FOOTER_HEIGHT = 31;
-  private static final int ADD_BUTTON_X_OFFSET = 7;
-  private static final int ADD_BUTTON_WIDTH = 300;
-
-  private static final int COLOR_LIST_BACKGROUND = 0xffeeeeee;
-  private static final int COLOR_HEADER_BACKGROUND = 0xffaaaaaa;
-  private static final int COLOR_FOOTER_BACKGROUND = 0xffc6c6c6;
-  private static final int COLOR_SEPARATOR = 0xff666666;
+public class ActionDataEditorContainerScreen<T extends EditorMenu> extends DataListEditorScreen<T> {
 
   private final ActionDataSet actionDataSet;
-  private final ActionEventType actionEventType;
-  private final ConfigurationType configurationType;
-  private final EditorType editorType;
-  private final boolean isDialogButtonContext;
-  private final boolean isActionEventContext;
-  private final boolean isOfferActionContext;
-  protected Button homeButton;
-  protected Button navigationLevelOne;
-  protected Button navigationLevelTwo;
-  protected Button newActionDataEntryButton;
-  ActionDataList actionDataList;
+  private final ActionEditorContext context;
 
   public ActionDataEditorContainerScreen(T menu, Inventory inventory, Component component) {
-    super(menu, inventory, component);
-    this.actionEventType = this.getAdditionalScreenData().getActionEventType();
-    this.configurationType = this.getAdditionalScreenData().getConfigurationType();
-    this.editorType = this.getAdditionalScreenData().getEditorType();
-    this.isDialogButtonContext = this.editorType == EditorType.DIALOG_BUTTON;
-    this.isActionEventContext =
-        this.actionEventType != null && this.actionEventType != ActionEventType.NONE;
-    this.isOfferActionContext = this.editorType == EditorType.TRADING_OFFER_ACTION;
-    this.actionDataSet = this.getActionDataSet();
-  }
-
-  private ActionDataSet getActionDataSet() {
-    if (this.isActionEventContext) {
-      return this.getAdditionalScreenData()
-          .getActionEventSet()
-          .getActionEvents(this.actionEventType);
-    } else if (this.isDialogButtonContext) {
-      return this.getDialogButtonData().actionDataSet();
-    } else if (this.isOfferActionContext) {
-      return this.getAdditionalScreenData().getTradingOfferActionDataSet();
-    } else {
-      log.error("No valid action data set found!");
-      return null;
-    }
+    super(menu, inventory, component, ActionDataListEntry.COLUMNS);
+    this.context = ActionEditorContext.resolve(this);
+    this.actionDataSet = this.context.loadActionDataSet();
   }
 
   @Override
   public void init() {
     super.init();
 
-    this.homeButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.leftPos + HOME_BUTTON_X_OFFSET,
-                this.topPos + HOME_BUTTON_Y_OFFSET,
-                HOME_BUTTON_WIDTH,
-                HOME_BUTTON_HEIGHT,
-                "<",
-                onPress -> this.handleBackNavigation()));
-
-    if (this.isActionEventContext) {
-      this.navigationLevelOne =
-          this.addRenderableWidget(
-              new ActionsButton(
-                  this.homeButton.getX() + this.homeButton.getWidth(),
-                  this.topPos + HOME_BUTTON_Y_OFFSET,
-                  NAVIGATION_BUTTON_WIDTH,
-                  this.actionEventType.name(),
-                  onPress -> this.navigateToActionDataEditor()));
-      this.navigationLevelOne.active = false;
-    } else if (this.isDialogButtonContext) {
-      this.navigationLevelOne =
+    Button previousButton = this.addHomeButton(onPress -> this.context.openParentScreen());
+    if (this.context.isDialogButtonContext()) {
+      previousButton =
           this.addRenderableWidget(
               new DialogButtonButton(
-                  this.homeButton.getX() + this.homeButton.getWidth(),
-                  this.topPos + HOME_BUTTON_Y_OFFSET,
+                  previousButton.getX() + previousButton.getWidth(),
+                  this.topPos + NAVIGATION_TOP_OFFSET,
                   NAVIGATION_BUTTON_WIDTH,
                   this.getDialogButtonData().getButtonName(21),
-                  onPress ->
-                      NetworkMessageHandlerManager.getServerHandler()
-                          .openDialogButtonEditor(
-                              this.getEasyNPCUUID(),
-                              this.getDialogUUID(),
-                              this.getDialogButtonUUID())));
-    } else if (this.isOfferActionContext) {
-      this.navigationLevelOne =
-          this.addRenderableWidget(
-              new ActionsButton(
-                  this.homeButton.getX() + this.homeButton.getWidth(),
-                  this.topPos + HOME_BUTTON_Y_OFFSET,
-                  NAVIGATION_BUTTON_WIDTH,
-                  "Trade #" + (this.menu.getPageIndex() + 1),
-                  onPress -> this.navigateToActionDataEditor()));
-      this.navigationLevelOne.active = false;
-    } else {
-      this.navigationLevelOne =
-          this.addRenderableWidget(
-              new ActionsButton(
-                  this.homeButton.getX() + this.homeButton.getWidth(),
-                  this.topPos + HOME_BUTTON_Y_OFFSET,
-                  NAVIGATION_BUTTON_WIDTH,
-                  "Actions",
-                  onPress -> this.navigateToActionDataEditor()));
-      this.navigationLevelOne.active = false;
+                  onPress -> this.context.openParentScreen()));
     }
 
-    if (this.isDialogButtonContext) {
-      this.navigationLevelTwo =
-          this.addRenderableWidget(
-              new ActionsButton(
-                  this.navigationLevelOne.getX() + this.navigationLevelOne.getWidth(),
-                  this.topPos + HOME_BUTTON_Y_OFFSET,
-                  NAVIGATION_BUTTON_WIDTH,
-                  "Actions",
-                  onPress -> this.navigateToActionDataEditor()));
-      this.navigationLevelTwo.active = false;
-    }
-
-    this.newActionDataEntryButton =
+    Button actionsButton =
         this.addRenderableWidget(
-            new AddButton(
-                this.leftPos + ADD_BUTTON_X_OFFSET,
-                this.topPos + FOOTER_Y_OFFSET,
-                ADD_BUTTON_WIDTH,
-                "action.add",
-                onPress -> this.handleNewActionDataEntry()));
+            new ActionsButton(
+                previousButton.getX() + previousButton.getWidth(),
+                this.topPos + NAVIGATION_TOP_OFFSET,
+                NAVIGATION_BUTTON_WIDTH,
+                this.context.breadcrumbLabel(),
+                onPress -> this.context.openActionListEditor()));
+    actionsButton.active = false;
 
-    this.actionDataList =
+    this.addNewEntryButton(
+        FOOTER_BUTTON_TOP_OFFSET,
+        "action.add",
+        onPress -> this.context.openActionEntryEditor(new ActionDataEntry()));
+
+    this.addDataList(
         new ActionDataList(
             this.actionDataSet,
             this.minecraft,
-            LIST_TOTAL_WIDTH,
-            LIST_Y_END - LIST_Y_START,
-            this.leftPos + LIST_X_OFFSET,
-            this.topPos + LIST_Y_START,
-            this.topPos + LIST_Y_END,
-            ENTRY_HEIGHT,
+            this.getDataListBounds(),
             this::handleMoveUpOrderActionDataEntry,
             this::handleMoveDownOrderActionDataEntry,
             this::handleEditActionDataEntry,
-            this::handleDeleteActionDataEntry);
-    this.actionDataList.updateSizeAndPosition(
-        LIST_TOTAL_WIDTH,
-        LIST_Y_END - LIST_Y_START,
-        this.leftPos + LIST_X_OFFSET,
-        this.topPos + LIST_Y_START);
-    this.addWidget(this.actionDataList);
-  }
-
-  private void navigateToActionDataEditor() {
-    if (this.isOfferActionContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openTradingOfferActionEditor(
-              this.getEasyNPCUUID(), this.menu.getPageIndex(), this.configurationType);
-    } else if (this.configurationType != null && this.configurationType != ConfigurationType.NONE) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openActionDataEditor(
-              this.getEasyNPCUUID(), this.actionEventType, this.configurationType);
-    } else if (this.isDialogButtonContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openActionDataEditor(
-              this.getEasyNPCUUID(),
-              this.editorType,
-              this.getDialogUUID(),
-              this.getDialogButtonUUID());
-    } else {
-      log.error("No valid navigation found!");
-      this.openConfiguration(ConfigurationType.MAIN);
-    }
-  }
-
-  private void handleBackNavigation() {
-    if (this.configurationType != null && this.configurationType != ConfigurationType.NONE) {
-      this.openConfiguration(this.configurationType);
-    } else if (this.isDialogButtonContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openDialogButtonEditor(
-              this.getEasyNPCUUID(), this.getDialogUUID(), this.getDialogButtonUUID());
-    } else {
-      log.error("No valid back navigation found!");
-      this.openConfiguration(ConfigurationType.MAIN);
-    }
-  }
-
-  private void handleNewActionDataEntry() {
-    if (this.isOfferActionContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openTradingOfferActionEntryEditor(
-              this.getEasyNPCUUID(),
-              this.menu.getPageIndex(),
-              this.configurationType,
-              new ActionDataEntry());
-    } else if (this.isActionEventContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openActionDataEntryEditor(
-              this.getEasyNPCUUID(),
-              this.actionEventType,
-              this.configurationType,
-              new ActionDataEntry());
-    } else if (this.isDialogButtonContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openActionDataEntryEditor(
-              this.getEasyNPCUUID(),
-              this.editorType,
-              this.getDialogUUID(),
-              this.getDialogButtonUUID(),
-              new ActionDataEntry());
-    } else {
-      log.error("No valid new action data entry found!");
-    }
+            this::handleDeleteActionDataEntry));
   }
 
   private void handleDeleteActionDataEntry(ActionDataEntry actionDataEntry) {
-    if (this.minecraft == null
-        || this.actionDataSet == null
-        || actionDataEntry == null
-        || !actionDataEntry.isValidAndNotEmpty()) {
+    if (!actionDataEntry.isValidAndNotEmpty()) {
       return;
     }
 
-    this.minecraft.setScreenAndShow(
-        new ConfirmScreen(
-            confirmed -> {
-              if (confirmed) {
-                this.actionDataSet.remove(actionDataEntry.id());
-                this.updateActionDataSet();
-                this.navigateToActionDataEditor();
-              } else {
-                this.minecraft.setScreenAndShow(this);
-              }
-            },
-            TextComponent.getTranslatedConfigText("removeActionDataEntry.deleteQuestion"),
-            TextComponent.getTranslatedConfigText(
-                "removeActionDataEntry.deleteWarning", actionDataEntry.actionDataType().name()),
-            TextComponent.getTranslatedConfigText("removeActionDataEntry.deleteButton"),
-            CommonComponents.GUI_CANCEL));
-  }
-
-  private void updateActionDataSet() {
-    if (this.isOfferActionContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .changeTradingOfferAction(
-              this.getEasyNPCUUID(), this.menu.getPageIndex(), this.actionDataSet);
-    } else if (this.isActionEventContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .actionEventChange(this.getEasyNPCUUID(), this.actionEventType, this.actionDataSet);
-    } else if (this.isDialogButtonContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .saveDialogButton(
-              this.getEasyNPCUUID(),
-              this.getDialogUUID(),
-              this.getDialogButtonUUID(),
-              this.getDialogButtonData().withActionDataSet(this.actionDataSet));
-    } else {
-      log.error(
-          "Unable to update Action Data Set {} for {}!", this.actionDataSet, this.getEasyNPCUUID());
-    }
+    this.confirmDelete(
+        "removeActionDataEntry",
+        actionDataEntry.actionDataType().name(),
+        () -> {
+          this.actionDataSet.remove(actionDataEntry.id());
+          this.saveAndReopenActionDataSet();
+        });
   }
 
   private void handleEditActionDataEntry(ActionDataEntry actionDataEntry) {
     log.debug("Editing Action Data Entry {}: {}", actionDataEntry.id(), actionDataEntry);
-    if (this.isOfferActionContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openTradingOfferActionEntryEditor(
-              this.getEasyNPCUUID(),
-              this.menu.getPageIndex(),
-              this.configurationType,
-              actionDataEntry);
-    } else if (this.isActionEventContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openActionDataEntryEditor(
-              this.getEasyNPCUUID(), this.actionEventType, this.configurationType, actionDataEntry);
-    } else if (this.isDialogButtonContext) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openActionDataEntryEditor(
-              this.getEasyNPCUUID(),
-              this.editorType,
-              this.getDialogUUID(),
-              this.getDialogButtonUUID(),
-              actionDataEntry);
-    } else {
-      log.error("Unable to edit action data entry {}!", actionDataEntry);
-    }
+    this.context.openActionEntryEditor(actionDataEntry);
   }
 
   private void handleMoveUpOrderActionDataEntry(ActionDataEntry actionDataEntry) {
     log.debug("Moving up Action Data Entry {}: {}", actionDataEntry.id(), actionDataEntry);
     this.actionDataSet.moveUp(actionDataEntry);
-    this.updateActionDataSet();
-    this.navigateToActionDataEditor();
+    this.saveAndReopenActionDataSet();
   }
 
   private void handleMoveDownOrderActionDataEntry(ActionDataEntry actionDataEntry) {
     log.debug("Moving down Action Data Entry {}: {}", actionDataEntry.id(), actionDataEntry);
     this.actionDataSet.moveDown(actionDataEntry);
-    this.updateActionDataSet();
-    this.navigateToActionDataEditor();
+    this.saveAndReopenActionDataSet();
   }
 
-  @Override
-  public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
-    super.extractRenderState(guiGraphics);
-
-    guiGraphics.fill(
-        this.leftPos + LIST_X_OFFSET,
-        this.topPos + HEADER_Y_OFFSET + 5,
-        this.leftPos + LIST_TOTAL_WIDTH,
-        this.topPos + LIST_Y_END,
-        COLOR_LIST_BACKGROUND);
-
-    if (this.actionDataList != null) {
-      this.actionDataList.extractRenderState(guiGraphics);
-    }
-
-    this.renderHeader(guiGraphics);
-    this.renderFooter(guiGraphics);
-
-    // Re-render button for visibility
-    if (this.newActionDataEntryButton != null) {
-      this.newActionDataEntryButton.extractRenderState(guiGraphics);
-    }
-  }
-
-  private void renderHeader(GuiGraphicsExtractor guiGraphics) {
-    guiGraphics.fill(
-        this.leftPos + LIST_X_OFFSET,
-        this.topPos + HEADER_Y_OFFSET,
-        this.leftPos + LIST_TOTAL_WIDTH,
-        this.topPos + HEADER_Y_OFFSET + HEADER_HEIGHT,
-        COLOR_HEADER_BACKGROUND);
-
-    int headerLeft = this.leftPos + 10;
-    int headerTop = this.topPos + HEADER_Y_OFFSET + 5;
-    Text.drawString(
-        guiGraphics,
-        this.font,
-        "ID",
-        headerLeft + ActionDataListEntry.ID_LEFT_POS,
-        headerTop,
-        Constants.FONT_COLOR_BLACK);
-    Text.drawConfigString(
-        guiGraphics,
-        this.font,
-        "type",
-        headerLeft + ActionDataListEntry.TYPE_LEFT_POS,
-        headerTop,
-        Constants.FONT_COLOR_BLACK);
-    Text.drawConfigString(
-        guiGraphics,
-        this.font,
-        "value",
-        headerLeft + ActionDataListEntry.VALUE_LEFT_POS,
-        headerTop,
-        Constants.FONT_COLOR_BLACK);
-    Text.drawString(
-        guiGraphics,
-        this.font,
-        "Action",
-        headerLeft + ActionDataListEntry.OPTIONS_LEFT_POS,
-        headerTop,
-        Constants.FONT_COLOR_BLACK);
-
-    int separatorTop = headerTop - 5;
-    guiGraphics.fill(
-        headerLeft + ActionDataListEntry.TYPE_LEFT_POS - 3,
-        separatorTop,
-        headerLeft + ActionDataListEntry.TYPE_LEFT_POS - 2,
-        separatorTop + HEADER_HEIGHT,
-        COLOR_SEPARATOR);
-    guiGraphics.fill(
-        headerLeft + ActionDataListEntry.VALUE_LEFT_POS - 3,
-        separatorTop,
-        headerLeft + ActionDataListEntry.VALUE_LEFT_POS - 2,
-        separatorTop + HEADER_HEIGHT,
-        COLOR_SEPARATOR);
-    guiGraphics.fill(
-        headerLeft + ActionDataListEntry.OPTIONS_LEFT_POS - 3,
-        separatorTop,
-        headerLeft + ActionDataListEntry.OPTIONS_LEFT_POS - 2,
-        separatorTop + HEADER_HEIGHT,
-        COLOR_SEPARATOR);
-  }
-
-  private void renderFooter(GuiGraphicsExtractor guiGraphics) {
-    guiGraphics.fill(
-        this.leftPos + LIST_X_OFFSET,
-        this.topPos + LIST_Y_END,
-        this.leftPos + LIST_TOTAL_WIDTH,
-        this.topPos + LIST_Y_END + FOOTER_HEIGHT,
-        COLOR_FOOTER_BACKGROUND);
+  private void saveAndReopenActionDataSet() {
+    this.context.saveActionDataSet(this.actionDataSet);
+    this.context.openActionListEditor();
   }
 }

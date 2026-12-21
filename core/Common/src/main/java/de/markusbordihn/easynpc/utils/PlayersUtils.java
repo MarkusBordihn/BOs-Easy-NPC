@@ -128,7 +128,7 @@ public class PlayersUtils {
       userUUIDCache.put(username, new CachedUUID(userUUID, Long.MAX_VALUE));
       return userUUID;
     } catch (IOException | RuntimeException e) {
-      log.error("Unable to get UUID from user {}: {}", username, e.getMessage());
+      log.error("Unable to get UUID from user {}: {}", username, e.toString());
       cacheFailedLookup(username);
       return null;
     }
@@ -206,7 +206,6 @@ public class PlayersUtils {
     }
 
     JsonArray properties = jsonObject.getAsJsonArray("properties");
-    log.debug("getUserTextureFromSessionResponse: {}", properties);
     for (JsonElement property : properties) {
       JsonObject propertyObject = property.getAsJsonObject();
       if (propertyObject.has("name")
@@ -216,8 +215,6 @@ public class PlayersUtils {
           String textureData =
               new String(Base64.getDecoder().decode(propertyObject.get("value").getAsString()));
           JsonObject textureDataObject = getJsonObject(textureData);
-          log.debug("getUserTextureFromTextureData: {}", textureDataObject);
-
           String userTexture = extractUserTextureUrl(textureDataObject);
           String userTextureModel = extractUserTextureModel(textureDataObject);
           log.debug("Found user texture {} with model {} ...", userTexture, userTextureModel);
@@ -278,7 +275,7 @@ public class PlayersUtils {
         return jsonElement.getAsJsonObject();
       }
     } catch (JsonParseException jsonParseException) {
-      log.error("Unable to parse json data: {}", data);
+      log.error("Unable to parse json data: {}", data, jsonParseException);
     }
     return null;
   }

@@ -77,8 +77,6 @@ import de.markusbordihn.easynpc.configui.network.message.server.OpenDialogTextEd
 import de.markusbordihn.easynpc.configui.network.message.server.OpenFactionEditorMessage;
 import de.markusbordihn.easynpc.configui.network.message.server.OpenFactionsEditorMessage;
 import de.markusbordihn.easynpc.configui.network.message.server.OpenMenuMessage;
-import de.markusbordihn.easynpc.configui.network.message.server.OpenTradingOfferActionEditorMessage;
-import de.markusbordihn.easynpc.configui.network.message.server.OpenTradingOfferActionEntryEditorMessage;
 import de.markusbordihn.easynpc.configui.network.message.server.OpenVisibilityConditionEditorMessage;
 import de.markusbordihn.easynpc.configui.network.message.server.RemoveDialogButtonMessage;
 import de.markusbordihn.easynpc.configui.network.message.server.RemoveDialogMessage;
@@ -459,18 +457,6 @@ public class NetworkHandlerManager {
         OpenActionConditionDataEntryEditorMessage.STREAM_CODEC,
         OpenActionConditionDataEntryEditorMessage.class,
         OpenActionConditionDataEntryEditorMessage::create);
-
-    networkHandler.registerServerNetworkMessage(
-        OpenTradingOfferActionEditorMessage.PAYLOAD_TYPE,
-        OpenTradingOfferActionEditorMessage.STREAM_CODEC,
-        OpenTradingOfferActionEditorMessage.class,
-        OpenTradingOfferActionEditorMessage::create);
-
-    networkHandler.registerServerNetworkMessage(
-        OpenTradingOfferActionEntryEditorMessage.PAYLOAD_TYPE,
-        OpenTradingOfferActionEntryEditorMessage.STREAM_CODEC,
-        OpenTradingOfferActionEntryEditorMessage.class,
-        OpenTradingOfferActionEntryEditorMessage::create);
 
     networkHandler.registerServerNetworkMessage(
         OpenConditionDataEditorMessage.PAYLOAD_TYPE,

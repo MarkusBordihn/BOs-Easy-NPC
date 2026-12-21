@@ -67,8 +67,6 @@ public class FactionEditorScreen<T extends EditorMenu> extends EditorScreen<T> {
   protected SelectBox<String> addHostileFactionSelectBox;
   protected Checkbox mutualHostileFactionCheckbox;
   protected Button addHostileFactionButton;
-  protected Button deleteFactionButton;
-  protected UpDownButton hostileFactionsScrollButton;
   private Map<String, FactionDataEntry> factionDataEntries;
   private FactionDataEntry factionDataEntry;
   private String factionName = "";
@@ -261,15 +259,14 @@ public class FactionEditorScreen<T extends EditorMenu> extends EditorScreen<T> {
       hostileFactionTop += ROW_HEIGHT;
     }
     if (this.hostileFactionNames.size() > MAX_VISIBLE_HOSTILE_FACTIONS) {
-      this.hostileFactionsScrollButton =
-          this.addRenderableWidget(
-              new UpDownButton(
-                  this.leftPos + 300,
-                  this.hostileFactionsTop,
-                  14,
-                  36,
-                  upDownButton -> this.scrollHostileFactions(-1),
-                  upDownButton -> this.scrollHostileFactions(1)));
+      this.addRenderableWidget(
+          new UpDownButton(
+              this.leftPos + 300,
+              this.hostileFactionsTop,
+              14,
+              36,
+              upDownButton -> this.scrollHostileFactions(-1),
+              upDownButton -> this.scrollHostileFactions(1)));
     }
 
     List<SelectOption<String>> hostileFactionCandidates = new ArrayList<>();
@@ -318,14 +315,13 @@ public class FactionEditorScreen<T extends EditorMenu> extends EditorScreen<T> {
     this.addRenderableWidget(
         new HelpIcon(this.leftPos + 314, addHostileFactionTop + 2, "mutual.tooltip"));
 
-    this.deleteFactionButton =
-        this.addRenderableWidget(
-            new DeleteButton(
-                this.leftPos + (328 - 140) / 2,
-                this.bottomPos - 28,
-                140,
-                "removeFaction.deleteButton",
-                onPress -> this.deleteFaction()));
+    this.addRenderableWidget(
+        new DeleteButton(
+            this.leftPos + (328 - 140) / 2,
+            this.bottomPos - 28,
+            140,
+            "removeFaction.deleteButton",
+            onPress -> this.deleteFaction()));
   }
 
   private int getSectionTitleEnd(String translationKey) {

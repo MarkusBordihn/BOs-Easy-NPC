@@ -21,21 +21,11 @@ package de.markusbordihn.easynpc.configui.menu.configuration.trading.slot;
 
 import de.markusbordihn.easynpc.configui.menu.configuration.trading.TradingConfigurationMenu;
 import net.minecraft.world.Container;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 
-public class ItemResultSlot extends Slot {
-  final TradingConfigurationMenu menu;
+public class ItemResultSlot extends TradingSlot {
 
   public ItemResultSlot(
       TradingConfigurationMenu menu, Container container, int index, int x, int y) {
-    super(container, index, x, y, Slot.Section.RESULT);
-    this.menu = menu;
-  }
-
-  @Override
-  public void set(ItemStack itemStack) {
-    super.set(itemStack);
-    this.menu.setTradingChanged();
+    super(menu, container, index, x, y, Section.RESULT);
   }
 }

@@ -107,10 +107,7 @@ public class UrlSkinConfigurationScreen<T extends ConfigurationMenu>
     }
 
     if (throwable != null) {
-      log.error(
-          "Error validating remote image from {}: {}",
-          textureSkinLocationValue,
-          throwable.getMessage());
+      log.error("Error validating remote image from {}", textureSkinLocationValue, throwable);
       this.errorMessage = "error_loading_image";
       this.resetCooldownOnError();
       return;

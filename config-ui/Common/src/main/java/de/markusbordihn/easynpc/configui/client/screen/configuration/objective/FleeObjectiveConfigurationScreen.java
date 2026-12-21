@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.configuration.objective;
 
-import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.data.objective.ObjectiveType;
 import net.minecraft.network.chat.Component;
@@ -27,13 +26,6 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class FleeObjectiveConfigurationScreen<T extends ConfigurationMenu>
     extends ObjectiveConfigurationScreen<T> {
-
-  protected Checkbox fleeSunCheckbox;
-  protected Checkbox fleeCreeperCheckbox;
-  protected Checkbox fleeMonsterCheckbox;
-  protected Checkbox fleeMobCheckbox;
-  protected Checkbox fleePlayerCheckbox;
-  protected Checkbox fleeVillagerCheckbox;
 
   public FleeObjectiveConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
@@ -45,41 +37,21 @@ public class FleeObjectiveConfigurationScreen<T extends ConfigurationMenu>
 
     this.fleeObjectiveButton.active = false;
 
-    int objectiveEntriesTop = this.contentTopPos + 5;
-    int objectiveEntriesFirstColumn = this.contentLeftPos + 5;
-    int objectiveEntriesSecondColumn = this.contentLeftPos + 145;
+    int firstColumn = this.contentLeftPos + 5;
+    int secondColumn = this.contentLeftPos + 145;
 
-    this.fleeSunCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn, objectiveEntriesTop, ObjectiveType.FLEE_SUN, 1.0D));
+    int rowTop = this.contentTopPos + 5;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.FLEE_SUN, 1.0D);
 
-    objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.fleeCreeperCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn, objectiveEntriesTop, ObjectiveType.FLEE_CREEPER));
+    rowTop += SPACE_BETWEEN_ENTRIES;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.FLEE_CREEPER);
+    this.addObjectiveCheckbox(secondColumn, rowTop, ObjectiveType.FLEE_MONSTER);
 
-    this.fleeMonsterCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesSecondColumn, objectiveEntriesTop, ObjectiveType.FLEE_MONSTER));
+    rowTop += SPACE_BETWEEN_ENTRIES;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.FLEE_MOB);
+    this.addObjectiveCheckbox(secondColumn, rowTop, ObjectiveType.FLEE_PLAYER);
 
-    objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.fleeMobCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn, objectiveEntriesTop, ObjectiveType.FLEE_MOB));
-
-    this.fleePlayerCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesSecondColumn, objectiveEntriesTop, ObjectiveType.FLEE_PLAYER));
-
-    objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.fleeVillagerCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn, objectiveEntriesTop, ObjectiveType.FLEE_VILLAGER));
+    rowTop += SPACE_BETWEEN_ENTRIES;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.FLEE_VILLAGER);
   }
 }

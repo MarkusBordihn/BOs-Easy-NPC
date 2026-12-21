@@ -66,8 +66,6 @@ public final class Constants {
       Identifier.fromNamespaceAndPath(MINECRAFT_PREFIX, "textures/gui/inworld_menu_background.png");
   public static final Identifier TEXTURE_INVENTORY =
       Identifier.fromNamespaceAndPath(MINECRAFT_PREFIX, "textures/gui/container/inventory.png");
-  public static final Identifier TEXTURE_SPAWNER =
-      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/spawner.png");
   public static final Identifier TEXTURE_SPEECH_BUBBLE =
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/speech_bubble.png");
   public static final String TEXT_PREFIX = "text." + MOD_ID + ".";

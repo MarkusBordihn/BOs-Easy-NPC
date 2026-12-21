@@ -21,13 +21,14 @@ package de.markusbordihn.easynpc.configui.client.screen.editor.condition;
 
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.configui.client.screen.EditorScreen;
-import de.markusbordihn.easynpc.configui.data.editor.EditorType;
+import de.markusbordihn.easynpc.configui.client.screen.components.ActionsButton;
+import de.markusbordihn.easynpc.configui.client.screen.components.DialogButton;
+import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionEditorContext;
 import de.markusbordihn.easynpc.configui.data.screen.AdditionalScreenData;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
 import de.markusbordihn.easynpc.configui.network.message.server.ResetExecutionLimitMessage;
 import de.markusbordihn.easynpc.data.action.ActionDataEntry;
 import de.markusbordihn.easynpc.data.action.ActionDataSet;
-import de.markusbordihn.easynpc.data.action.ActionEventType;
 import de.markusbordihn.easynpc.data.condition.ConditionDataEntry;
 import de.markusbordihn.easynpc.data.condition.ConditionDataSet;
 import de.markusbordihn.easynpc.data.condition.ConditionType;
@@ -36,6 +37,7 @@ import de.markusbordihn.easynpc.data.dialog.DialogButtonEntry;
 import de.markusbordihn.easynpc.data.dialog.DialogDataEntry;
 import de.markusbordihn.easynpc.data.visibility.VisibilityConditionSet;
 import java.util.UUID;
+import net.minecraft.client.gui.components.Button;
 
 public abstract class ConditionEditorContext {
 
@@ -80,8 +82,9 @@ public abstract class ConditionEditorContext {
 
   public abstract ResetExecutionLimitMessage createResetExecutionLimitMessage(boolean allPlayers);
 
-  public boolean isActionContext() {
-    return false;
+  public Button createBreadcrumbButton(int left, int top, int width) {
+    return new DialogButton(
+        left, top, width, this.breadcrumbLabel(), onPress -> this.openParentEditor());
   }
 
   public boolean isSupportedConditionType(ConditionType conditionType) {
@@ -90,36 +93,20 @@ public abstract class ConditionEditorContext {
 
   private static final class ActionContext extends ConditionEditorContext {
 
+    private final ActionEditorContext actionEditorContext;
+
     private ActionContext(EditorScreen<?> screen) {
       super(screen);
+      this.actionEditorContext = ActionEditorContext.resolve(screen);
     }
 
     private ActionDataEntry findActionDataEntry() {
-      UUID actionDataEntryId = this.screen.getActionDataEntryUUID();
-      ActionDataSet actionDataSet = this.getActionDataSet();
-      if (actionDataEntryId == null || actionDataSet == null) {
+      ActionDataSet actionDataSet = this.actionEditorContext.loadActionDataSet();
+      if (actionDataSet == null) {
         return null;
       }
 
-      return actionDataSet.getEntryOrDefault(actionDataEntryId);
-    }
-
-    private ActionDataSet getActionDataSet() {
-      AdditionalScreenData screenData = this.screen.getAdditionalScreenData();
-      EditorType formerEditorType = screenData.getEditorType();
-      ActionEventType actionEventType = screenData.getActionEventType();
-
-      if (formerEditorType == EditorType.TRADING_OFFER_ACTION) {
-        return screenData.getTradingOfferActionDataSet();
-      } else if (formerEditorType == EditorType.DIALOG_BUTTON) {
-        return this.screen.getDialogButtonData() != null
-            ? this.screen.getDialogButtonData().actionDataSet()
-            : null;
-      } else if (actionEventType != null && actionEventType != ActionEventType.NONE) {
-        return screenData.getActionEventSet().getActionEvents(actionEventType);
-      }
-
-      return null;
+      return actionDataSet.getEntryOrDefault(this.screen.getActionDataEntryUUID());
     }
 
     @Override
@@ -130,70 +117,25 @@ public abstract class ConditionEditorContext {
 
     @Override
     public void saveConditionDataSet(ConditionDataSet conditionDataSet) {
-      ActionDataEntry currentEntry = this.findActionDataEntry();
-      if (currentEntry == null) {
+      ActionDataSet actionDataSet = this.actionEditorContext.loadActionDataSet();
+      if (actionDataSet == null) {
         return;
       }
 
-      ActionDataSet actionDataSet = this.getActionDataSet();
-      if (actionDataSet != null) {
-        actionDataSet.put(
-            this.screen.getActionDataEntryUUID(),
-            currentEntry.withConditionDataSet(conditionDataSet));
-      }
-
-      AdditionalScreenData screenData = this.screen.getAdditionalScreenData();
-      EditorType formerEditorType = screenData.getEditorType();
-      ActionEventType actionEventType = screenData.getActionEventType();
-
-      if (formerEditorType == EditorType.TRADING_OFFER_ACTION) {
-        NetworkMessageHandlerManager.getServerHandler()
-            .changeTradingOfferAction(
-                this.screen.getEasyNPCUUID(), this.screen.getPageIndex(), actionDataSet);
-      } else if (formerEditorType == EditorType.DIALOG_BUTTON) {
-        if (this.screen.getDialogButtonData() != null) {
-          NetworkMessageHandlerManager.getServerHandler()
-              .saveDialogButton(
-                  this.screen.getEasyNPCUUID(),
-                  this.screen.getDialogUUID(),
-                  this.screen.getDialogButtonUUID(),
-                  this.screen.getDialogButtonData().withActionDataSet(actionDataSet));
-        }
-      } else if (actionEventType != null && actionEventType != ActionEventType.NONE) {
-        NetworkMessageHandlerManager.getServerHandler()
-            .actionEventChange(this.screen.getEasyNPCUUID(), actionEventType, actionDataSet);
-      }
+      UUID actionDataEntryId = this.screen.getActionDataEntryUUID();
+      actionDataSet.put(
+          actionDataEntryId,
+          actionDataSet
+              .getEntryOrDefault(actionDataEntryId)
+              .withConditionDataSet(conditionDataSet));
+      this.actionEditorContext.saveActionDataSet(actionDataSet);
     }
 
     @Override
     public void openParentEditor() {
-      AdditionalScreenData screenData = this.screen.getAdditionalScreenData();
-      EditorType formerEditorType = screenData.getEditorType();
-      ActionEventType actionEventType = screenData.getActionEventType();
-      ConfigurationType configurationType = screenData.getConfigurationType();
-      ActionDataEntry entry = this.findActionDataEntry();
-      ActionDataEntry actionDataEntry = entry != null ? entry : new ActionDataEntry();
-
-      if (formerEditorType == EditorType.TRADING_OFFER_ACTION) {
-        NetworkMessageHandlerManager.getServerHandler()
-            .openTradingOfferActionEntryEditor(
-                this.screen.getEasyNPCUUID(),
-                this.screen.getPageIndex(),
-                configurationType,
-                actionDataEntry);
-      } else if (formerEditorType == EditorType.DIALOG_BUTTON) {
-        NetworkMessageHandlerManager.getServerHandler()
-            .openActionDataEntryEditor(
-                this.screen.getEasyNPCUUID(),
-                formerEditorType,
-                this.screen.getDialogUUID(),
-                this.screen.getDialogButtonUUID(),
-                actionDataEntry);
-      } else if (actionEventType != null && actionEventType != ActionEventType.NONE) {
-        NetworkMessageHandlerManager.getServerHandler()
-            .openActionDataEntryEditor(
-                this.screen.getEasyNPCUUID(), actionEventType, configurationType, actionDataEntry);
-      }
+      ActionDataEntry actionDataEntry = this.findActionDataEntry();
+      this.actionEditorContext.openActionEntryEditor(
+          actionDataEntry != null ? actionDataEntry : new ActionDataEntry());
     }
 
     @Override
@@ -244,8 +186,9 @@ public abstract class ConditionEditorContext {
     }
 
     @Override
-    public boolean isActionContext() {
-      return true;
+    public Button createBreadcrumbButton(int left, int top, int width) {
+      return new ActionsButton(
+          left, top, width, this.breadcrumbLabel(), onPress -> this.openParentEditor());
     }
   }
 

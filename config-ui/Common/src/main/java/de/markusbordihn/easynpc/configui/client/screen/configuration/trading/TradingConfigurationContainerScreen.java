@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.configuration.trading;
 
-import de.markusbordihn.easynpc.client.screen.components.TextButton;
 import de.markusbordihn.easynpc.configui.client.screen.configuration.ConfigurationContainerScreen;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
@@ -44,41 +43,10 @@ public class TradingConfigurationContainerScreen<T extends ConfigurationMenu>
     super.init();
 
     this.noneTradesButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos,
-                this.buttonTopPos,
-                64,
-                "disable_trading",
-                onPress -> this.openConfiguration(ConfigurationType.NONE_TRADING)));
-    this.basicTradesButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos + this.noneTradesButton.getWidth(),
-                this.buttonTopPos,
-                64,
-                "basic",
-                onPress -> this.openConfiguration(ConfigurationType.BASIC_TRADING)));
+        this.addTabButton(64, "disable_trading", ConfigurationType.NONE_TRADING);
+    this.basicTradesButton = this.addTabButton(64, "basic", ConfigurationType.BASIC_TRADING);
     this.advancedTradesButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos
-                    + this.noneTradesButton.getWidth()
-                    + this.basicTradesButton.getWidth(),
-                this.buttonTopPos,
-                70,
-                "advanced",
-                onPress -> this.openConfiguration(ConfigurationType.ADVANCED_TRADING)));
-    this.customTradesButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos
-                    + this.noneTradesButton.getWidth()
-                    + this.basicTradesButton.getWidth()
-                    + this.advancedTradesButton.getWidth(),
-                this.buttonTopPos,
-                100,
-                "custom",
-                onPress -> this.openConfiguration(ConfigurationType.CUSTOM_TRADING)));
+        this.addTabButton(70, "advanced", ConfigurationType.ADVANCED_TRADING);
+    this.customTradesButton = this.addTabButton(100, "custom", ConfigurationType.CUSTOM_TRADING);
   }
 }

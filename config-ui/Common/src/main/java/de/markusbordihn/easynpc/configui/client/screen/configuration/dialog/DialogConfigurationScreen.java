@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.configuration.dialog;
 
-import de.markusbordihn.easynpc.client.screen.components.TextButton;
 import de.markusbordihn.easynpc.configui.client.screen.configuration.ConfigurationScreen;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
@@ -42,42 +41,11 @@ public class DialogConfigurationScreen<T extends ConfigurationMenu> extends Conf
   public void init() {
     super.init();
 
-    this.noneDialogButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos,
-                this.buttonTopPos,
-                60,
-                "disable_dialog",
-                onPress -> this.openConfiguration(ConfigurationType.NONE_DIALOG)));
-    this.basicDialogButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos + this.noneDialogButton.getWidth(),
-                this.buttonTopPos,
-                70,
-                "basic",
-                onPress -> this.openConfiguration(ConfigurationType.BASIC_DIALOG)));
+    this.noneDialogButton = this.addTabButton(60, "disable_dialog", ConfigurationType.NONE_DIALOG);
+    this.basicDialogButton = this.addTabButton(70, "basic", ConfigurationType.BASIC_DIALOG);
     this.yesNoDialogButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos
-                    + this.noneDialogButton.getWidth()
-                    + this.basicDialogButton.getWidth(),
-                this.buttonTopPos,
-                70,
-                "yes_no_dialog",
-                onPress -> this.openConfiguration(ConfigurationType.YES_NO_DIALOG)));
+        this.addTabButton(70, "yes_no_dialog", ConfigurationType.YES_NO_DIALOG);
     this.advancedDialogButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos
-                    + this.noneDialogButton.getWidth()
-                    + this.basicDialogButton.getWidth()
-                    + this.yesNoDialogButton.getWidth(),
-                this.buttonTopPos,
-                70,
-                "advanced",
-                onPress -> this.openConfiguration(ConfigurationType.ADVANCED_DIALOG)));
+        this.addTabButton(70, "advanced", ConfigurationType.ADVANCED_DIALOG);
   }
 }

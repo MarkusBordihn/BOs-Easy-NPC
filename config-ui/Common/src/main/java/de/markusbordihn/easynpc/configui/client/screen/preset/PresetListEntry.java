@@ -171,7 +171,7 @@ public class PresetListEntry extends ObjectSelectionList.Entry<PresetListEntry> 
         }
       }
     } catch (Exception e) {
-      log.error("Failed to load preset data for {}: {}", this.preset, e.getMessage());
+      log.error("Failed to load preset data for {}", this.preset, e);
     }
   }
 
@@ -196,7 +196,7 @@ public class PresetListEntry extends ObjectSelectionList.Entry<PresetListEntry> 
         log.warn("Preset {} is not an EasyNPC entity", this.preset);
       }
     } catch (Exception e) {
-      log.error("Failed to create preview NPC for {}: {}", this.preset, e.getMessage());
+      log.error("Failed to create preview NPC for {}", this.preset, e);
     }
   }
 

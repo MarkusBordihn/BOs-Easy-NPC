@@ -19,93 +19,46 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.editor.condition;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import de.markusbordihn.easynpc.client.screen.components.DrawBorder;
 import de.markusbordihn.easynpc.client.screen.components.Text;
 import de.markusbordihn.easynpc.configui.Constants;
-import de.markusbordihn.easynpc.configui.client.screen.components.DeleteButton;
-import de.markusbordihn.easynpc.configui.client.screen.components.EditButton;
+import de.markusbordihn.easynpc.configui.client.screen.editor.DataListColumns;
+import de.markusbordihn.easynpc.configui.client.screen.editor.DataListEntry;
 import de.markusbordihn.easynpc.data.condition.ConditionDataEntry;
 import de.markusbordihn.easynpc.data.condition.ConditionOperationType;
 import de.markusbordihn.easynpc.data.condition.ConditionType;
 import de.markusbordihn.easynpc.data.condition.HandItemType;
 import de.markusbordihn.easynpc.network.components.TextComponent;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class ConditionDataListEntry extends ObjectSelectionList.Entry<ConditionDataListEntry> {
+public class ConditionDataListEntry extends DataListEntry<ConditionDataListEntry> {
 
-  public static final int ID_LEFT_POS = 0;
-  public static final int TYPE_LEFT_POS = 22;
-  public static final int VALUE_LEFT_POS = 110;
-  public static final int OPTIONS_LEFT_POS = 250;
+  public static final DataListColumns COLUMNS = new DataListColumns(0, 22, 110, 250);
 
-  private static final int ENTRY_HEIGHT = 21;
-  private static final int FIELD_LEFT_OFFSET = 5;
-  private static final int FIELD_TOP_OFFSET = 8;
-  private static final int COLUMN_SEPARATOR_OFFSET = 3;
-  private static final int BUTTON_SPACING = 2;
-  private static final int BUTTON_SIZE = 18;
   private static final int VALUE_MAX_LENGTH = 21;
-  private static final int LIST_WIDTH = 309;
 
-  private static final int COLOR_SEPARATOR_LINE = 0xffaaaaaa;
-  private static final int COLOR_COLUMN_SEPARATOR = 0xff666666;
-
-  private final Font font;
-  private final int leftPos;
-  private final int topPos;
   private final ConditionDataEntry conditionDataEntry;
   private final ConditionType conditionType;
-  private final EditButton editButton;
-  private final DeleteButton deleteButton;
-  private int entryIndex = 0;
 
   public ConditionDataListEntry(
       Minecraft minecraft,
       ConditionDataEntry conditionDataEntry,
       int leftPos,
       int topPos,
-      OnEdit onEdit,
-      OnRemove onRemove) {
-    super();
-
-    this.font = minecraft.font;
-    this.leftPos = leftPos;
-    this.topPos = topPos;
-
+      Consumer<ConditionDataEntry> onEdit,
+      Consumer<ConditionDataEntry> onDelete) {
+    super(
+        minecraft,
+        COLUMNS,
+        leftPos,
+        topPos,
+        leftPos + COLUMNS.optionsLeft() + OPTIONS_BUTTON_OFFSET,
+        () -> onEdit.accept(conditionDataEntry),
+        () -> onDelete.accept(conditionDataEntry));
     this.conditionDataEntry = conditionDataEntry;
-    this.conditionType =
-        conditionDataEntry != null ? conditionDataEntry.conditionType() : ConditionType.NONE;
-
-    this.editButton =
-        new EditButton(
-            this.leftPos + OPTIONS_LEFT_POS + 4,
-            this.topPos,
-            BUTTON_SIZE,
-            BUTTON_SIZE,
-            onPress -> {
-              if (onEdit != null) {
-                onEdit.edit(conditionDataEntry);
-              }
-            });
-    this.deleteButton =
-        new DeleteButton(
-            this.editButton.getX() + this.editButton.getWidth() + BUTTON_SPACING,
-            this.topPos,
-            onPress -> {
-              if (onRemove != null) {
-                onRemove.remove(conditionDataEntry);
-              }
-            });
-  }
-
-  public void setEntryIndex(int index) {
-    this.entryIndex = index;
+    this.conditionType = conditionDataEntry.conditionType();
   }
 
   @Override
@@ -114,60 +67,13 @@ public class ConditionDataListEntry extends ObjectSelectionList.Entry<ConditionD
   }
 
   @Override
-  public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
-    super.mouseClicked(mouseButtonEvent, doubleClick);
-    this.editButton.mouseClicked(mouseButtonEvent, doubleClick);
-    this.deleteButton.mouseClicked(mouseButtonEvent, doubleClick);
-    return mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_LEFT;
+  protected String getTypeTranslationKey() {
+    return "conditionType." + this.conditionType.name().toLowerCase();
   }
 
   @Override
-  public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isHovered) {
-    int mouseX = guiGraphics.mouseX();
-    int mouseY = guiGraphics.mouseY();
-
-    int top = this.getY();
-    int entryHeight = this.getHeight();
-
-    guiGraphics.fill(
-        this.leftPos,
-        top + entryHeight + 2,
-        this.leftPos + LIST_WIDTH,
-        top + entryHeight + 3,
-        COLOR_SEPARATOR_LINE);
-
-    int fieldsLeft = this.leftPos + FIELD_LEFT_OFFSET;
-    int fieldTop = top + FIELD_TOP_OFFSET;
-
-    Text.drawString(
-        guiGraphics,
-        this.font,
-        String.valueOf(this.entryIndex),
-        fieldsLeft + ID_LEFT_POS + 2,
-        fieldTop,
-        Constants.FONT_COLOR_BLACK);
-
-    Text.drawConfigString(
-        guiGraphics,
-        this.font,
-        "conditionType." + this.conditionType.name().toLowerCase(),
-        fieldsLeft + TYPE_LEFT_POS + 2,
-        fieldTop,
-        Constants.FONT_COLOR_BLACK);
-
-    this.renderValuePreview(guiGraphics, fieldsLeft, fieldTop, mouseX, mouseY);
-
-    int buttonTop = top + 4;
-    this.editButton.setY(buttonTop);
-    this.editButton.extractRenderState(guiGraphics);
-    this.deleteButton.setY(buttonTop);
-    this.deleteButton.extractRenderState(guiGraphics);
-
-    this.renderSeparatorLines(guiGraphics, top);
-  }
-
-  private void renderValuePreview(
-      GuiGraphicsExtractor guiGraphics, int fieldsLeft, int fieldTop, int mouseX, int mouseY) {
+  protected void renderValuePreview(
+      GuiGraphicsExtractor guiGraphics, int valueLeft, int valueTop, int mouseX, int mouseY) {
     String fullValue =
         switch (this.conditionType) {
           case SCOREBOARD ->
@@ -207,8 +113,8 @@ public class ConditionDataListEntry extends ObjectSelectionList.Entry<ConditionD
         guiGraphics,
         this.font,
         fullValue,
-        fieldsLeft + VALUE_LEFT_POS + 2,
-        fieldTop,
+        valueLeft,
+        valueTop,
         Constants.FONT_COLOR_BLACK,
         VALUE_MAX_LENGTH,
         mouseX,
@@ -253,36 +159,5 @@ public class ConditionDataListEntry extends ObjectSelectionList.Entry<ConditionD
           };
     }
     return prefix + quantity + conditionDataEntry.name() + suffix;
-  }
-
-  public void renderSeparatorLines(GuiGraphicsExtractor guiGraphics, int top) {
-    int separatorTop = top - 1;
-    int separatorLeft = this.leftPos + FIELD_LEFT_OFFSET;
-    DrawBorder.drawVerticalSeparator(
-        guiGraphics,
-        separatorLeft + TYPE_LEFT_POS - COLUMN_SEPARATOR_OFFSET,
-        separatorTop,
-        ENTRY_HEIGHT,
-        COLOR_COLUMN_SEPARATOR);
-    DrawBorder.drawVerticalSeparator(
-        guiGraphics,
-        separatorLeft + VALUE_LEFT_POS - COLUMN_SEPARATOR_OFFSET,
-        separatorTop,
-        ENTRY_HEIGHT,
-        COLOR_COLUMN_SEPARATOR);
-    DrawBorder.drawVerticalSeparator(
-        guiGraphics,
-        separatorLeft + OPTIONS_LEFT_POS - COLUMN_SEPARATOR_OFFSET,
-        separatorTop,
-        ENTRY_HEIGHT,
-        COLOR_COLUMN_SEPARATOR);
-  }
-
-  public interface OnRemove {
-    void remove(ConditionDataEntry conditionDataEntry);
-  }
-
-  public interface OnEdit {
-    void edit(ConditionDataEntry conditionDataEntry);
   }
 }
