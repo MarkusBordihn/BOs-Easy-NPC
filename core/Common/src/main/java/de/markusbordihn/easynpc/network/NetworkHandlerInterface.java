@@ -256,42 +256,4 @@ public interface NetworkHandlerInterface {
     }
     this.addClientMessage(messageID, networkMessage);
   }
-
-  default void logRegisterClientNetworkMessageHandler(
-      final ResourceLocation messageID, final Class<?> networkMessage) {
-    log.debug(
-        "{} Registering client network message {} with {}",
-        LOG_PREFIX,
-        networkMessage.getSimpleName(),
-        messageID);
-  }
-
-  default void logRegisterClientNetworkMessageHandler(
-      final ResourceLocation messageID, final Class<?> networkMessage, final int registrationID) {
-    log.debug(
-        "{} Registering client network message {} with {} ({})",
-        LOG_PREFIX,
-        networkMessage.getSimpleName(),
-        messageID,
-        registrationID);
-  }
-
-  default void logRegisterServerNetworkMessageHandler(
-      final ResourceLocation messageID, final Class<?> networkMessage) {
-    log.debug(
-        "{} Registering server network message {} with {}",
-        LOG_PREFIX,
-        networkMessage.getSimpleName(),
-        messageID);
-  }
-
-  default void logRegisterServerNetworkMessageHandler(
-      final ResourceLocation messageID, final Class<?> networkMessage, final int registrationID) {
-    log.debug(
-        "{} Registering server network message {} with {} ({})",
-        LOG_PREFIX,
-        networkMessage.getSimpleName(),
-        messageID,
-        registrationID);
-  }
 }

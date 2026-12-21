@@ -19,44 +19,33 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.editor.condition;
 
-import de.markusbordihn.easynpc.configui.client.screen.editor.condition.ConditionDataListEntry.OnEdit;
-import de.markusbordihn.easynpc.configui.client.screen.editor.condition.ConditionDataListEntry.OnRemove;
+import de.markusbordihn.easynpc.configui.client.screen.editor.DataList;
 import de.markusbordihn.easynpc.data.condition.ConditionDataEntry;
 import de.markusbordihn.easynpc.data.condition.ConditionDataSet;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.ObjectSelectionList;
 
-class ConditionDataList extends ObjectSelectionList<ConditionDataListEntry> {
+class ConditionDataList extends DataList<ConditionDataListEntry> {
 
-  public ConditionDataList(
+  ConditionDataList(
       ConditionDataSet conditionDataSet,
       Minecraft minecraft,
-      int width,
-      int height,
-      int left,
-      int top,
-      int bottom,
-      int entryHeight,
-      OnEdit onEdit,
-      OnRemove onRemove) {
-    super(minecraft, width, height, top, bottom, entryHeight);
-    this.setRenderHeader(false, 0);
-    this.setRenderBackground(false);
-    this.setRenderTopAndBottom(false);
+      Bounds bounds,
+      Consumer<ConditionDataEntry> onEdit,
+      Consumer<ConditionDataEntry> onDelete) {
+    super(minecraft, bounds);
 
-    int topPos = top + 4;
     if (conditionDataSet != null) {
       for (ConditionDataEntry conditionDataEntry : conditionDataSet.getConditions()) {
         this.addEntry(
             new ConditionDataListEntry(
-                minecraft, conditionDataEntry, left, topPos, onEdit, onRemove));
-        topPos += entryHeight;
+                minecraft,
+                conditionDataEntry,
+                bounds.left(),
+                bounds.entryTop(this.getItemCount()),
+                onEdit,
+                onDelete));
       }
     }
   }
-
-  @Override
-  protected void renderSelection(
-      GuiGraphics guiGraphics, int unused1, int unused2, int unused3, int unused4, int unused5) {}
 }

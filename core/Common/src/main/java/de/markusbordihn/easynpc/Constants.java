@@ -61,8 +61,6 @@ public final class Constants {
       new ResourceLocation(Constants.MOD_ID, "textures/gui/dialog/scene_small_right.png");
   public static final ResourceLocation TEXTURE_INVENTORY =
       new ResourceLocation(MINECRAFT_PREFIX, "textures/gui/container/inventory.png");
-  public static final ResourceLocation TEXTURE_SPAWNER =
-      new ResourceLocation(Constants.MOD_ID, "textures/gui/spawner.png");
   public static final ResourceLocation TEXTURE_SPEECH_BUBBLE =
       new ResourceLocation(Constants.MOD_ID, "textures/gui/speech_bubble.png");
   public static final String TEXT_PREFIX = "text." + MOD_ID + ".";

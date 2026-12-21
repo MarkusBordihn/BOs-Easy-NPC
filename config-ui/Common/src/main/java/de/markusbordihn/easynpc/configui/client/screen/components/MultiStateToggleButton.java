@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.configui.client.screen.components;
 
 import de.markusbordihn.easynpc.client.screen.components.CustomButton;
 import de.markusbordihn.easynpc.configui.Constants;
+import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
@@ -45,7 +46,7 @@ public class MultiStateToggleButton extends CustomButton {
   private final int spriteY;
   private final int spriteWidth;
   private final int spriteHeight;
-  private final OnStateChange onStateChange;
+  private final BiConsumer<MultiStateToggleButton, Integer> onStateChange;
   private int currentStateIndex;
   private boolean renderBackground = true;
 
@@ -56,7 +57,7 @@ public class MultiStateToggleButton extends CustomButton {
       int height,
       ToggleState[] states,
       int initialStateIndex,
-      OnStateChange onStateChange) {
+      BiConsumer<MultiStateToggleButton, Integer> onStateChange) {
     this(
         left,
         top,
@@ -84,7 +85,7 @@ public class MultiStateToggleButton extends CustomButton {
       int spriteHeight,
       ToggleState[] states,
       int initialStateIndex,
-      OnStateChange onStateChange) {
+      BiConsumer<MultiStateToggleButton, Integer> onStateChange) {
     super(left, top, width, height, Component.empty(), button -> {});
 
     if (states.length < MIN_STATES || states.length > MAX_STATES) {
@@ -158,7 +159,7 @@ public class MultiStateToggleButton extends CustomButton {
     this.currentStateIndex = (this.currentStateIndex + 1) % this.states.length;
     this.updateTooltip();
     if (this.onStateChange != null) {
-      this.onStateChange.onStateChange(this, this.currentStateIndex);
+      this.onStateChange.accept(this, this.currentStateIndex);
     }
   }
 
@@ -200,11 +201,6 @@ public class MultiStateToggleButton extends CustomButton {
         && y >= this.getY()
         && x < (this.getX() + this.width)
         && y < (this.getY() + this.height);
-  }
-
-  @FunctionalInterface
-  public interface OnStateChange {
-    void onStateChange(MultiStateToggleButton button, int newStateIndex);
   }
 
   public record ToggleState(int spriteOffsetX, int spriteOffsetY, Component tooltip) {}

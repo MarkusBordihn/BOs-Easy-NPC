@@ -166,6 +166,13 @@ tasks.named('compileGameTestJava') {
   source(coreGameTestHelperSources)
 }
 
+// Loom 1.9 writes into an existing output jar, so classes deleted from the source would stay in it.
+tasks.named('remapJar') {
+  doFirst {
+    delete archiveFile
+  }
+}
+
 tasks.named('build') {
   finalizedBy tasks.named('publishToMavenLocal')
 }

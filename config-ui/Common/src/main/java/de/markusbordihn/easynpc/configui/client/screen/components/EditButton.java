@@ -19,63 +19,23 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
-import de.markusbordihn.easynpc.configui.Constants;
 import net.minecraft.client.gui.components.Button.OnPress;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
-public class EditButton extends SpriteButton {
+public class EditButton extends IconButton {
 
-  private static final int DEFAULT_HEIGHT = 16;
-  private static final int DEFAULT_WIDTH_SMALL = 16;
-  private static final int SPRITE_HEIGHT = 12;
-  private static final int SPRITE_OFFSET_X = 64;
-  private static final int SPRITE_OFFSET_Y = 79;
-  private static final int SPRITE_WIDTH = 12;
-  private static final int SPRITE_X = 2;
-  private static final int SPRITE_Y = 2;
-  private static final ResourceLocation TEXTURE = Constants.TEXTURE_CONFIGURATION;
+  private static final int SMALL_WIDTH = 16;
+  private static final Icon ICON = new Icon(2, 2, 64, 79);
 
   public EditButton(int left, int top, OnPress onPress) {
-    this(left, top, DEFAULT_WIDTH_SMALL, DEFAULT_HEIGHT, onPress);
-  }
-
-  public EditButton(
-      int left, int top, int width, int height, Component component, OnPress onPress) {
-    super(
-        left,
-        top,
-        width,
-        height,
-        component,
-        TEXTURE,
-        SPRITE_X,
-        SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
-        onPress);
-  }
-
-  public EditButton(int left, int top, int width, Component component, OnPress onPress) {
-    this(left, top, width, DEFAULT_HEIGHT, component, onPress);
+    this(left, top, SMALL_WIDTH, DEFAULT_HEIGHT, onPress);
   }
 
   public EditButton(int left, int top, int width, int height, OnPress onPress) {
-    super(
-        left,
-        top,
-        width,
-        height,
-        TEXTURE,
-        SPRITE_X,
-        SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
-        onPress);
+    super(left, top, width, height, "", ICON, onPress);
+  }
+
+  public EditButton(int left, int top, int width, Component label, OnPress onPress) {
+    super(left, top, width, DEFAULT_HEIGHT, label, ICON, onPress);
   }
 }

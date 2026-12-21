@@ -69,114 +69,59 @@ class PresetImportCommand extends Command {
     return Commands.literal(IMPORT_ARG)
         .then(
             Commands.literal(LOCAL_ARG).executes(context -> importLocalPreset(context.getSource())))
-        .then(
-            importBranch(
-                PresetType.CUSTOM,
-                CUSTOM_ARG,
-                PresetSuggestions::suggestCustom,
-                PresetImportCommand::importCustomPreset))
-        .then(
-            importBranch(
-                PresetType.DATA,
-                DATA_ARG,
-                PresetSuggestions::suggestData,
-                PresetImportCommand::importDataPreset))
-        .then(
-            importBranch(
-                PresetType.DEFAULT,
-                DEFAULT_ARG,
-                PresetSuggestions::suggestDefault,
-                PresetImportCommand::importDefaultPreset))
-        .then(
-            importBranch(
-                PresetType.WORLD,
-                WORLD_ARG,
-                PresetSuggestions::suggestWorld,
-                PresetImportCommand::importWorldPreset));
+        .then(importBranch(PresetType.CUSTOM, CUSTOM_ARG, PresetSuggestions::suggestCustom))
+        .then(importBranch(PresetType.DATA, DATA_ARG, PresetSuggestions::suggestData))
+        .then(importBranch(PresetType.DEFAULT, DEFAULT_ARG, PresetSuggestions::suggestDefault))
+        .then(importBranch(PresetType.WORLD, WORLD_ARG, PresetSuggestions::suggestWorld));
   }
 
   static ArgumentBuilder<CommandSourceStack, ?> registerNew() {
     return Commands.literal(IMPORT_NEW_ARG)
-        .then(
-            importNewBranch(
-                PresetType.CUSTOM,
-                CUSTOM_ARG,
-                PresetSuggestions::suggestCustom,
-                PresetImportCommand::importCustomPreset))
-        .then(
-            importNewBranch(
-                PresetType.DATA,
-                DATA_ARG,
-                PresetSuggestions::suggestData,
-                PresetImportCommand::importDataPreset))
-        .then(
-            importNewBranch(
-                PresetType.DEFAULT,
-                DEFAULT_ARG,
-                PresetSuggestions::suggestDefault,
-                PresetImportCommand::importDefaultPreset))
-        .then(
-            importNewBranch(
-                PresetType.WORLD,
-                WORLD_ARG,
-                PresetSuggestions::suggestWorld,
-                PresetImportCommand::importWorldPreset));
+        .then(importNewBranch(PresetType.CUSTOM, CUSTOM_ARG, PresetSuggestions::suggestCustom))
+        .then(importNewBranch(PresetType.DATA, DATA_ARG, PresetSuggestions::suggestData))
+        .then(importNewBranch(PresetType.DEFAULT, DEFAULT_ARG, PresetSuggestions::suggestDefault))
+        .then(importNewBranch(PresetType.WORLD, WORLD_ARG, PresetSuggestions::suggestWorld));
   }
 
   static ArgumentBuilder<CommandSourceStack, ?> registerWithOwner() {
     return Commands.literal(IMPORT_WITH_OWNER_ARG)
         .then(
-            importWithOwnerBranch(
-                CUSTOM_ARG,
-                PresetSuggestions::suggestCustom,
-                PresetImportCommand::importCustomPreset))
+            importWithOwnerBranch(PresetType.CUSTOM, CUSTOM_ARG, PresetSuggestions::suggestCustom))
+        .then(importWithOwnerBranch(PresetType.DATA, DATA_ARG, PresetSuggestions::suggestData))
         .then(
             importWithOwnerBranch(
-                DATA_ARG, PresetSuggestions::suggestData, PresetImportCommand::importDataPreset))
-        .then(
-            importWithOwnerBranch(
-                DEFAULT_ARG,
-                PresetSuggestions::suggestDefault,
-                PresetImportCommand::importDefaultPreset))
-        .then(
-            importWithOwnerBranch(
-                WORLD_ARG,
-                PresetSuggestions::suggestWorld,
-                PresetImportCommand::importWorldPreset));
+                PresetType.DEFAULT, DEFAULT_ARG, PresetSuggestions::suggestDefault))
+        .then(importWithOwnerBranch(PresetType.WORLD, WORLD_ARG, PresetSuggestions::suggestWorld));
   }
 
   private static ArgumentBuilder<CommandSourceStack, ?> importBranch(
       PresetType presetType,
       String presetLiteral,
-      SuggestionProvider<CommandSourceStack> suggestions,
-      PresetImporter presetImporter) {
+      SuggestionProvider<CommandSourceStack> suggestions) {
     return Commands.literal(presetLiteral)
         .then(matchingBranch(presetType, true))
         .then(
             Commands.argument(PRESET_ARG, ResourceLocationArgument.id())
                 .suggests(suggestions)
-                .executes(context ->
-                    presetImporter.importPreset(
-                        context.getSource(),
-                        ResourceLocationArgument.getId(context, PRESET_ARG),
-                        null,
-                        null,
-                        null))
+                .executes(
+                    context -> importPreset(context, presetType, presetLiteral, null, null, null))
                 .then(
                     Commands.argument(LOCATION_ARG, Vec3Argument.vec3())
                         .executes(context ->
-                            presetImporter.importPreset(
-                                context.getSource(),
-                                ResourceLocationArgument.getId(context, PRESET_ARG),
+                            importPreset(
+                                context,
+                                presetType,
+                                presetLiteral,
                                 getPosition(context),
                                 null,
                                 null))
                         .then(
                             Commands.argument(UUID_ARG, UuidArgument.uuid())
                                 .executes(context ->
-                                    presetImporter.importPreset(
-                                        context.getSource(),
-                                        ResourceLocationArgument.getId(context, PRESET_ARG),
+                                    importPreset(
+                                        context,
+                                        presetType,
+                                        presetLiteral,
                                         getPosition(context),
                                         UuidArgument.getUuid(context, UUID_ARG),
                                         null)))));
@@ -185,36 +130,32 @@ class PresetImportCommand extends Command {
   private static ArgumentBuilder<CommandSourceStack, ?> importNewBranch(
       PresetType presetType,
       String presetLiteral,
-      SuggestionProvider<CommandSourceStack> suggestions,
-      PresetImporter presetImporter) {
+      SuggestionProvider<CommandSourceStack> suggestions) {
     return Commands.literal(presetLiteral)
         .then(matchingBranch(presetType, false))
         .then(
             Commands.argument(PRESET_ARG, ResourceLocationArgument.id())
                 .suggests(suggestions)
                 .executes(context ->
-                    presetImporter.importPreset(
-                        context.getSource(),
-                        ResourceLocationArgument.getId(context, PRESET_ARG),
-                        null,
-                        UUID.randomUUID(),
-                        null))
+                    importPreset(
+                        context, presetType, presetLiteral, null, UUID.randomUUID(), null))
                 .then(
                     Commands.argument(LOCATION_ARG, Vec3Argument.vec3())
                         .executes(context ->
-                            presetImporter.importPreset(
-                                context.getSource(),
-                                ResourceLocationArgument.getId(context, PRESET_ARG),
+                            importPreset(
+                                context,
+                                presetType,
+                                presetLiteral,
                                 getPosition(context),
                                 UUID.randomUUID(),
                                 null))));
   }
 
   private static ArgumentBuilder<CommandSourceStack, ?> importWithOwnerBranch(
-      String presetType,
-      SuggestionProvider<CommandSourceStack> suggestions,
-      PresetImporter presetImporter) {
-    return Commands.literal(presetType)
+      PresetType presetType,
+      String presetLiteral,
+      SuggestionProvider<CommandSourceStack> suggestions) {
+    return Commands.literal(presetLiteral)
         .then(
             Commands.argument(PRESET_ARG, ResourceLocationArgument.id())
                 .suggests(suggestions)
@@ -223,9 +164,10 @@ class PresetImportCommand extends Command {
                         .then(
                             Commands.argument(LOCATION_ARG, Vec3Argument.vec3())
                                 .executes(context ->
-                                    presetImporter.importPreset(
-                                        context.getSource(),
-                                        ResourceLocationArgument.getId(context, PRESET_ARG),
+                                    importPreset(
+                                        context,
+                                        presetType,
+                                        presetLiteral,
                                         getPosition(context),
                                         UUID.randomUUID(),
                                         EntityArgument.getPlayer(context, PLAYER_ARG))))));
@@ -278,87 +220,21 @@ class PresetImportCommand extends Command {
     return coordinates.getPosition(context.getSource());
   }
 
-  private static int importCustomPreset(
-      CommandSourceStack context,
-      ResourceLocation preset,
-      Vec3 position,
-      UUID uuid,
-      ServerPlayer serverPlayer) {
-    if (preset == null) {
-      return Command.FAILURE;
-    }
-
-    if (!importPreset(context, PresetType.CUSTOM, preset, position, uuid, serverPlayer)) {
-      return sendFailureMessage(context, importedPresetFailedMessage(CUSTOM_ARG, preset));
-    }
-
-    return sendSuccessMessage(context, importedPresetMessage(CUSTOM_ARG, preset, position, uuid));
-  }
-
-  private static int importDataPreset(
-      CommandSourceStack context,
-      ResourceLocation preset,
-      Vec3 position,
-      UUID uuid,
-      ServerPlayer serverPlayer) {
-    if (preset == null) {
-      return Command.FAILURE;
-    }
-
-    if (!importPreset(context, PresetType.DATA, preset, position, uuid, serverPlayer)) {
-      return sendFailureMessage(context, importedPresetFailedMessage(DATA_ARG, preset));
-    }
-
-    return sendSuccessMessage(context, importedPresetMessage(DATA_ARG, preset, position, uuid));
-  }
-
-  private static int importDefaultPreset(
-      CommandSourceStack context,
-      ResourceLocation preset,
-      Vec3 position,
-      UUID uuid,
-      ServerPlayer serverPlayer) {
-    if (preset == null) {
-      return Command.FAILURE;
-    }
-
-    if (!importPreset(context, PresetType.DEFAULT, preset, position, uuid, serverPlayer)) {
-      return sendFailureMessage(context, importedPresetFailedMessage(DEFAULT_ARG, preset));
-    }
-
-    return sendSuccessMessage(context, importedPresetMessage(DEFAULT_ARG, preset, position, uuid));
-  }
-
   private static int importLocalPreset(CommandSourceStack context) {
     return sendFailureMessage(
         context, "Importing a local preset from the server is not supported!");
   }
 
-  private static int importWorldPreset(
-      CommandSourceStack context,
-      ResourceLocation preset,
-      Vec3 position,
-      UUID uuid,
-      ServerPlayer serverPlayer) {
-    if (preset == null) {
-      return Command.FAILURE;
-    }
-
-    if (!importPreset(context, PresetType.WORLD, preset, position, uuid, serverPlayer)) {
-      return sendFailureMessage(context, importedPresetFailedMessage(WORLD_ARG, preset));
-    }
-
-    return sendSuccessMessage(context, importedPresetMessage(WORLD_ARG, preset, position, uuid));
-  }
-
-  private static boolean importPreset(
-      CommandSourceStack context,
+  private static int importPreset(
+      CommandContext<CommandSourceStack> context,
       PresetType presetType,
-      ResourceLocation preset,
+      String presetLiteral,
       Vec3 position,
       UUID uuid,
       ServerPlayer requestedOwner) {
-    ActorSecurityContext actorSecurityContext = CommandSecurity.getActorContext(context);
+    CommandSourceStack source = context.getSource();
+    ResourceLocation preset = ResourceLocationArgument.getId(context, PRESET_ARG);
+    ActorSecurityContext actorSecurityContext = CommandSecurity.getActorContext(source);
     ServerPlayer owner = requestedOwner;
     if (owner == null && actorSecurityContext != null) {
       owner = actorSecurityContext.player();
@@ -366,36 +242,24 @@ class PresetImportCommand extends Command {
 
     PresetImportResult importResult =
         PresetHandler.importPresetWithReport(
-            context.getLevel(), presetType, preset, position, uuid, actorSecurityContext, owner);
+            source.getLevel(), presetType, preset, position, uuid, actorSecurityContext, owner);
     for (Component message : PresetFeedback.sanitizationWarnings(List.of(importResult))) {
-      context.sendSuccess(() -> message, false);
+      source.sendSuccess(() -> message, false);
     }
 
-    return importResult.success();
-  }
+    if (!importResult.success()) {
+      return sendFailureMessage(
+          source, "Unable to import " + presetLiteral + " preset " + preset + " !");
+    }
 
-  private static String importedPresetFailedMessage(String presetType, ResourceLocation preset) {
-    return "Unable to import " + presetType + " preset " + preset + " !";
-  }
-
-  private static String importedPresetMessage(
-      String presetType, ResourceLocation preset, Vec3 position, UUID uuid) {
-    return "Imported "
-        + presetType
-        + " preset "
-        + preset
-        + (position != null ? " at " + position : "")
-        + (uuid != null ? " with UUID " + uuid : "")
-        + " !";
-  }
-
-  @FunctionalInterface
-  private interface PresetImporter {
-    int importPreset(
-        CommandSourceStack context,
-        ResourceLocation preset,
-        Vec3 position,
-        UUID uuid,
-        ServerPlayer serverPlayer);
+    return sendSuccessMessage(
+        source,
+        "Imported "
+            + presetLiteral
+            + " preset "
+            + preset
+            + (position != null ? " at " + position : "")
+            + (uuid != null ? " with UUID " + uuid : "")
+            + " !");
   }
 }

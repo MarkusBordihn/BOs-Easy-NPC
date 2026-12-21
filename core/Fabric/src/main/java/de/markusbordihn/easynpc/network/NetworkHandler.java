@@ -98,8 +98,6 @@ public class NetworkHandler implements NetworkHandlerInterface {
               NetworkMessageRecord.guardedHandler(messageID, networkMessage::handleClient));
         })) {
       log.error("Failed to register client network message handler for {}", messageID);
-    } else {
-      this.logRegisterClientNetworkMessageHandler(messageID, networkMessageRecord);
     }
   }
 
@@ -123,8 +121,6 @@ public class NetworkHandler implements NetworkHandlerInterface {
                   messageID, () -> networkMessage.handleServer(serverPlayer)));
         })) {
       log.error("Failed to register server network message handler for {}", messageID);
-    } else {
-      this.logRegisterServerNetworkMessageHandler(messageID, networkMessageRecord);
     }
   }
 

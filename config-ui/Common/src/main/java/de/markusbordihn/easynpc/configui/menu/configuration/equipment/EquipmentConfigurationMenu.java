@@ -31,14 +31,12 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class EquipmentConfigurationMenu extends ConfigurationMenu {
 
   protected static final int ARMOR_CONTAINER_SIZE = 4;
   protected static final int HAND_CONTAINER_SIZE = 2;
-  protected static final int SLOT_SIZE = 18;
 
   protected final Container armorContainer;
   protected final Container handContainer;
@@ -126,29 +124,7 @@ public class EquipmentConfigurationMenu extends ConfigurationMenu {
               playerCompanionOffHandStartPositionY));
     }
 
-    int playerInventoryStartPositionY = 149;
-    int playerInventoryStartPositionX = 66;
-    for (int inventoryRow = 0; inventoryRow < 3; ++inventoryRow) {
-      for (int inventoryColumn = 0; inventoryColumn < 9; ++inventoryColumn) {
-        this.addSlot(
-            new Slot(
-                playerInventory,
-                inventoryColumn + inventoryRow * 9 + 9,
-                playerInventoryStartPositionX + inventoryColumn * SLOT_SIZE,
-                playerInventoryStartPositionY + inventoryRow * SLOT_SIZE));
-      }
-    }
-
-    int hotbarStartPositionY = 209;
-    int hotbarStartPositionX = 66;
-    for (int playerInventorySlot = 0; playerInventorySlot < 9; ++playerInventorySlot) {
-      this.addSlot(
-          new Slot(
-              playerInventory,
-              playerInventorySlot,
-              hotbarStartPositionX + playerInventorySlot * SLOT_SIZE,
-              hotbarStartPositionY));
-    }
+    this.addPlayerInventorySlots(playerInventory, 66, 149, 209);
   }
 
   public void loadHand() {

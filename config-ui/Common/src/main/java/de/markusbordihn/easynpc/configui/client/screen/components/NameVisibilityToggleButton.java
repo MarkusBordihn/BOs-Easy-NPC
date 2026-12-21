@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.configui.client.screen.components;
 
 import de.markusbordihn.easynpc.data.display.NameVisibilityType;
 import de.markusbordihn.easynpc.network.components.TextComponent;
+import java.util.function.BiConsumer;
 
 public class NameVisibilityToggleButton extends MultiStateToggleButton {
 
@@ -34,7 +35,10 @@ public class NameVisibilityToggleButton extends MultiStateToggleButton {
   private NameVisibilityType currentVisibilityType;
 
   public NameVisibilityToggleButton(
-      int left, int top, NameVisibilityType initialType, OnVisibilityChange onVisibilityChange) {
+      int left,
+      int top,
+      NameVisibilityType initialType,
+      BiConsumer<NameVisibilityToggleButton, NameVisibilityType> onVisibilityChange) {
     this(left, top, DEFAULT_WIDTH, DEFAULT_HEIGHT, initialType, onVisibilityChange);
   }
 
@@ -44,7 +48,7 @@ public class NameVisibilityToggleButton extends MultiStateToggleButton {
       int width,
       int height,
       NameVisibilityType initialType,
-      OnVisibilityChange onVisibilityChange) {
+      BiConsumer<NameVisibilityToggleButton, NameVisibilityType> onVisibilityChange) {
     super(
         left,
         top,
@@ -56,7 +60,7 @@ public class NameVisibilityToggleButton extends MultiStateToggleButton {
           NameVisibilityToggleButton nameButton = (NameVisibilityToggleButton) button;
           nameButton.currentVisibilityType = getTypeFromStateIndex(newStateIndex);
           if (onVisibilityChange != null) {
-            onVisibilityChange.onVisibilityChange(nameButton, nameButton.currentVisibilityType);
+            onVisibilityChange.accept(nameButton, nameButton.currentVisibilityType);
           }
         });
 
@@ -116,10 +120,5 @@ public class NameVisibilityToggleButton extends MultiStateToggleButton {
   public void setVisibilityType(NameVisibilityType type) {
     this.currentVisibilityType = type;
     this.setCurrentStateIndex(getStateIndexFromType(type));
-  }
-
-  @FunctionalInterface
-  public interface OnVisibilityChange {
-    void onVisibilityChange(NameVisibilityToggleButton button, NameVisibilityType newType);
   }
 }

@@ -22,7 +22,6 @@ package de.markusbordihn.easynpc.client.texture;
 import com.mojang.blaze3d.platform.NativeImage;
 import de.markusbordihn.easynpc.Constants;
 import de.markusbordihn.easynpc.config.RemoteTextureConfig;
-import de.markusbordihn.easynpc.data.skin.SkinModel;
 import de.markusbordihn.easynpc.data.texture.TextureFailureType;
 import de.markusbordihn.easynpc.validator.ImageValidator;
 import de.markusbordihn.easynpc.validator.PngFileValidator;
@@ -221,12 +220,9 @@ public class RemoteTextureLoader {
           exception.getMessage());
     }
 
-    if (textureModelKey.getSkinModel() == SkinModel.HUMANOID
-        || textureModelKey.getSkinModel() == SkinModel.HUMANOID_SLIM) {
-      nativeImage = TextureImageLoader.processPlayerSkin(nativeImage);
-    }
-
-    return TextureRegistrationHelper.registerTextureAsync(textureModelKey, nativeImage);
+    return TextureRegistrationHelper.registerTextureAsync(
+        textureModelKey,
+        TextureImageLoader.processSkinModelImage(textureModelKey.getSkinModel(), nativeImage));
   }
 
   private static HttpURLConnection openConnection(URL remoteImageURL) throws IOException {

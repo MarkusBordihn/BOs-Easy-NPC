@@ -41,14 +41,15 @@ class EditorScreenClientTest extends ClientTestBase {
   private static final String TEXT_FIELD_CLASS =
       "de.markusbordihn.easynpc.client.screen.components.TextField";
   private static final String NEW_FACTION_NAME = "clienttest";
-  private static final String NEW_ACTION_COMMAND = "say clienttest";
   private static final String BLOCK_ACTION_TYPE = "INTERACT_BLOCK";
+  private static final String OPEN_DIALOG_ACTION_TYPE = "OPEN_NAMED_DIALOG";
   private static final By FIRST_TEXT_FIELD = By.className(TEXT_FIELD_CLASS).withIndex(0);
   private static final int BUTTON_STATE_UPDATE_TICKS = 5;
   private static final By TYPE_SPIN_BUTTON =
       By.className("de.markusbordihn.easynpc.client.screen.components.SpinButton").withIndex(0);
   private static final String SELECT_BOX_CLASS =
       "de.markusbordihn.easynpc.configui.client.screen.components.SelectBox";
+  private static final By OWN_DIALOG_SELECT_BOX = By.className(SELECT_BOX_CLASS).withIndex(0);
   private static final By AVATAR_TYPE_SELECT_BOX = By.className(SELECT_BOX_CLASS).withIndex(0);
   private static final By AVATAR_SIDE_SELECT_BOX = By.className(SELECT_BOX_CLASS).withIndex(1);
   private static final By AVATAR_SOURCE_SELECT_BOX = By.className(SELECT_BOX_CLASS).withIndex(2);
@@ -63,6 +64,22 @@ class EditorScreenClientTest extends ClientTestBase {
   private static final By DIALOG_OPTIONS_SAVE_BUTTON =
       By.className("de.markusbordihn.easynpc.configui.client.screen.components.SaveButton")
           .withIndex(0);
+  private static final By LIST_HOME_BUTTON =
+      By.className("de.markusbordihn.easynpc.client.screen.components.TextButton").withIndex(0);
+  private static final By EDITOR_DELETE_BUTTON =
+      By.className("de.markusbordihn.easynpc.configui.client.screen.components.DeleteButton")
+          .withIndex(0);
+  private static final String CONFIRM_SCREEN_ID = "minecraft:confirm";
+  private static final String CONDITION_ENTRY_EDITOR_SCREEN_ID =
+      "de.markusbordihn.easynpc.configui.client.screen.editor.condition."
+          + "conditiondataentryeditorcontainerscreen";
+  private static final int LIST_REOPEN_TICKS = 20;
+  private static final int LIST_ROW_HEIGHT = 21;
+  private static final int FIRST_ROW_UP_BUTTON_Y_FROM_HOME_BUTTON = 48;
+  private static final int FIRST_ROW_EDIT_BUTTON_Y_FROM_HOME_BUTTON = 53;
+  private static final int MOVE_BUTTON_X_FROM_HOME_BUTTON = 245;
+  private static final int EDIT_BUTTON_X_FROM_HOME_BUTTON = 265;
+  private static final int DELETE_BUTTON_X_FROM_HOME_BUTTON = 285;
   private static final int SELECT_BOX_ENTRY_HEIGHT = 14;
   private static final int AVATAR_TYPE_ITEM_INDEX = 2;
   private static final int AVATAR_SIDE_RIGHT_INDEX = 1;
@@ -94,7 +111,7 @@ class EditorScreenClientTest extends ClientTestBase {
   }
 
   private static void typeIntoTextField(String text, By enabledButton) {
-    client.type(By.className(TEXT_FIELD_CLASS), text, true);
+    client.type(FIRST_TEXT_FIELD, text, true);
     client.await(Until.widgetEnabled(enabledButton));
   }
 
@@ -104,12 +121,21 @@ class EditorScreenClientTest extends ClientTestBase {
     openEditor(configurationButton("dialog.add"), "DialogEditorScreen");
   }
 
-  private static void openNewActionDataEntryEditor() {
-    openMainConfiguration(spawnTestNpc());
+  private static void openNewActionDataEntryEditor(UUID testNpc) {
+    openMainConfiguration(testNpc);
     openSubPage("actions", "basic", "BasicActionConfigurationScreen");
     openEditor(
         By.translationKey("text.easy_npc.config.add_action", 0),
         "ActionDataEntryEditorContainerScreen");
+  }
+
+  private static void selectActionType(String actionType) {
+    Set<String> visitedTypes = new HashSet<>();
+    while (!actionType.equals(selectedType())) {
+      assertTrue(visitedTypes.add(selectedType()), actionType + " cannot be selected");
+      client.click(TYPE_SPIN_BUTTON);
+      client.await(Until.settled(10));
+    }
   }
 
   private static void openConditionDataEditorOfNewDialog() {
@@ -138,6 +164,20 @@ class EditorScreenClientTest extends ClientTestBase {
     client.await(Until.settled(5));
   }
 
+  private static void clickListButton(int xFromHomeButton, int firstRowYFromHomeButton, int row) {
+    JsonValue homeButtonBounds = client.widget(LIST_HOME_BUTTON).get("bounds");
+    client
+        .input()
+        .mouseButton(
+            Parameters.of()
+                .with("x", homeButtonBounds.number("x") + xFromHomeButton)
+                .with(
+                    "y",
+                    homeButtonBounds.number("y")
+                        + firstRowYFromHomeButton
+                        + row * LIST_ROW_HEIGHT));
+  }
+
   private static void openFactionsEditor() {
     openMainConfiguration(spawnTestNpc());
     openSubPage("attributes", "misc", "MiscAttributeConfigurationScreen");
@@ -145,17 +185,10 @@ class EditorScreenClientTest extends ClientTestBase {
   }
 
   @Test
-  @DisplayName("Dialog editor renders for a new dialog")
-  void dialogEditorRenders() {
-    openNewDialogEditor();
-
-    client.saveScreenshot("dialog_editor");
-  }
-
-  @Test
-  @DisplayName("Dialog text editor renders")
+  @DisplayName("Dialog editor and dialog text editor render for a new dialog")
   void dialogTextEditorRenders() {
     openNewDialogEditor();
+    client.saveScreenshot("dialog_editor");
 
     openEditor(configurationButton("dialog.edit_text"), "DialogTextEditorScreen");
 
@@ -163,23 +196,14 @@ class EditorScreenClientTest extends ClientTestBase {
   }
 
   @Test
-  @DisplayName("Dialog options editor renders")
-  void dialogOptionsEditorRenders() {
-    openNewDialogEditor();
-
-    openEditor(configurationButton("dialog.edit_options"), "DialogOptionsEditorScreen");
-
-    client.saveScreenshot("dialog_options_editor");
-  }
-
-  @Test
-  @DisplayName("Avatar source field shows only for item and image avatars")
-  void avatarSourceFieldShowsOnlyForItemAndImageAvatars() {
+  @DisplayName("Dialog avatar fields follow the avatar type and visibility")
+  void dialogAvatarFieldsFollowTypeAndVisibility() {
     openNewDialogEditor();
     openEditor(configurationButton("dialog.edit_options"), "DialogOptionsEditorScreen");
     assertTrue(
         client.findWidget(AVATAR_SOURCE_SELECT_BOX).isEmpty(),
         "The source field is shown for the NPC model avatar");
+    client.saveScreenshot("dialog_options_editor");
 
     selectEntry(AVATAR_TYPE_SELECT_BOX, AVATAR_TYPE_ITEM_INDEX);
 
@@ -187,13 +211,6 @@ class EditorScreenClientTest extends ClientTestBase {
     assertTrue(
         isEnabledWidget(AVATAR_SOURCE_SELECT_BOX),
         "The source field is not shown for an item avatar");
-  }
-
-  @Test
-  @DisplayName("Hiding the dialog avatar disables its type and side fields with their icons")
-  void hiddenDialogAvatarDisablesTypeAndSideFields() {
-    openNewDialogEditor();
-    openEditor(configurationButton("dialog.edit_options"), "DialogOptionsEditorScreen");
     assertTrue(
         AVATAR_TYPE_AND_SIDE_FIELDS.stream().allMatch(ClientTestBase::isEnabledWidget),
         "Avatar type and side fields are not enabled while the avatar is shown");
@@ -252,17 +269,10 @@ class EditorScreenClientTest extends ClientTestBase {
   }
 
   @Test
-  @DisplayName("Condition editor renders for a dialog")
-  void conditionDataEditorRenders() {
-    openConditionDataEditorOfNewDialog();
-
-    client.saveScreenshot("condition_data_editor");
-  }
-
-  @Test
   @DisplayName("Condition entry editor renders every selectable condition type")
   void conditionDataEntryEditorRenders() {
     openConditionDataEditorOfNewDialog();
+    client.saveScreenshot("condition_data_editor");
 
     openEditor(configurationButton("condition.add"), "ConditionDataEntryEditorContainerScreen");
 
@@ -272,7 +282,7 @@ class EditorScreenClientTest extends ClientTestBase {
   @Test
   @DisplayName("Action entry editor renders every selectable action type")
   void actionDataEntryEditorRenders() {
-    openNewActionDataEntryEditor();
+    openNewActionDataEntryEditor(spawnTestNpc());
 
     saveScreenshotOfEveryType("action_data_entry_editor");
   }
@@ -280,13 +290,8 @@ class EditorScreenClientTest extends ClientTestBase {
   @Test
   @DisplayName("Block action accepts a negative coordinate and cannot be saved without one")
   void blockActionNeedsEveryCoordinate() {
-    openNewActionDataEntryEditor();
-    Set<String> visitedTypes = new HashSet<>();
-    while (!BLOCK_ACTION_TYPE.equals(selectedType())) {
-      assertTrue(visitedTypes.add(selectedType()), "The block action type cannot be selected");
-      client.click(TYPE_SPIN_BUTTON);
-      client.await(Until.settled(10));
-    }
+    openNewActionDataEntryEditor(spawnTestNpc());
+    selectActionType(BLOCK_ACTION_TYPE);
 
     client.type(FIRST_TEXT_FIELD, "-5", true);
     client.await(Until.ticksElapsed(BUTTON_STATE_UPDATE_TICKS));
@@ -301,55 +306,99 @@ class EditorScreenClientTest extends ClientTestBase {
   }
 
   @Test
-  @DisplayName("Action editor renders after saving an action")
-  void actionDataEditorRenders() {
-    openNewActionDataEntryEditor();
-    typeIntoTextField(NEW_ACTION_COMMAND, configurationButton("save"));
+  @DisplayName("Open dialog action lists the own dialogs and saves the selected one")
+  void openDialogActionSavesSelectedOwnDialog() {
+    UUID testNpc = spawnTestNpc();
+    openMainConfiguration(testNpc);
+    openSubPage("dialog", "advanced", "AdvancedDialogConfigurationScreen");
+    openEditor(configurationButton("dialog.add"), "DialogEditorScreen");
+    client.closeScreen();
+    client.await(Until.noScreen());
 
+    openNewActionDataEntryEditor(testNpc);
+    selectActionType(OPEN_DIALOG_ACTION_TYPE);
+    client.await(Until.ticksElapsed(BUTTON_STATE_UPDATE_TICKS));
+    assertFalse(
+        isEnabledWidget(configurationButton("save")), "The action can be saved without a dialog");
+
+    JsonValue ownDialogBounds = client.widget(OWN_DIALOG_SELECT_BOX).get("bounds");
+    client.click(OWN_DIALOG_SELECT_BOX);
+    client.await(Until.settled(5));
+    client.saveScreenshot("action_open_dialog_list");
+    clickDropdownEntry(ownDialogBounds, 0, 0);
+    client.await(Until.widgetEnabled(configurationButton("save")));
+    client.saveScreenshot("action_open_dialog_selected");
     openEditor(configurationButton("save"), "ActionDataEditorContainerScreen");
 
-    client.saveScreenshot("action_data_editor");
+    runCommandAndAwaitFeedback(
+        "data get entity " + testNpc + " ActionData.ActionEventSet", "Cmd: \"default\"");
   }
 
   @Test
-  @DisplayName("Projectile settings render from the combat attributes")
-  void projectileAttributeConfigurationRenders() {
-    openMainConfiguration(spawnTestNpc());
-    openSubPage("attributes", "combat", "CombatAttributeConfigurationScreen");
+  @DisplayName("Action list shows, reorders and deletes several actions")
+  void actionListReordersAndDeletesActions() {
+    UUID testNpc = spawnTestNpc();
+    openNewActionDataEntryEditor(testNpc);
+    typeIntoTextField("say first", configurationButton("save"));
+    openEditor(configurationButton("save"), "ActionDataEditorContainerScreen");
+    for (String command : List.of("say second", "say third")) {
+      openEditor(configurationButton("action.add"), "ActionDataEntryEditorContainerScreen");
+      typeIntoTextField(command, configurationButton("save"));
+      openEditor(configurationButton("save"), "ActionDataEditorContainerScreen");
+    }
+    client.saveScreenshot("action_list_first_second_third");
 
+    clickListButton(MOVE_BUTTON_X_FROM_HOME_BUTTON, FIRST_ROW_UP_BUTTON_Y_FROM_HOME_BUTTON, 2);
+    client.await(Until.ticksElapsed(LIST_REOPEN_TICKS));
+    client.saveScreenshot("action_list_first_third_second");
+
+    clickListButton(DELETE_BUTTON_X_FROM_HOME_BUTTON, FIRST_ROW_EDIT_BUTTON_Y_FROM_HOME_BUTTON, 0);
+    client.await(Until.screen(CONFIRM_SCREEN_ID));
     openEditor(
-        configurationButton("projectile_settings"), "ProjectileAttributeConfigurationScreen");
+        configurationButton("removeActionDataEntry.deleteButton"),
+        "ActionDataEditorContainerScreen");
+    client.saveScreenshot("action_list_third_second");
 
-    client.saveScreenshot("projectile_attribute_configuration");
+    String savedActions =
+        "data get entity " + testNpc + " ActionData.ActionEventSet.ON_INTERACTION";
+    runCommandAndAwaitFeedback(savedActions + "[0].Cmd", "say third");
+    runCommandAndAwaitFeedback(savedActions + "[1].Cmd", "say second");
+  }
 
-    client.click(configurationButton("projectile_page.effects"));
+  @Test
+  @DisplayName("Condition list shows several conditions and the editor deletes the edited one")
+  void conditionEditorDeletesEditedCondition() {
+    UUID testNpc = spawnTestNpc();
+    openMainConfiguration(testNpc);
+    openSubPage("dialog", "advanced", "AdvancedDialogConfigurationScreen");
+    openEditor(configurationButton("dialog.add"), "DialogEditorScreen");
+    openEditor(configurationButton("add_condition"), "ConditionDataEditorContainerScreen");
+    for (String objective : List.of("first", "second", "third")) {
+      openEditor(configurationButton("condition.add"), "ConditionDataEntryEditorContainerScreen");
+      typeIntoTextField(objective, configurationButton("add"));
+      openEditor(configurationButton("add"), "ConditionDataEditorContainerScreen");
+    }
+    client.saveScreenshot("condition_list_first_second_third");
+
+    clickListButton(EDIT_BUTTON_X_FROM_HOME_BUTTON, FIRST_ROW_EDIT_BUTTON_Y_FROM_HOME_BUTTON, 0);
+    client.await(Until.screen(CONDITION_ENTRY_EDITOR_SCREEN_ID));
     client.await(Until.settled(10));
-    client.saveScreenshot("projectile_attribute_configuration-effects");
+    client.saveScreenshot("condition_entry_editor_first");
+    assertEquals(CONFIRM_SCREEN_ID, clickAndAwaitScreenChange(EDITOR_DELETE_BUTTON));
+    openEditor(
+        configurationButton("removeConditionDataEntry.deleteButton"),
+        "ConditionDataEditorContainerScreen");
+    client.saveScreenshot("condition_list_second_third");
+
+    runCommandAndAwaitFeedback(
+        "data get entity " + testNpc + " DialogData.DialogDataSet[].Conditions[0].Name", "second");
   }
 
   @Test
-  @DisplayName("Boss bar settings render from the display attributes")
-  void bossBarAttributeConfigurationRenders() {
-    openMainConfiguration(spawnTestNpc());
-    openSubPage("attributes", "display", "DisplayAttributeConfigurationScreen");
-
-    openEditor(configurationButton("boss_bar_settings"), "BossBarAttributeConfigurationScreen");
-
-    client.saveScreenshot("boss_bar_attribute_configuration");
-  }
-
-  @Test
-  @DisplayName("Factions editor renders")
-  void factionsEditorRenders() {
-    openFactionsEditor();
-
-    client.saveScreenshot("factions_editor");
-  }
-
-  @Test
-  @DisplayName("Faction editor renders for a new faction")
+  @DisplayName("Factions editor and faction editor render for a new faction")
   void factionEditorRenders() {
     openFactionsEditor();
+    client.saveScreenshot("factions_editor");
     typeIntoTextField(NEW_FACTION_NAME, configurationButton("add_faction"));
 
     openEditor(configurationButton("add_faction"), "FactionEditorScreen");

@@ -8,6 +8,23 @@ the [GitHub History][history] instead.
 Note: Please always back up your world / NPCs before updating to a new version!
 Check the [upgrade guide][upgrade_guide] for more information.
 
+### 7.24.0
+
+- Fixed #819 by giving the fairy two legs.
+  The menus cannot pose the legs yet; this follows in the next updates.
+- Fixed #877 by adding a list of the NPC's own dialogs to the "Open Dialog" action.
+  Dialogs of other NPCs are not listed yet and still need their name and UUID.
+- Fixed "Delete" in the condition editor not removing the condition.
+- Fixed the interval action screen not showing already saved actions.
+- Fixed the "Wandering Companion" preset never greeting its owner.
+- Changed the fairy to slim player proportions with longer legs that reach the ground.
+- Changed fairy skins to the slim player skin layout (128x64) with the wings on the right.
+  Old 128x128 fairy skins are converted when loaded.
+- Removed the `ON_OWNER_LOGIN` event, which never ran. Use a distance action with owner condition.
+- Added an autumn fairy, a frost orc and a slim blacksmith skin.
+- Improved the fairy skins with see-through wings and more shading.
+- Improved the file size of the mod, which is about 10 % smaller now.
+
 ### 7.23.0
 
 - Fixed humanoid NPCs not showing the vanilla "Crouching" and "Swimming" poses.

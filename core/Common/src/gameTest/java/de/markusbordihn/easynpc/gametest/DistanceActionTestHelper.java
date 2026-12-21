@@ -25,9 +25,15 @@ import de.markusbordihn.easynpc.data.action.ActionDataType;
 import de.markusbordihn.easynpc.data.action.ActionEventSet;
 import de.markusbordihn.easynpc.data.action.ActionEventType;
 import de.markusbordihn.easynpc.data.action.ActionManager;
+import de.markusbordihn.easynpc.data.condition.ConditionDataEntry;
+import de.markusbordihn.easynpc.data.condition.ConditionDataSet;
+import de.markusbordihn.easynpc.data.condition.ConditionType;
+import de.markusbordihn.easynpc.data.condition.RelationshipType;
 import de.markusbordihn.easynpc.data.state.StateIdentifier;
+import de.markusbordihn.easynpc.entity.LivingEntityEvents;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.StateDataCapable;
+import java.util.Set;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -134,6 +140,43 @@ public class DistanceActionTestHelper {
         helper,
         "Only the returning player must trigger the touch action again",
         3,
+        easyNPC.getEasyNPCStateData().getStateNumber(TOUCH_STATE));
+  }
+
+  public static void assertOwnerIsGreetedAgainAfterLogin(
+      GameTestHelper helper, EntityType<?> entityType) {
+    EasyNPC<?> easyNPC = GameTestHelpers.mockEasyNPC(helper, entityType, NPC_POSITION);
+    ServerPlayer owner = GameTestHelpers.mockServerPlayer(helper, TOUCH_POSITION, "owner");
+    GameTestHelpers.mockServerPlayer(helper, TOUCH_POSITION, "stranger");
+    easyNPC.getEasyNPCOwnerData().setNPCOwner(owner);
+
+    ActionDataSet ownerGreeting = new ActionDataSet();
+    ownerGreeting.add(
+        new ActionDataEntry(ActionDataType.NPC_STATE, "increase gametest_distance_touch 1")
+            .withConditionDataSet(
+                new ConditionDataSet(
+                    Set.of(
+                        new ConditionDataEntry(ConditionType.RELATIONSHIP)
+                            .withSubType(RelationshipType.OWNER)))));
+    ActionEventSet actionEventSet = new ActionEventSet();
+    actionEventSet.setActionEvent(ActionEventType.ON_DISTANCE_TOUCH, ownerGreeting);
+    easyNPC.getEasyNPCActionEventData().setActionEventSet(actionEventSet);
+
+    easyNPC.getEasyNPCActionHandler().checkDistanceActions();
+
+    GameTestHelpers.assertEquals(
+        helper,
+        "Only the owner must be greeted, not the stranger",
+        1,
+        easyNPC.getEasyNPCStateData().getStateNumber(TOUCH_STATE));
+
+    LivingEntityEvents.handleLivingEntityLeaveEvent(owner);
+    easyNPC.getEasyNPCActionHandler().checkDistanceActions();
+
+    GameTestHelpers.assertEquals(
+        helper,
+        "The owner must be greeted again after logging out and in",
+        2,
         easyNPC.getEasyNPCStateData().getStateNumber(TOUCH_STATE));
   }
 

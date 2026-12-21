@@ -19,21 +19,12 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
-import de.markusbordihn.easynpc.configui.Constants;
 import net.minecraft.client.gui.components.Button.OnPress;
-import net.minecraft.resources.ResourceLocation;
 
-public class ReloadButton extends SpriteButton {
+public class ReloadButton extends IconButton {
 
-  private static final int DEFAULT_HEIGHT = 18;
-  private static final int SPRITE_HEIGHT = 12;
-  private static final int SPRITE_OFFSET_X = 92;
-  private static final int SPRITE_OFFSET_Y = 4;
-  private static final int SPRITE_WIDTH = 12;
-  private static final int SPRITE_X = 5;
-  private static final int SPRITE_Y = 3;
-  private static final ResourceLocation TEXTURE = Constants.TEXTURE_CONFIGURATION;
+  private static final Icon ICON = new Icon(5, 3, 92, 4);
+  private static final Icon SMALL_BUTTON_ICON = new Icon(5, 2, 92, 4);
 
   public ReloadButton(int left, int top, int width, int height, String label, OnPress onPress) {
     super(
@@ -42,13 +33,7 @@ public class ReloadButton extends SpriteButton {
         width,
         height,
         label,
-        TEXTURE,
-        SPRITE_X,
-        height <= 16 ? 2 : SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
+        height <= DEFAULT_HEIGHT ? SMALL_BUTTON_ICON : ICON,
         onPress);
   }
 }

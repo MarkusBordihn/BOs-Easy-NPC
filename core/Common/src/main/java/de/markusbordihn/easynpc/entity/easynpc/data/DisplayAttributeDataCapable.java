@@ -110,7 +110,7 @@ public interface DisplayAttributeDataCapable<E extends Mob> extends EasyNPC<E> {
     try {
       return Enum.valueOf(enumClass, enumValue);
     } catch (IllegalArgumentException e) {
-      log.error("Failed to get enum value {} for class {}: {}", enumValue, enumClass, e);
+      log.error("Failed to get enum value {} for class {}", enumValue, enumClass, e);
     }
     return null;
   }

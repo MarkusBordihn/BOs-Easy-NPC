@@ -63,8 +63,7 @@ public class RemoteImageValidator {
       log.warn("Unable to get any valid image from URL {}: {}", remoteUrl, exception.getMessage());
       return false;
     } catch (Exception exception) {
-      log.error(
-          "Unexpected error loading image from URL {}: {}", remoteUrl, exception.getMessage());
+      log.error("Unexpected error loading image from URL {}", remoteUrl, exception);
       return false;
     }
 

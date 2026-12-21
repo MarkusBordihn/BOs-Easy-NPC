@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.configui.menu.editor;
 
 import de.markusbordihn.easynpc.configui.data.editor.EditorType;
 import de.markusbordihn.easynpc.configui.data.screen.AdditionalScreenData;
+import de.markusbordihn.easynpc.configui.menu.DescribedMenuProvider;
 import de.markusbordihn.easynpc.data.screen.ScreenData;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.network.components.TextComponent;
@@ -30,9 +31,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 
 public class EditorMenuHandler {
@@ -44,32 +42,18 @@ public class EditorMenuHandler {
       final EasyNPC<?> easyNPC,
       final MenuType<? extends EditorMenu> menuType,
       ScreenData screenData) {
-    final Component displayName = getEditorTitle(editorType, easyNPC);
-
-    return new MenuProvider() {
-      @Override
-      public AbstractContainerMenu createMenu(
-          int containerId, Inventory playerInventory, Player player) {
-        return new EditorMenu(menuType, containerId, playerInventory, screenData.encode());
-      }
-
-      @Override
-      public Component getDisplayName() {
-        return displayName;
-      }
-
-      @Override
-      public String toString() {
-        return "EditorMenuHandler{"
-            + "editorType="
-            + editorType
-            + ", easyNPC="
-            + easyNPC
-            + ", screenData="
-            + screenData
-            + '}';
-      }
-    };
+    return new DescribedMenuProvider(
+        getEditorTitle(editorType, easyNPC),
+        (containerId, playerInventory, player) ->
+            new EditorMenu(menuType, containerId, playerInventory, screenData.encode()),
+        () ->
+            "EditorMenuHandler{editorType="
+                + editorType
+                + ", easyNPC="
+                + easyNPC
+                + ", screenData="
+                + screenData
+                + '}');
   }
 
   public static ScreenData getScreenData(

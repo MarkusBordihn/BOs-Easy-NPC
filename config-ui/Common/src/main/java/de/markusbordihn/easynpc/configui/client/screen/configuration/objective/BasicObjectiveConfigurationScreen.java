@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.configuration.objective;
 
-import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.data.objective.ObjectiveType;
 import net.minecraft.network.chat.Component;
@@ -27,16 +26,6 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class BasicObjectiveConfigurationScreen<T extends ConfigurationMenu>
     extends ObjectiveConfigurationScreen<T> {
-  protected Checkbox moveBackToHomeCheckbox;
-  protected Checkbox strollRandomAroundCheckbox;
-  protected Checkbox waterAvoidingRandomStrollCheckbox;
-  protected Checkbox moveBackToVillageCheckbox;
-  protected Checkbox moveThroughVillageCheckbox;
-  protected Checkbox randomStrollInVillageCheckbox;
-  protected Checkbox randomStrollAroundHomeCheckbox;
-  protected Checkbox randomSwimmingCheckbox;
-  protected Checkbox panicCheckbox;
-  protected Checkbox avoidSunCheckbox;
 
   public BasicObjectiveConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
@@ -48,80 +37,33 @@ public class BasicObjectiveConfigurationScreen<T extends ConfigurationMenu>
 
     this.basicObjectiveButton.active = false;
 
-    int objectiveEntriesTop = this.contentTopPos + 5;
-    int objectiveEntriesFirstColumn = this.contentLeftPos + 5;
-    int objectiveEntriesSecondColumn = this.contentLeftPos + 145;
+    int firstColumn = this.contentLeftPos + 5;
+    int secondColumn = this.contentLeftPos + 145;
 
-    this.strollRandomAroundCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn,
-                objectiveEntriesTop,
-                ObjectiveType.RANDOM_STROLL,
-                0.8D));
+    int rowTop = this.contentTopPos + 5;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.RANDOM_STROLL, 0.8D);
 
-    objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.waterAvoidingRandomStrollCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn,
-                objectiveEntriesTop,
-                ObjectiveType.WATER_AVOIDING_RANDOM_STROLL));
+    rowTop += SPACE_BETWEEN_ENTRIES;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.WATER_AVOIDING_RANDOM_STROLL);
 
-    objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.moveThroughVillageCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn,
-                objectiveEntriesTop,
-                ObjectiveType.MOVE_THROUGH_VILLAGE));
+    rowTop += SPACE_BETWEEN_ENTRIES;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.MOVE_THROUGH_VILLAGE);
 
-    objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.moveBackToVillageCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn,
-                objectiveEntriesTop,
-                ObjectiveType.MOVE_BACK_TO_VILLAGE));
+    rowTop += SPACE_BETWEEN_ENTRIES;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.MOVE_BACK_TO_VILLAGE);
+    this.addObjectiveCheckbox(secondColumn, rowTop, ObjectiveType.MOVE_BACK_TO_HOME);
 
-    this.moveBackToHomeCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesSecondColumn,
-                objectiveEntriesTop,
-                ObjectiveType.MOVE_BACK_TO_HOME));
+    rowTop += SPACE_BETWEEN_ENTRIES;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.RANDOM_STROLL_IN_VILLAGE);
+    this.addObjectiveCheckbox(secondColumn, rowTop, ObjectiveType.RANDOM_STROLL_AROUND_HOME);
 
-    objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.randomStrollInVillageCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn,
-                objectiveEntriesTop,
-                ObjectiveType.RANDOM_STROLL_IN_VILLAGE));
+    rowTop += SPACE_BETWEEN_ENTRIES;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.RANDOM_SWIMMING);
 
-    this.randomStrollAroundHomeCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesSecondColumn,
-                objectiveEntriesTop,
-                ObjectiveType.RANDOM_STROLL_AROUND_HOME));
+    rowTop += SPACE_BETWEEN_ENTRIES;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.PANIC, 1.0D);
 
-    objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.randomSwimmingCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn, objectiveEntriesTop, ObjectiveType.RANDOM_SWIMMING));
-
-    objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.panicCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn, objectiveEntriesTop, ObjectiveType.PANIC, 1.0D));
-
-    objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.avoidSunCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn, objectiveEntriesTop, ObjectiveType.AVOID_SUN, 0.8D));
+    rowTop += SPACE_BETWEEN_ENTRIES;
+    this.addObjectiveCheckbox(firstColumn, rowTop, ObjectiveType.AVOID_SUN, 0.8D);
   }
 }

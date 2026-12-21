@@ -27,13 +27,8 @@ import de.markusbordihn.easynpc.data.action.ActionEventSet;
 import de.markusbordihn.easynpc.data.action.ActionEventType;
 import de.markusbordihn.easynpc.data.attack.ProjectileData;
 import de.markusbordihn.easynpc.data.attribute.BaseAttributes;
-import de.markusbordihn.easynpc.data.condition.ConditionDataEntry;
-import de.markusbordihn.easynpc.data.condition.ConditionType;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
-import de.markusbordihn.easynpc.data.dialog.DialogButtonEntry;
-import de.markusbordihn.easynpc.data.dialog.DialogDataEntry;
 import de.markusbordihn.easynpc.data.dialog.DialogDataSet;
-import de.markusbordihn.easynpc.data.dialog.DialogTextData;
 import de.markusbordihn.easynpc.data.faction.FactionDataEntry;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataSet;
 import de.markusbordihn.easynpc.data.saveddata.FactionData;
@@ -45,7 +40,6 @@ import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.data.SoundDataCapable;
 import de.markusbordihn.easynpc.io.ServerSkinIndex;
 import de.markusbordihn.easynpc.io.ServerSkinIndex.ServerSkin;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -54,7 +48,6 @@ import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.server.level.ServerPlayer;
 
 public class AdditionalScreenData implements AdditionalScreenDataInterface {
 
@@ -319,14 +312,6 @@ public class AdditionalScreenData implements AdditionalScreenDataInterface {
     return compoundTag != null && compoundTag.contains(OBJECTIVE_DATA_TAG);
   }
 
-  public static void addScoreboardData(CompoundTag compoundTag, ScoreboardData scoreboardData) {
-    if (compoundTag == null || scoreboardData == null) {
-      return;
-    }
-
-    compoundTag.put(SCOREBOARD_DATA_TAG, scoreboardData.createTag());
-  }
-
   public static ScoreboardData getScoreboardData(CompoundTag compoundTag) {
     if (!hasScoreboardData(compoundTag)) {
       return new ScoreboardData();
@@ -438,57 +423,6 @@ public class AdditionalScreenData implements AdditionalScreenDataInterface {
       builder.append(type.name());
     }
     compoundTag.putString(BLOCKED_ACTION_TYPES_TAG, builder.toString());
-  }
-
-  public static void addDialogDataSet(
-      CompoundTag compoundTag, EasyNPC<?> easyNPC, ServerPlayer serverPlayer) {
-    if (compoundTag == null || easyNPC == null || easyNPC.getEasyNPCDialogData() == null) {
-      return;
-    }
-
-    DialogDataSet dialogDataSet = easyNPC.getEasyNPCDialogData().getDialogDataSet();
-    compoundTag.put(DIALOG_DATA_TAG, dialogDataSet.createTag());
-    if (serverPlayer != null) {
-      Set<String> objectiveNames = extractObjectiveNamesFromDialogDataSet(dialogDataSet);
-      if (!objectiveNames.isEmpty()) {
-        ScoreboardData scoreboardData = new ScoreboardData(serverPlayer, objectiveNames);
-        addScoreboardData(compoundTag, scoreboardData);
-      }
-    }
-  }
-
-  private static Set<String> extractObjectiveNamesFromDialogDataSet(DialogDataSet dialogDataSet) {
-    Set<String> objectiveNames = new HashSet<>();
-    if (dialogDataSet == null || !dialogDataSet.hasDialog()) {
-      return objectiveNames;
-    }
-
-    for (DialogDataEntry dialogEntry : dialogDataSet.getDialogsByLabel()) {
-      if (dialogEntry == null) {
-        continue;
-      }
-      if (dialogEntry.getDialogTexts() != null) {
-        for (DialogTextData dialogTextData : dialogEntry.getDialogTexts()) {
-          if (dialogTextData != null && dialogTextData.text() != null) {
-            objectiveNames.addAll(ScoreboardData.parseScoreMacros(dialogTextData.text()));
-          }
-        }
-      }
-      for (DialogButtonEntry buttonEntry : dialogEntry.getDialogButtons()) {
-        if (buttonEntry == null || !buttonEntry.hasConditions()) {
-          continue;
-        }
-        for (ConditionDataEntry condition : buttonEntry.conditions()) {
-          if (condition != null
-              && condition.conditionType() == ConditionType.SCOREBOARD
-              && condition.hasName()) {
-            objectiveNames.add(condition.name());
-          }
-        }
-      }
-    }
-
-    return objectiveNames;
   }
 
   public ActionEventType getActionEventType() {

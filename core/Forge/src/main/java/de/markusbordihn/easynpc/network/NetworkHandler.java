@@ -98,10 +98,8 @@ public class NetworkHandler implements NetworkHandlerInterface {
       final ResourceLocation messageID,
       final Class<M> networkMessage,
       final Function<FriendlyByteBuf, M> creator) {
-    int registrationID = this.id++;
-    this.logRegisterClientNetworkMessageHandler(messageID, networkMessage, registrationID);
     this.channel.registerMessage(
-        registrationID,
+        this.id++,
         networkMessage,
         M::write,
         NetworkMessageRecord.guardedDecoder(messageID, creator),
@@ -121,10 +119,8 @@ public class NetworkHandler implements NetworkHandlerInterface {
       final ResourceLocation messageID,
       final Class<M> networkMessage,
       final Function<FriendlyByteBuf, M> creator) {
-    int registrationID = this.id++;
-    this.logRegisterServerNetworkMessageHandler(messageID, networkMessage, registrationID);
     this.channel.registerMessage(
-        registrationID,
+        this.id++,
         networkMessage,
         M::write,
         NetworkMessageRecord.guardedDecoder(messageID, creator),

@@ -50,4 +50,10 @@ public class DistanceActionTest {
     DistanceActionTestHelper.assertDistanceActionsTriggerAgainWhileOthersStay(helper, humanoid());
     helper.succeed();
   }
+
+  @GameTest(template = "gametest.3x3x3")
+  public void testOwnerIsGreetedAgainAfterLogin(GameTestHelper helper) {
+    DistanceActionTestHelper.assertOwnerIsGreetedAgainAfterLogin(helper, humanoid());
+    helper.succeed();
+  }
 }

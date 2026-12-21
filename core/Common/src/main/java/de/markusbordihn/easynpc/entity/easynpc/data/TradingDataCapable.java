@@ -411,7 +411,7 @@ public interface TradingDataCapable<E extends Mob> extends EasyNPC<E>, Merchant 
         TradingDataSet tradingDataSet = new TradingDataSet(tradingDataTag);
         this.setTradingDataSet(tradingDataSet);
       } catch (Exception e) {
-        log.warn("Failed to load trading data set for {}: {}", this, e.getMessage());
+        log.warn("Failed to load trading data set for {}", this, e);
       }
     }
 
@@ -424,10 +424,7 @@ public interface TradingDataCapable<E extends Mob> extends EasyNPC<E>, Merchant 
         merchantOffers = new MerchantOffers(recipesCompound);
       } catch (Exception e) {
         log.error(
-            "Failed to parse full trade list for {} ({}): {}",
-            this,
-            this.getEntity().getUUID(),
-            e.getMessage());
+            "Failed to parse full trade list for {} ({})", this, this.getEntity().getUUID(), e);
         if (log.isDebugEnabled()) {
           log.debug("Raw trade data that failed to parse for {}: {}", this, recipesCompound);
         }

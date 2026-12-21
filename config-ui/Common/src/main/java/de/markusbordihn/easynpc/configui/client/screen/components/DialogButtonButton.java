@@ -19,23 +19,13 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
-import de.markusbordihn.easynpc.configui.Constants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button.OnPress;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
-public class DialogButtonButton extends SpriteButton {
+public class DialogButtonButton extends IconButton {
 
-  public static final int DEFAULT_HEIGHT = 16;
-  public static final int SPRITE_HEIGHT = 12;
-  public static final int SPRITE_OFFSET_X = 80;
-  public static final int SPRITE_OFFSET_Y = 54;
-  public static final int SPRITE_WIDTH = 12;
-  public static final int SPRITE_X = 4;
-  public static final int SPRITE_Y = 2;
-  private static final ResourceLocation TEXTURE = Constants.TEXTURE_CONFIGURATION;
+  private static final Icon ICON = new Icon(4, 2, 80, 54);
 
   private final boolean hasCondition;
 
@@ -45,20 +35,7 @@ public class DialogButtonButton extends SpriteButton {
 
   public DialogButtonButton(
       int left, int top, int width, Component label, boolean hasCondition, OnPress onPress) {
-    super(
-        left,
-        top,
-        width,
-        DEFAULT_HEIGHT,
-        label,
-        TEXTURE,
-        SPRITE_X,
-        SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
-        onPress);
+    super(left, top, width, DEFAULT_HEIGHT, label, ICON, onPress);
     this.hasCondition = hasCondition;
   }
 
@@ -67,7 +44,7 @@ public class DialogButtonButton extends SpriteButton {
     super.renderButton(guiGraphics, left, top, partialTicks);
     if (this.hasCondition) {
       ConditionButton.renderIndicator(
-          guiGraphics, this.getX() + this.width - SPRITE_WIDTH - 2, this.getY() + 2);
+          guiGraphics, this.getX() + this.width - ICON.width() - 2, this.getY() + 2);
     }
   }
 }

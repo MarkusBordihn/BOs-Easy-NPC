@@ -38,7 +38,6 @@ public class TimeOfDayConditionEntry extends ConditionEntryWidget {
   private static final int MAX_DAY_TIME = 24000;
 
   private SpinButton<ConditionOperationType> operationTypeButton;
-  private SpinButton<TimeOfDayPreset> presetButton;
   private TextField valueTextField;
 
   public TimeOfDayConditionEntry(
@@ -62,22 +61,21 @@ public class TimeOfDayConditionEntry extends ConditionEntryWidget {
             new TextField(
                 this.font, editorLeft + 110, editorTop + 50, 180, String.valueOf(currentValue), 5));
 
-    this.presetButton =
-        this.screen.addConditionEntryWidget(
-            new SpinButton<>(
-                editorLeft + 110,
-                editorTop + 25,
-                180,
-                16,
-                Arrays.stream(TimeOfDayPreset.values())
-                    .collect(Collectors.toCollection(LinkedHashSet::new)),
-                TimeOfDayPreset.fromTicks(currentValue),
-                button -> {
-                  TimeOfDayPreset preset = button.get();
-                  if (preset != null && preset != TimeOfDayPreset.CUSTOM) {
-                    this.valueTextField.setValue(String.valueOf(preset.ticks()));
-                  }
-                }));
+    this.screen.addConditionEntryWidget(
+        new SpinButton<TimeOfDayPreset>(
+            editorLeft + 110,
+            editorTop + 25,
+            180,
+            16,
+            Arrays.stream(TimeOfDayPreset.values())
+                .collect(Collectors.toCollection(LinkedHashSet::new)),
+            TimeOfDayPreset.fromTicks(currentValue),
+            button -> {
+              TimeOfDayPreset preset = button.get();
+              if (preset != null && preset != TimeOfDayPreset.CUSTOM) {
+                this.valueTextField.setValue(String.valueOf(preset.ticks()));
+              }
+            }));
   }
 
   @Override

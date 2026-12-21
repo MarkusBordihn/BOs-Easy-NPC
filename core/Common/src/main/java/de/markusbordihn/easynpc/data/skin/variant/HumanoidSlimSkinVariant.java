@@ -34,7 +34,8 @@ public enum HumanoidSlimSkinVariant implements VariantTexture {
   SUNNY(Constants.MINECRAFT_PREFIX, "textures/entity/player/slim/sunny.png"),
   ZURI(Constants.MINECRAFT_PREFIX, "textures/entity/player/slim/zuri.png"),
   KAWORRU(Constants.MOD_ID, "textures/entity/humanoid_slim/kaworru.png"),
-  MAGE_01(Constants.MOD_ID, "textures/entity/humanoid_slim/mage_01.png");
+  MAGE_01(Constants.MOD_ID, "textures/entity/humanoid_slim/mage_01.png"),
+  BLACKSMITH_01(Constants.MOD_ID, "textures/entity/humanoid_slim/blacksmith_01.png");
 
   private final ResourceLocation textureLocation;
 

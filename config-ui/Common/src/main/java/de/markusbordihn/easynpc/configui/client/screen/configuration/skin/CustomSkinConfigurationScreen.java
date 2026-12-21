@@ -25,6 +25,7 @@ import de.markusbordihn.easynpc.client.texture.CustomTextureManager;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.configui.client.renderer.screen.EntityConfigScreenRenderer;
 import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
+import de.markusbordihn.easynpc.configui.client.screen.components.PreviewNameLabel;
 import de.markusbordihn.easynpc.configui.client.screen.components.ReloadButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.SearchField;
 import de.markusbordihn.easynpc.configui.client.screen.components.SkinSelectionButton;
@@ -38,7 +39,6 @@ import de.markusbordihn.easynpc.data.skin.SkinModel;
 import de.markusbordihn.easynpc.data.skin.SkinType;
 import de.markusbordihn.easynpc.entity.easynpc.data.SkinDataCapable;
 import de.markusbordihn.easynpc.io.CustomSkinDataFiles;
-import de.markusbordihn.easynpc.utils.TextUtils;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,9 +55,7 @@ import net.minecraft.world.entity.player.Inventory;
 public class CustomSkinConfigurationScreen<T extends ConfigurationMenu>
     extends SkinConfigurationScreen<T> {
 
-  private static final float SKIN_NAME_SCALING = 0.7f;
   private static final int ADD_SKIN_RELOAD_DELAY = 5;
-  protected Button skinFolderButton = null;
   protected Button skinReloadButton = null;
   protected Checkbox disableLayersCheckbox = null;
   protected EditBox skinSearchField = null;
@@ -78,12 +76,7 @@ public class CustomSkinConfigurationScreen<T extends ConfigurationMenu>
     this.skinButtons = new ArrayList<>();
 
     List<UUID> textureKeys = this.getSkinUUIDs();
-    this.numOfSkins = textureKeys.size();
-
-    if (this.lastNumOfSkins != this.numOfSkins) {
-      this.checkSkinNavigationButtonState();
-      this.lastNumOfSkins = this.numOfSkins;
-    }
+    this.updateNumberOfSkins(textureKeys.size());
 
     for (int i = this.skinStartIndex;
         i < this.numOfSkins && i < this.skinStartIndex + this.maxSkinsPerPage;
@@ -95,25 +88,17 @@ public class CustomSkinConfigurationScreen<T extends ConfigurationMenu>
       this.renderSkinEntity(guiGraphics, left, top, textureKey);
       String serverSkinName = this.serverSkins.get(textureKey);
 
-      int topNamePos = Math.round((top - 76f) / SKIN_NAME_SCALING);
-      int leftNamePos = Math.round((left - 21f) / SKIN_NAME_SCALING);
-      int scaledMouseX = Math.round(mouseX / SKIN_NAME_SCALING);
-      int scaledMouseY = Math.round(mouseY / SKIN_NAME_SCALING);
-      guiGraphics.pose().pushPose();
-      guiGraphics.pose().translate(0, 0, 100);
-      guiGraphics.pose().scale(SKIN_NAME_SCALING, SKIN_NAME_SCALING, SKIN_NAME_SCALING);
-      Text.drawLimitedHoverString(
-          guiGraphics,
-          this.font,
-          TextUtils.normalizeString(
-              serverSkinName != null ? serverSkinName : textureKey.toString()),
-          leftNamePos,
-          topNamePos,
-          serverSkinName != null ? Constants.FONT_COLOR_DEFAULT : Constants.FONT_COLOR_DARK_GREEN,
-          11,
-          scaledMouseX,
-          scaledMouseY);
-      guiGraphics.pose().popPose();
+      new PreviewNameLabel(this.font, left, top)
+          .renderLine(
+              guiGraphics,
+              0,
+              serverSkinName != null ? serverSkinName : textureKey.toString(),
+              serverSkinName != null
+                  ? Constants.FONT_COLOR_DEFAULT
+                  : Constants.FONT_COLOR_DARK_GREEN,
+              11,
+              mouseX,
+              mouseY);
 
       skinPosition++;
     }
@@ -178,8 +163,7 @@ public class CustomSkinConfigurationScreen<T extends ConfigurationMenu>
 
     this.setDescriptionText("custom_skin.text");
 
-    SkinDataCapable<?> skinData = this.getEasyNPC().getEasyNPCSkinData();
-    SkinModel skinModel = skinData.getSkinModel();
+    SkinModel skinModel = this.getEasyNPC().getEasyNPCSkinData().getSkinModel();
     CustomTextureManager.ensureTextureCacheLoaded(skinModel);
     this.serverSkins =
         AdditionalScreenData.getServerSkins(this.getAdditionalScreenData().getData());
@@ -191,15 +175,14 @@ public class CustomSkinConfigurationScreen<T extends ConfigurationMenu>
 
     Path skinModelFolder = CustomSkinDataFiles.getCustomSkinDataFolder(skinModel);
     if (skinModelFolder != null) {
-      this.skinFolderButton =
-          this.addRenderableWidget(
-              new TextButton(
-                  this.contentLeftPos + 10,
-                  this.contentTopPos + 65,
-                  263,
-                  "open_textures_folder",
-                  skinModel.toString(),
-                  onPress -> Util.getPlatform().openFile(skinModelFolder.toFile())));
+      this.addRenderableWidget(
+          new TextButton(
+              this.contentLeftPos + 10,
+              this.contentTopPos + 65,
+              263,
+              "open_textures_folder",
+              skinModel.toString(),
+              onPress -> Util.getPlatform().openFile(skinModelFolder.toFile())));
     }
 
     this.skinReloadButton =
@@ -222,18 +205,7 @@ public class CustomSkinConfigurationScreen<T extends ConfigurationMenu>
                 this.font, this.contentLeftPos + 100, this.contentTopPos + 190, 100, 14));
     this.skinSearchField.setResponder(this::onSearchFieldChanged);
 
-    this.disableLayersCheckbox =
-        this.addRenderableWidget(
-            new Checkbox(
-                this.contentLeftPos + 55,
-                this.contentTopPos + 85,
-                "disable_skin_layers",
-                skinData.getSkinDataEntry().disableLayers(),
-                checkbox ->
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .setSkin(
-                            this.getEasyNPCUUID(),
-                            skinData.getSkinDataEntry().withDisableLayers(checkbox.selected()))));
+    this.disableLayersCheckbox = this.addDisableSkinLayersCheckbox(this.contentTopPos + 85);
   }
 
   @Override

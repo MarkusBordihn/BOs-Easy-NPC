@@ -19,30 +19,17 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.network.components.TextComponent;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button.OnPress;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
-public class ConditionButton extends SpriteButton {
+public class ConditionButton extends IconButton {
 
-  private static final int DEFAULT_HEIGHT = 16;
-  private static final int SPRITE_WIDTH = 12;
-  private static final int SPRITE_HEIGHT = 12;
-  private static final int ADD_SPRITE_X = 4;
-  private static final int ADD_SPRITE_Y = 3;
-  private static final int EDIT_SPRITE_X = 3;
-  private static final int EDIT_SPRITE_Y = 2;
-  private static final int ADD_OFFSET_X = 65;
-  private static final int ADD_OFFSET_Y = 104;
-  private static final int EDIT_OFFSET_X = 64;
-  private static final int EDIT_OFFSET_Y = 79;
-  private static final int ICON_OFFSET_X = 64;
-  private static final int ICON_OFFSET_Y = 178;
-  private static final ResourceLocation TEXTURE = Constants.TEXTURE_CONFIGURATION;
+  private static final Icon ADD_ICON = new Icon(4, 3, 65, 104);
+  private static final Icon EDIT_ICON = new Icon(3, 2, 64, 79);
+  private static final Icon INDICATOR_ICON = new Icon(0, 0, 64, 178);
 
   public ConditionButton(int left, int top, int width, int conditionCount, OnPress onPress) {
     super(
@@ -51,13 +38,7 @@ public class ConditionButton extends SpriteButton {
         width,
         DEFAULT_HEIGHT,
         getLabel(conditionCount),
-        TEXTURE,
-        conditionCount > 0 ? EDIT_SPRITE_X : ADD_SPRITE_X,
-        conditionCount > 0 ? EDIT_SPRITE_Y : ADD_SPRITE_Y,
-        conditionCount > 0 ? EDIT_OFFSET_X : ADD_OFFSET_X,
-        conditionCount > 0 ? EDIT_OFFSET_Y : ADD_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
+        conditionCount > 0 ? EDIT_ICON : ADD_ICON,
         onPress);
   }
 
@@ -72,6 +53,13 @@ public class ConditionButton extends SpriteButton {
   }
 
   public static void renderIndicator(GuiGraphics guiGraphics, int x, int y) {
-    guiGraphics.blit(TEXTURE, x, y, ICON_OFFSET_X, ICON_OFFSET_Y, SPRITE_WIDTH, SPRITE_HEIGHT);
+    guiGraphics.blit(
+        Constants.TEXTURE_CONFIGURATION,
+        x,
+        y,
+        INDICATOR_ICON.textureX(),
+        INDICATOR_ICON.textureY(),
+        INDICATOR_ICON.width(),
+        INDICATOR_ICON.height());
   }
 }

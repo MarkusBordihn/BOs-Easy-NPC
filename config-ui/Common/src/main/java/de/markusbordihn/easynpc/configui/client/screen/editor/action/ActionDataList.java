@@ -19,56 +19,38 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.editor.action;
 
-import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionDataListEntry.OnDown;
-import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionDataListEntry.OnEdit;
-import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionDataListEntry.OnRemove;
-import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionDataListEntry.OnUp;
+import de.markusbordihn.easynpc.configui.client.screen.editor.DataList;
 import de.markusbordihn.easynpc.data.action.ActionDataEntry;
 import de.markusbordihn.easynpc.data.action.ActionDataSet;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.ObjectSelectionList;
 
-class ActionDataList extends ObjectSelectionList<ActionDataListEntry> {
+class ActionDataList extends DataList<ActionDataListEntry> {
 
-  public ActionDataList(
+  ActionDataList(
       ActionDataSet actionDataSet,
       Minecraft minecraft,
-      int width,
-      int height,
-      int left,
-      int top,
-      int bottom,
-      int entryHeight,
-      OnUp onUp,
-      OnDown onDown,
-      OnEdit onEdit,
-      OnRemove onRemove) {
-    super(minecraft, width, height, top, bottom, entryHeight);
-    this.setRenderHeader(false, 0);
-    this.setRenderBackground(false);
-    this.setRenderTopAndBottom(false);
+      Bounds bounds,
+      Consumer<ActionDataEntry> onUp,
+      Consumer<ActionDataEntry> onDown,
+      Consumer<ActionDataEntry> onEdit,
+      Consumer<ActionDataEntry> onDelete) {
+    super(minecraft, bounds);
 
-    int topPos = top + 4;
     if (actionDataSet != null) {
       for (ActionDataEntry actionDataEntry : actionDataSet.getEntries()) {
         this.addEntry(
             new ActionDataListEntry(
                 minecraft,
                 actionDataEntry,
-                actionDataSet,
-                left,
-                topPos,
+                actionDataSet.getEntries().size(),
+                bounds.left(),
+                bounds.entryTop(this.getItemCount()),
                 onUp,
                 onDown,
                 onEdit,
-                onRemove));
-        topPos += entryHeight;
+                onDelete));
       }
     }
   }
-
-  @Override
-  protected void renderSelection(
-      GuiGraphics guiGraphics, int unused1, int unused2, int unused3, int unused4, int unused5) {}
 }

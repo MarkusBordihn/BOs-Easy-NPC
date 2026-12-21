@@ -1,7 +1,7 @@
 apply plugin: 'java'
 import org.gradle.tooling.GradleConnector
 
-def ghostRefScript = file(findProperty('ghostRefIndex') ?: '')
+def ghostRefScript = file("${findProperty('ghostRefIndex')}/gradle/ghost-ref-minecraft-1.20.1.gradle")
 if (ghostRefScript.exists()) apply from: ghostRefScript
 
 apply from: 'gradle/releaseSmokeTestConfig.gradle'

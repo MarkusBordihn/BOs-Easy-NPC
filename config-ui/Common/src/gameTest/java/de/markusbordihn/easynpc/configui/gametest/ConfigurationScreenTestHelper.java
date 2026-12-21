@@ -19,10 +19,16 @@
 
 package de.markusbordihn.easynpc.configui.gametest;
 
+import de.markusbordihn.easynpc.configui.data.screen.AdditionalScreenData;
 import de.markusbordihn.easynpc.configui.menu.MenuManager;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenuHandler;
+import de.markusbordihn.easynpc.data.action.ActionDataEntry;
+import de.markusbordihn.easynpc.data.action.ActionDataSet;
+import de.markusbordihn.easynpc.data.action.ActionDataType;
+import de.markusbordihn.easynpc.data.action.ActionEventType;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
+import de.markusbordihn.easynpc.data.screen.ScreenData;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.gametest.GameTestHelpers;
 import java.util.UUID;
@@ -79,6 +85,29 @@ public class ConfigurationScreenTestHelper {
             + serverPlayer.containerMenu.getType(),
         menuType,
         serverPlayer.containerMenu.getType());
+    helper.succeed();
+  }
+
+  public static void testIntervalActionScreenReceivesExistingActions(
+      GameTestHelper helper, EntityType<? extends PathfinderMob> npcEntityType) {
+    ServerPlayer serverPlayer = GameTestHelpers.mockServerPlayer(helper, new Vec3(1, 2, 1));
+    EasyNPC<?> easyNPC = GameTestHelpers.mockEasyNPC(helper, npcEntityType, new Vec3(2, 2, 2));
+    ActionDataSet actionDataSet = new ActionDataSet();
+    actionDataSet.add(new ActionDataEntry(ActionDataType.COMMAND, "/say interval"));
+    easyNPC
+        .getEasyNPCActionEventData()
+        .getActionEventSet()
+        .setActionEvent(ActionEventType.ON_INTERVAL_NORMAL, actionDataSet);
+
+    ScreenData screenData =
+        ConfigurationMenuHandler.getScreenData(
+            ConfigurationType.INTERVAL_ACTION, easyNPC, serverPlayer, 0);
+
+    GameTestHelpers.assertTrue(
+        helper,
+        "Interval action screen data is missing the existing actions!",
+        AdditionalScreenData.getActionEventSet(screenData.additionalData())
+            .hasActionEvent(ActionEventType.ON_INTERVAL_NORMAL));
     helper.succeed();
   }
 }

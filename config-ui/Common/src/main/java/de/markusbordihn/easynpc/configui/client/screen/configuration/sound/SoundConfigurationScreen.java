@@ -326,45 +326,18 @@ public class SoundConfigurationScreen<T extends ConfigurationMenu> extends Confi
     this.soundEntryRows.clear();
     SoundEventManager.refreshSoundEventOptions();
 
-    this.basicSoundButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos,
-                this.buttonTopPos,
-                50,
-                "basic",
-                onPress -> this.openConfiguration(ConfigurationType.BASIC_SOUND)));
+    this.basicSoundButton = this.addTabButton(50, "basic", ConfigurationType.BASIC_SOUND);
     this.blockButtonWithoutPermission(this.basicSoundButton, ConfigurationType.BASIC_SOUND);
 
-    this.combatSoundButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.basicSoundButton.getX() + this.basicSoundButton.getWidth(),
-                this.buttonTopPos,
-                60,
-                "combat",
-                onPress -> this.openConfiguration(ConfigurationType.COMBAT_SOUND)));
+    this.combatSoundButton = this.addTabButton(60, "combat", ConfigurationType.COMBAT_SOUND);
     this.blockButtonWithoutPermission(this.combatSoundButton, ConfigurationType.COMBAT_SOUND);
 
     this.interactionSoundButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.combatSoundButton.getX() + this.combatSoundButton.getWidth(),
-                this.buttonTopPos,
-                70,
-                "interaction",
-                onPress -> this.openConfiguration(ConfigurationType.INTERACTION_SOUND)));
+        this.addTabButton(70, "interaction", ConfigurationType.INTERACTION_SOUND);
     this.blockButtonWithoutPermission(
         this.interactionSoundButton, ConfigurationType.INTERACTION_SOUND);
 
-    this.tradeSoundButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.interactionSoundButton.getX() + this.interactionSoundButton.getWidth(),
-                this.buttonTopPos,
-                50,
-                "trade",
-                onPress -> this.openConfiguration(ConfigurationType.TRADE_SOUND)));
+    this.tradeSoundButton = this.addTabButton(50, "trade", ConfigurationType.TRADE_SOUND);
     this.blockButtonWithoutPermission(this.tradeSoundButton, ConfigurationType.TRADE_SOUND);
   }
 
