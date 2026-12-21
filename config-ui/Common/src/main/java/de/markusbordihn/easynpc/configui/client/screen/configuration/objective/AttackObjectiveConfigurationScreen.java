@@ -25,7 +25,6 @@ import de.markusbordihn.easynpc.client.screen.components.TextButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
 import de.markusbordihn.easynpc.configui.client.screen.components.SpriteToggleButton;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
-import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataEntry;
 import de.markusbordihn.easynpc.data.objective.ObjectiveGroup;
@@ -79,15 +78,8 @@ public class AttackObjectiveConfigurationScreen<T extends ConfigurationMenu>
   protected Checkbox smartAttackCheckbox;
   protected Checkbox attackPlayerCheckbox;
   protected Checkbox spareOwnerCheckbox;
-  protected Checkbox attackVillagerCheckbox;
-  protected Checkbox attackAnimalCheckbox;
-  protected Checkbox attackMonsterCheckbox;
   protected Checkbox attackMobCheckbox;
   protected Checkbox spareCreeperCheckbox;
-  protected Checkbox hurtByTargetCheckbox;
-  protected Checkbox ownerHurtByTargetCheckbox;
-  protected Checkbox factionHurtByTargetCheckbox;
-  protected Checkbox ownerHurtTargetCheckbox;
   private int howSectionTop;
   private int whoSectionTop;
   private int whenSectionTop;
@@ -206,20 +198,14 @@ public class AttackObjectiveConfigurationScreen<T extends ConfigurationMenu>
                 "attack_target_spare_owner",
                 this.objectiveDataSet.hasObjective(ObjectiveType.ATTACK_PLAYER_WITHOUT_OWNER),
                 checkbox -> this.applyPlayerTarget()));
-    this.attackAnimalCheckbox =
-        this.addRenderableWidget(
-            this.getTargetCheckbox(
-                thirdColumn, whoRowTop, "attack_target_animal", ObjectiveType.ATTACK_ANIMAL));
+    this.addTargetCheckbox(
+        thirdColumn, whoRowTop, "attack_target_animal", ObjectiveType.ATTACK_ANIMAL);
 
     whoRowTop += ROW_HEIGHT;
-    this.attackVillagerCheckbox =
-        this.addRenderableWidget(
-            this.getTargetCheckbox(
-                left, whoRowTop, "attack_target_villager", ObjectiveType.ATTACK_VILLAGER));
-    this.attackMonsterCheckbox =
-        this.addRenderableWidget(
-            this.getTargetCheckbox(
-                thirdColumn, whoRowTop, "attack_target_monster", ObjectiveType.ATTACK_MONSTER));
+    this.addTargetCheckbox(
+        left, whoRowTop, "attack_target_villager", ObjectiveType.ATTACK_VILLAGER);
+    this.addTargetCheckbox(
+        thirdColumn, whoRowTop, "attack_target_monster", ObjectiveType.ATTACK_MONSTER);
 
     whoRowTop += ROW_HEIGHT;
     this.attackMobCheckbox =
@@ -244,52 +230,40 @@ public class AttackObjectiveConfigurationScreen<T extends ConfigurationMenu>
     int whenRowTop = this.whenSectionTop + 11;
     int secondColumn = left + 160;
 
-    this.hurtByTargetCheckbox =
-        this.addRenderableWidget(
-            this.getDefenseCheckbox(left, whenRowTop, ObjectiveType.HURT_BY_TARGET, true));
-    this.ownerHurtByTargetCheckbox =
-        this.addRenderableWidget(
-            this.getDefenseCheckbox(
-                secondColumn, whenRowTop, ObjectiveType.OWNER_HURT_BY_TARGET, this.hasOwner()));
+    this.addDefenseCheckbox(left, whenRowTop, ObjectiveType.HURT_BY_TARGET, true);
+    this.addDefenseCheckbox(
+        secondColumn, whenRowTop, ObjectiveType.OWNER_HURT_BY_TARGET, this.hasOwner());
 
     whenRowTop += ROW_HEIGHT;
-    this.factionHurtByTargetCheckbox =
-        this.addRenderableWidget(
-            this.getDefenseCheckbox(
-                left, whenRowTop, ObjectiveType.FACTION_HURT_BY_TARGET, this.hasFaction()));
-    this.ownerHurtTargetCheckbox =
-        this.addRenderableWidget(
-            this.getDefenseCheckbox(
-                secondColumn, whenRowTop, ObjectiveType.OWNER_HURT_TARGET, this.hasOwner()));
+    this.addDefenseCheckbox(
+        left, whenRowTop, ObjectiveType.FACTION_HURT_BY_TARGET, this.hasFaction());
+    this.addDefenseCheckbox(
+        secondColumn, whenRowTop, ObjectiveType.OWNER_HURT_TARGET, this.hasOwner());
 
     this.updateSpareCheckboxStates();
     this.updateAttackSummary();
   }
 
-  private Checkbox getTargetCheckbox(int left, int top, String label, ObjectiveType objectiveType) {
-    return new Checkbox(
-        left,
-        top,
-        label,
-        this.objectiveDataSet.hasObjective(objectiveType),
-        checkbox -> this.setTargetObjective(objectiveType, checkbox.selected()));
-  }
-
-  private Checkbox getDefenseCheckbox(
-      int left, int top, ObjectiveType objectiveType, boolean requirementMet) {
-    Checkbox checkbox =
+  private Checkbox addTargetCheckbox(int left, int top, String label, ObjectiveType objectiveType) {
+    return this.addRenderableWidget(
         new Checkbox(
             left,
             top,
-            "defend_when_" + objectiveType.getObjectiveName(),
+            label,
             this.objectiveDataSet.hasObjective(objectiveType),
-            changedCheckbox -> this.setTargetObjective(objectiveType, changedCheckbox.selected()));
+            checkbox -> this.setTargetObjective(objectiveType, checkbox.selected())));
+  }
+
+  private void addDefenseCheckbox(
+      int left, int top, ObjectiveType objectiveType, boolean requirementMet) {
+    Checkbox checkbox =
+        this.addTargetCheckbox(
+            left, top, "defend_when_" + objectiveType.getObjectiveName(), objectiveType);
     checkbox.active = requirementMet;
     checkbox.setTooltip(
         Tooltip.create(
             TextComponent.getTranslatedConfigText(
                 objectiveType.getObjectiveName() + (requirementMet ? ".tooltip" : ".disabled"))));
-    return checkbox;
   }
 
   private void onAttackStyleChanged(ObjectiveType attackStyle, boolean selected) {
@@ -385,13 +359,10 @@ public class AttackObjectiveConfigurationScreen<T extends ConfigurationMenu>
     ObjectiveDataEntry objectiveDataEntry =
         this.objectiveDataSet.getOrCreateObjective(objectiveType);
     objectiveDataEntry.setSpeedModifier(DEFAULT_SPEED_MODIFIER);
+    this.sendObjectiveChange(objectiveDataEntry, enabled);
     if (enabled) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .addOrUpdateObjective(this.getEasyNPCUUID(), objectiveDataEntry);
       this.objectiveDataSet.addObjective(objectiveDataEntry);
     } else {
-      NetworkMessageHandlerManager.getServerHandler()
-          .removeObjective(this.getEasyNPCUUID(), objectiveDataEntry);
       this.objectiveDataSet.removeObjective(objectiveType);
     }
   }

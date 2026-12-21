@@ -23,12 +23,16 @@ import de.markusbordihn.easynpc.client.screen.components.SpinButton;
 import de.markusbordihn.easynpc.client.screen.components.Text;
 import de.markusbordihn.easynpc.client.screen.components.TextField;
 import de.markusbordihn.easynpc.configui.Constants;
+import de.markusbordihn.easynpc.configui.client.screen.components.SelectBox;
+import de.markusbordihn.easynpc.configui.client.screen.components.SelectOption;
 import de.markusbordihn.easynpc.configui.client.screen.editor.TargetType;
 import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionDataEntryEditorContainerScreen;
 import de.markusbordihn.easynpc.data.action.ActionDataEntry;
 import de.markusbordihn.easynpc.data.action.ActionDataSet;
 import de.markusbordihn.easynpc.data.action.ActionDataType;
+import de.markusbordihn.easynpc.data.dialog.DialogDataEntry;
 import de.markusbordihn.easynpc.data.dialog.DialogDataSet;
+import java.util.Objects;
 import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -36,11 +40,11 @@ public class OpenNamedDialogEntry extends ActionEntryWidget {
 
   private final DialogDataSet dialogDataSet;
   private final ActionDataType actionDataType;
+  private SelectBox<String> ownDialogSelectBox;
   private TextField dialogNameTextField;
   private TextField targetUuidTextField;
   private TargetType targetType;
   private SpinButton<TargetType> targetTypeButton;
-  private boolean showInvalidDialogName = false;
   private boolean showInvalidUuid = false;
 
   public OpenNamedDialogEntry(
@@ -56,15 +60,34 @@ public class OpenNamedDialogEntry extends ActionEntryWidget {
     this.targetType = actionDataEntry.targetUUID() != null ? TargetType.UUID : TargetType.SELF;
   }
 
-  private void validateDialogName(String dialogName) {
-    if (dialogName == null || dialogName.isEmpty()) {
-      return;
+  private static SelectOption<String> createDialogOption(DialogDataEntry dialogDataEntry) {
+    String dialogLabel = dialogDataEntry.getLabel();
+    String dialogName = dialogDataEntry.getName();
+    return SelectOption.of(
+        dialogName.isEmpty() || dialogName.equals(dialogLabel)
+            ? dialogLabel
+            : dialogName + " (" + dialogLabel + ")",
+        dialogLabel);
+  }
+
+  private boolean isOwnDialogMissing() {
+    return this.targetType == TargetType.SELF
+        && this.ownDialogSelectBox.getSelectedValue() == null;
+  }
+
+  private String getDialogLabel() {
+    if (this.targetType == TargetType.UUID) {
+      return this.dialogNameTextField.getValue();
     }
 
-    this.showInvalidDialogName =
-        this.targetType != TargetType.SELF
-            || this.dialogDataSet == null
-            || !this.dialogDataSet.hasDialog(dialogName);
+    return Objects.requireNonNullElse(this.ownDialogSelectBox.getSelectedValue(), "");
+  }
+
+  private void updateTargetFields() {
+    boolean isOwnDialog = this.targetType == TargetType.SELF;
+    this.ownDialogSelectBox.visible = isOwnDialog;
+    this.dialogNameTextField.visible = !isOwnDialog;
+    this.targetUuidTextField.visible = !isOwnDialog;
   }
 
   private void validateUuid(String uuidString) {
@@ -84,13 +107,27 @@ public class OpenNamedDialogEntry extends ActionEntryWidget {
   @Override
   public void init(int editorLeft, int editorTop) {
     boolean hasActionData = this.hasActionData(this.actionDataType);
+    String savedDialogLabel = hasActionData ? this.actionDataEntry.command() : "";
+
+    this.ownDialogSelectBox =
+        this.screen.addActionEntryWidget(
+            new SelectBox<>(
+                editorLeft,
+                editorTop + 40,
+                ROW_WIDTH,
+                16,
+                this.dialogDataSet.getDialogsByLabel().stream()
+                    .map(OpenNamedDialogEntry::createDialogOption)
+                    .toList(),
+                dialogLabel -> {}));
+    this.ownDialogSelectBox.selectByValue(savedDialogLabel);
+    this.ownDialogSelectBox.active = this.dialogDataSet.hasDialog();
 
     this.dialogNameTextField =
         this.screen.addActionEntryWidget(
             new TextField(this.font, editorLeft + 1, editorTop + 40, ROW_WIDTH - 1, 16));
     this.dialogNameTextField.setMaxLength(512);
-    this.dialogNameTextField.setValue(hasActionData ? this.actionDataEntry.command() : "");
-    this.dialogNameTextField.setResponder(this::validateDialogName);
+    this.dialogNameTextField.setValue(savedDialogLabel);
 
     this.targetTypeButton =
         this.screen.addActionEntryWidget(
@@ -118,14 +155,12 @@ public class OpenNamedDialogEntry extends ActionEntryWidget {
             ? this.actionDataEntry.targetUUID().toString()
             : "");
     this.targetUuidTextField.setResponder(this::validateUuid);
-    this.targetUuidTextField.visible = this.targetType == TargetType.UUID;
+    this.updateTargetFields();
   }
 
   private void onTargetTypeChange(SpinButton<?> spinButton) {
     this.targetType = (TargetType) spinButton.get();
-    if (this.targetUuidTextField != null) {
-      this.targetUuidTextField.visible = this.targetType == TargetType.UUID;
-    }
+    this.updateTargetFields();
   }
 
   @Override
@@ -138,13 +173,13 @@ public class OpenNamedDialogEntry extends ActionEntryWidget {
         editorTop + 27,
         Constants.FONT_COLOR_DEFAULT);
 
-    if (this.showInvalidDialogName && this.targetType == TargetType.SELF) {
+    if (this.isOwnDialogMissing() && !this.dialogNameTextField.getValue().isEmpty()) {
       Text.drawConfigString(
           guiGraphics,
           this.font,
           "action.invalid_dialog_name",
           editorLeft + 95,
-          editorTop + 62,
+          editorTop + 27,
           Constants.FONT_COLOR_RED);
     }
 
@@ -165,29 +200,27 @@ public class OpenNamedDialogEntry extends ActionEntryWidget {
       String uuidString = this.targetUuidTextField.getValue();
       try {
         UUID targetUUID = UUID.fromString(uuidString);
-        return new ActionDataEntry(
-            this.actionDataType, targetUUID, this.dialogNameTextField.getValue());
+        return new ActionDataEntry(this.actionDataType, targetUUID, this.getDialogLabel());
       } catch (IllegalArgumentException e) {
-        return new ActionDataEntry(this.actionDataType, this.dialogNameTextField.getValue());
+        return new ActionDataEntry(this.actionDataType, this.getDialogLabel());
       }
     }
 
-    return new ActionDataEntry(this.actionDataType, this.dialogNameTextField.getValue());
+    return new ActionDataEntry(this.actionDataType, this.getDialogLabel());
+  }
+
+  @Override
+  public boolean isValid() {
+    return !this.isOwnDialogMissing();
   }
 
   @Override
   public boolean hasChanged() {
-    if (this.showInvalidDialogName && this.targetType == TargetType.SELF) {
-      return false;
-    }
-
     if (this.showInvalidUuid && this.targetType == TargetType.UUID) {
       return false;
     }
 
-    boolean dialogNameChanged =
-        this.dialogNameTextField != null
-            && !this.dialogNameTextField.getValue().equals(this.actionDataEntry.command());
+    boolean dialogNameChanged = !this.getDialogLabel().equals(this.actionDataEntry.command());
     boolean targetTypeChanged =
         (this.targetType == TargetType.UUID) == (this.actionDataEntry.targetUUID() == null);
     boolean targetUuidChanged = false;

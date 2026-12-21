@@ -130,6 +130,12 @@ public class ConfigurationScreenTest {
   }
 
   @GameTest(structure = "easy_npc_config_ui:gametest.3x3x3")
+  public void testIntervalActionScreenReceivesExistingActions(GameTestHelper helper) {
+    ConfigurationScreenTestHelper.testIntervalActionScreenReceivesExistingActions(
+        helper, ModEntityType.getEntityType(ModNPCEntityType.HUMANOID));
+  }
+
+  @GameTest(structure = "easy_npc_config_ui:gametest.3x3x3")
   public void testBasicDialogConfigurationScreen(GameTestHelper helper) {
     ConfigurationScreenTestHelper.testConfigurationScreen(
         helper,

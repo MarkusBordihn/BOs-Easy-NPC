@@ -42,13 +42,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-class RenderLayerClientTest extends ClientTestBase {
+class RenderLayerClientTest extends ViewingPlatformTestBase {
 
-  private static final int PLATFORM_Y = 100;
-  private static final int VIEW_Y = PLATFORM_Y + 1;
-  private static final long SETTLED_TICKS = 5;
   private static final long LAYER_RENDER_TICKS = 20;
-  private static final long PLATFORM_LIGHTING_TICKS = 40;
+  private static final long NIGHT_LIGHTING_TICKS = 40;
   private static final long MIDNIGHT_DAY_TIME = 18000;
   private static final String HUMANOID_TYPE = "easy_npc:humanoid";
   private static final String ZOMBIE_TYPE = "easy_npc:zombie";
@@ -111,14 +108,6 @@ class RenderLayerClientTest extends ClientTestBase {
     client.saveScreenshot(label);
     removeAndAwaitAbsent(testedNPCUUID);
     return change;
-  }
-
-  private static String retainEmptyPlatformFrame() {
-    awaitWorldSetupCapability();
-    placeScene("viewing_platform", -3, PLATFORM_Y, -1);
-    client.teleport(0.5, VIEW_Y, 0.5, 0, 0);
-    client.await(Until.ticksElapsed(PLATFORM_LIGHTING_TICKS));
-    return client.retainFrame();
   }
 
   private static String displayAttributes(String... attributes) {
@@ -271,7 +260,7 @@ class RenderLayerClientTest extends ClientTestBase {
     removeAndAwaitAbsent(boundsNPCUUID);
 
     try (TemporaryChange midnight = client.setDayTime(MIDNIGHT_DAY_TIME)) {
-      client.await(Until.ticksElapsed(PLATFORM_LIGHTING_TICKS));
+      client.await(Until.ticksElapsed(NIGHT_LIGHTING_TICKS));
       UUID litNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA, FULL_LIGHT_LEVEL_ATTRIBUTE);
       client.await(Until.ticksElapsed(LAYER_RENDER_TICKS));
       Screenshot litScreenshot = client.screenshot();

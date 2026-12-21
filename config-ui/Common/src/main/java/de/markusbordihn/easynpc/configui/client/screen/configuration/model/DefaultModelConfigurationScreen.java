@@ -31,8 +31,6 @@ import net.minecraft.world.entity.player.Inventory;
 public class DefaultModelConfigurationScreen<T extends ConfigurationMenu>
     extends ModelConfigurationScreen<T> {
 
-  protected Checkbox defaultModelCheckbox;
-
   public DefaultModelConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
   }
@@ -48,22 +46,21 @@ public class DefaultModelConfigurationScreen<T extends ConfigurationMenu>
     RenderDataEntry renderData = this.getRenderDataEntry();
     RenderType renderType = renderData.getRenderType();
 
-    this.defaultModelCheckbox =
-        this.addRenderableWidget(
-            new Checkbox(
-                this.contentLeftPos + 90,
-                this.topPos + 170,
-                "default_model.checkbox",
-                renderType == RenderType.DEFAULT,
-                checkbox ->
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .setRenderType(
-                            this.getEasyNPCUUID(),
-                            checkbox.selected()
-                                ? RenderType.DEFAULT
-                                : renderType != null && renderType != RenderType.DEFAULT
-                                    ? renderType
-                                    : RenderType.CUSTOM)));
+    this.addRenderableWidget(
+        new Checkbox(
+            this.contentLeftPos + 90,
+            this.topPos + 170,
+            "default_model.checkbox",
+            renderType == RenderType.DEFAULT,
+            checkbox ->
+                NetworkMessageHandlerManager.getServerHandler()
+                    .setRenderType(
+                        this.getEasyNPCUUID(),
+                        checkbox.selected()
+                            ? RenderType.DEFAULT
+                            : renderType != null && renderType != RenderType.DEFAULT
+                                ? renderType
+                                : RenderType.CUSTOM)));
   }
 
   @Override

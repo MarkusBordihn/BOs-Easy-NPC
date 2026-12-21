@@ -85,6 +85,19 @@ public enum ModelType {
       new ItemAttachmentPoint(
           ModelPartType.HEAD, 0.0F, 4.0F, -14.0F, 0.0F, 0.0F, (float) (Math.PI / 2), 0.5F),
       null),
+  FAIRY(
+      EnumSet.of(
+          ModelPartType.HEAD,
+          ModelPartType.BODY,
+          ModelPartType.RIGHT_ARM,
+          ModelPartType.LEFT_ARM,
+          ModelPartType.RIGHT_WING,
+          ModelPartType.LEFT_WING,
+          ModelPartType.RIGHT_LEG,
+          ModelPartType.LEFT_LEG),
+      true,
+      null,
+      null),
   FELINE(
       EnumSet.of(
           ModelPartType.HEAD,

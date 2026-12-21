@@ -32,7 +32,6 @@ import de.markusbordihn.easynpc.data.skin.SkinModel;
 import de.markusbordihn.easynpc.data.skin.variant.ZombieSkinVariant;
 import de.markusbordihn.easynpc.data.sound.SoundType;
 import de.markusbordihn.easynpc.data.synched.SynchedDataIndex;
-import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPCBase;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPCRuntimeState;
 import de.markusbordihn.easynpc.entity.easynpc.ai.control.EasyNPCBodyRotationControl;
@@ -517,36 +516,6 @@ public class NPCRawTemplate extends Zombie
       EntitySpawnReason entitySpawnReason,
       ConversionParams.AfterConversion<T> afterConversion) {
     return null;
-  }
-
-  @Override
-  public void handleEasyNPCJoinEvent(EasyNPC<?> easyNPC) {
-    this.onEasyNPCJoinUpdateObjective(easyNPC);
-  }
-
-  @Override
-  public void handleEasyNPCLeaveEvent(EasyNPC<?> easyNPC) {
-    this.onEasyNPCLeaveUpdateObjective(easyNPC);
-  }
-
-  @Override
-  public void handlePlayerJoinEvent(ServerPlayer serverPlayer) {
-    this.onPlayerJoinUpdateObjective(serverPlayer);
-  }
-
-  @Override
-  public void handlePlayerLeaveEvent(ServerPlayer serverPlayer) {
-    this.onPlayerLeaveUpdateObjective(serverPlayer);
-  }
-
-  @Override
-  public void handleLivingEntityJoinEvent(LivingEntity livingEntity) {
-    this.onLivingEntityJoinUpdateObjective(livingEntity);
-  }
-
-  @Override
-  public void handleLivingEntityLeaveEvent(LivingEntity livingEntity) {
-    this.onLivingEntityLeaveUpdateObjective(livingEntity);
   }
 
   @Override

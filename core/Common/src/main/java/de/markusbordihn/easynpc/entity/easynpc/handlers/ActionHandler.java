@@ -56,6 +56,7 @@ import de.markusbordihn.easynpc.entity.easynpc.handlers.action.executor.SoundAct
 import de.markusbordihn.easynpc.entity.easynpc.handlers.action.executor.StateActionExecutor;
 import de.markusbordihn.easynpc.handler.EnvironmentChangeTracker;
 import de.markusbordihn.easynpc.menu.MenuManager;
+import de.markusbordihn.easynpc.server.player.FakePlayer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -65,13 +66,16 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -403,29 +407,22 @@ public interface ActionHandler<E extends Mob> extends EasyNPC<E> {
     if (livingEntity != null && !this.isClientSideInstance()) {
       this.lookAtBlock(blockPos);
       livingEntity.swing(InteractionHand.MAIN_HAND);
-      if (!livingEntity.getMainHandItem().isEmpty()) {
-        this.getEntityServerLevel()
-            .getBlockState(blockPos)
-            .useItemOn(
-                livingEntity.getMainHandItem(),
-                this.getEntityServerLevel(),
-                this.getFakePlayer(this.getEntityServerLevel(), blockPos),
-                InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(blockPos), Direction.DOWN, blockPos, false));
-      } else {
-        this.getEntityServerLevel()
-            .getBlockState(blockPos)
-            .useWithoutItem(
-                this.getEntityServerLevel(),
-                this.getFakePlayer(this.getEntityServerLevel(), blockPos),
-                new BlockHitResult(Vec3.atCenterOf(blockPos), Direction.DOWN, blockPos, false));
+      ServerLevel serverLevel = this.getEntityServerLevel();
+      FakePlayer fakePlayer = this.getFakePlayer(serverLevel, blockPos);
+      BlockState blockState = serverLevel.getBlockState(blockPos);
+      BlockHitResult blockHitResult =
+          new BlockHitResult(Vec3.atCenterOf(blockPos), Direction.DOWN, blockPos, false);
+      InteractionResult interactionResult =
+          blockState.useItemOn(
+              livingEntity.getMainHandItem(),
+              serverLevel,
+              fakePlayer,
+              InteractionHand.MAIN_HAND,
+              blockHitResult);
+      if (interactionResult instanceof InteractionResult.TryEmptyHandInteraction) {
+        blockState.useWithoutItem(serverLevel, fakePlayer, blockHitResult);
       }
-      livingEntity
-          .getMainHandItem()
-          .use(
-              this.getEntityServerLevel(),
-              this.getFakePlayer(this.getEntityServerLevel(), blockPos),
-              InteractionHand.MAIN_HAND);
+      livingEntity.getMainHandItem().use(serverLevel, fakePlayer, InteractionHand.MAIN_HAND);
     }
   }
 

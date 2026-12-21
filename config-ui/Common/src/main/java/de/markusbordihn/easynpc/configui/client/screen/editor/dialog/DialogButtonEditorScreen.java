@@ -55,9 +55,7 @@ public class DialogButtonEditorScreen<T extends EditorMenu> extends EditorScreen
   protected Button homeButton;
   protected Button dialogButton;
   protected Button dialogButtonButton;
-  protected Button conditionsButton;
   protected Button saveButton;
-  protected Button cancelButton;
   protected Button deleteButton;
   protected TextField buttonNameBox;
   protected Button buttonNameToLabelButton;
@@ -192,19 +190,18 @@ public class DialogButtonEditorScreen<T extends EditorMenu> extends EditorScreen
         this.getDialogButtonData().conditions() != null
             ? this.getDialogButtonData().conditions().size()
             : 0;
-    this.conditionsButton =
-        this.addRenderableWidget(
-            new ConditionButton(
-                this.leftPos + 10,
-                this.topPos + 95,
-                300,
-                conditionCount,
-                onPress -> {
-                  this.saveDialogButton();
-                  NetworkMessageHandlerManager.getServerHandler()
-                      .openConditionDataEditor(
-                          this.getEasyNPCUUID(), this.getDialogUUID(), this.getDialogButtonUUID());
-                }));
+    this.addRenderableWidget(
+        new ConditionButton(
+            this.leftPos + 10,
+            this.topPos + 95,
+            300,
+            conditionCount,
+            onPress -> {
+              this.saveDialogButton();
+              NetworkMessageHandlerManager.getServerHandler()
+                  .openConditionDataEditor(
+                      this.getEasyNPCUUID(), this.getDialogUUID(), this.getDialogButtonUUID());
+            }));
 
     this.saveButton =
         this.addRenderableWidget(
@@ -227,16 +224,15 @@ public class DialogButtonEditorScreen<T extends EditorMenu> extends EditorScreen
                 85,
                 onPress -> this.deleteDialogButton()));
 
-    this.cancelButton =
-        this.addRenderableWidget(
-            new CancelButton(
-                this.deleteButton.getX() + this.deleteButton.getWidth() + 10,
-                this.bottomPos - 35,
-                85,
-                "cancel",
-                onPress ->
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .openDialogEditor(this.getEasyNPCUUID(), this.getDialogUUID())));
+    this.addRenderableWidget(
+        new CancelButton(
+            this.deleteButton.getX() + this.deleteButton.getWidth() + 10,
+            this.bottomPos - 35,
+            85,
+            "cancel",
+            onPress ->
+                NetworkMessageHandlerManager.getServerHandler()
+                    .openDialogEditor(this.getEasyNPCUUID(), this.getDialogUUID())));
   }
 
   private void saveDialogButton() {

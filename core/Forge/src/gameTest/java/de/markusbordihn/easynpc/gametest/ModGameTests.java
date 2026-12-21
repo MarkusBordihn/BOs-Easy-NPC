@@ -505,6 +505,9 @@ public final class ModGameTests {
     TEST_FUNCTIONS.register(
         "distance_actions_trigger_again_while_others_stay",
         () -> DistanceActionTest::testDistanceActionsTriggerAgainWhileOthersStay);
+    TEST_FUNCTIONS.register(
+        "owner_is_greeted_again_after_login",
+        () -> DistanceActionTest::testOwnerIsGreetedAgainAfterLogin);
 
     TEST_FUNCTIONS.register(
         "navigation_type_changes_the_navigation",
@@ -855,6 +858,10 @@ public final class ModGameTests {
     TEST_FUNCTIONS.register(
         "sound_action_without_a_valid_sound_is_skipped",
         () -> SoundActionTest::testSoundActionWithoutAValidSoundIsSkipped);
+
+    TEST_FUNCTIONS.register(
+        "lever_is_pulled_with_and_without_held_item",
+        () -> InteractBlockActionTest::testLeverIsPulledWithAndWithoutHeldItem);
 
     TEST_FUNCTIONS.register(
         "trade_actions_trigger_for_humanoid",

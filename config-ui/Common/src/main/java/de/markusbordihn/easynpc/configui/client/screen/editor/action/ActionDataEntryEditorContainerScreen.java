@@ -46,7 +46,6 @@ import de.markusbordihn.easynpc.configui.client.screen.editor.action.entry.SetSk
 import de.markusbordihn.easynpc.configui.client.screen.editor.action.entry.SimpleVisualActionEntry;
 import de.markusbordihn.easynpc.configui.client.screen.editor.action.entry.SoundActionEntry;
 import de.markusbordihn.easynpc.configui.client.screen.editor.action.entry.WaitActionEntry;
-import de.markusbordihn.easynpc.configui.data.editor.EditorType;
 import de.markusbordihn.easynpc.configui.data.screen.AdditionalScreenData;
 import de.markusbordihn.easynpc.configui.menu.editor.EditorMenu;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
@@ -54,8 +53,6 @@ import de.markusbordihn.easynpc.data.action.ActionDataEntry;
 import de.markusbordihn.easynpc.data.action.ActionDataSet;
 import de.markusbordihn.easynpc.data.action.ActionDataType;
 import de.markusbordihn.easynpc.data.action.ActionEventType;
-import de.markusbordihn.easynpc.data.configuration.ConfigurationType;
-import de.markusbordihn.easynpc.network.components.TextComponent;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -68,9 +65,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -79,17 +74,11 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
   private final ActionDataEntry actionDataEntry;
   private final ActionDataSet actionDataSet;
   private final ActionEventType actionEventType;
-  private final ConfigurationType configurationType;
-  private final EditorType editorType;
+  private final ActionEditorContext context;
   private final UUID actionDataEntryId;
-  protected Button actionDataTypeButton;
-  protected Button cancelButton;
   protected Button conditionsButton;
   protected Button deleteButton;
-  protected Button homeButton;
   protected Button saveButton;
-  protected Button navigationLevelOne;
-  protected Button navigationLevelTwo;
   protected int contentTop;
   private ActionEntryWidget actionEntryWidget;
   private ActionDataType actionDataType;
@@ -97,9 +86,10 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
   public ActionDataEntryEditorContainerScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
     this.actionEventType = this.getAdditionalScreenData().getActionEventType();
-    this.configurationType = this.getAdditionalScreenData().getConfigurationType();
-    this.editorType = this.getAdditionalScreenData().getEditorType();
-    this.actionDataSet = this.getActionDataSet();
+    this.context = ActionEditorContext.resolve(this);
+    ActionDataSet existingActionDataSet = this.context.loadActionDataSet();
+    this.actionDataSet =
+        existingActionDataSet != null ? existingActionDataSet : new ActionDataSet();
 
     this.actionDataEntryId = this.getActionDataEntryUUID();
     this.actionDataEntry = this.getActionDataEntry();
@@ -107,25 +97,6 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
         this.actionDataEntry.actionDataType() != ActionDataType.NONE
             ? this.actionDataEntry.actionDataType()
             : ActionDataType.COMMAND;
-  }
-
-  private ActionDataSet getActionDataSet() {
-    ActionDataSet resolvedActionDataSet = null;
-    if (this.actionEventType != null && this.actionEventType != ActionEventType.NONE) {
-      resolvedActionDataSet =
-          this.getAdditionalScreenData().getActionEventSet().getActionEvents(this.actionEventType);
-    } else if (this.editorType == EditorType.DIALOG_BUTTON) {
-      resolvedActionDataSet = this.getDialogButtonData().actionDataSet();
-    } else if (this.editorType == EditorType.TRADING_OFFER_ACTION) {
-      resolvedActionDataSet = this.getAdditionalScreenData().getTradingOfferActionDataSet();
-    }
-
-    if (resolvedActionDataSet == null) {
-      log.error("No valid action data set found for {}!", this.getEasyNPCUUID());
-      return new ActionDataSet();
-    }
-
-    return resolvedActionDataSet;
   }
 
   private ActionDataEntry getActionDataEntry() {
@@ -206,32 +177,11 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
             this.getEasyNPCUUID(),
             this.actionDataEntryId,
             this.actionEventType,
-            this.configurationType,
-            this.editorType,
+            this.getAdditionalScreenData().getConfigurationType(),
+            this.getAdditionalScreenData().getEditorType(),
             this.getDialogUUID(),
             this.getDialogButtonUUID(),
             this.menu.getPageIndex());
-  }
-
-  private void navigateToActionDataEditor() {
-    if (this.editorType == EditorType.TRADING_OFFER_ACTION) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openTradingOfferActionEditor(
-              this.getEasyNPCUUID(), this.menu.getPageIndex(), this.configurationType);
-    } else if (this.actionEventType != null && this.actionEventType != ActionEventType.NONE) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openActionDataEditor(
-              this.getEasyNPCUUID(), this.actionEventType, this.configurationType);
-    } else if (this.editorType == EditorType.DIALOG_BUTTON) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .openActionDataEditor(
-              this.getEasyNPCUUID(),
-              this.editorType,
-              this.getDialogUUID(),
-              this.getDialogButtonUUID());
-    } else {
-      log.error("No valid action event type found for {}!", this.getEasyNPCUUID());
-    }
   }
 
   private void saveActionDataEntry() {
@@ -247,52 +197,22 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
               .withConditionDataSet(existingActionDataEntry.conditionDataSet());
     }
     this.actionDataSet.put(this.actionDataEntryId, newActionDataEntry);
-    this.sendActionDataSet();
-  }
-
-  private void sendActionDataSet() {
-    if (this.editorType == EditorType.TRADING_OFFER_ACTION) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .changeTradingOfferAction(
-              this.getEasyNPCUUID(), this.menu.getPageIndex(), this.actionDataSet);
-    } else if (this.actionEventType != null && this.actionEventType != ActionEventType.NONE) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .actionEventChange(this.getEasyNPCUUID(), this.actionEventType, this.actionDataSet);
-    } else if (this.editorType == EditorType.DIALOG_BUTTON) {
-      NetworkMessageHandlerManager.getServerHandler()
-          .saveDialogButton(
-              this.getEasyNPCUUID(),
-              this.getDialogUUID(),
-              this.getDialogButtonUUID(),
-              this.getDialogButtonData().withActionDataSet(this.actionDataSet));
-    } else {
-      log.error(
-          "Unable to send Action Data Set {} for {}!", this.actionDataSet, this.getEasyNPCUUID());
-    }
+    this.context.saveActionDataSet(this.actionDataSet);
   }
 
   private void deleteActionDataEntry() {
-    if (this.minecraft == null || this.actionDataEntryId == null) {
+    if (this.actionDataEntryId == null) {
       return;
     }
 
-    this.minecraft.setScreenAndShow(
-        new ConfirmScreen(
-            confirmed -> {
-              if (confirmed) {
-                this.actionDataSet.remove(this.actionDataEntryId);
-                this.sendActionDataSet();
-                this.navigateToActionDataEditor();
-              } else {
-                this.minecraft.setScreenAndShow(this);
-              }
-            },
-            TextComponent.getTranslatedConfigText("removeActionDataEntry.deleteQuestion"),
-            TextComponent.getTranslatedConfigText(
-                "removeActionDataEntry.deleteWarning",
-                this.actionDataEntry.actionDataType().toString()),
-            TextComponent.getTranslatedConfigText("removeActionDataEntry.deleteButton"),
-            CommonComponents.GUI_CANCEL));
+    this.confirmDelete(
+        "removeActionDataEntry",
+        this.actionDataEntry.actionDataType().name(),
+        () -> {
+          this.actionDataSet.remove(this.actionDataEntryId);
+          this.context.saveActionDataSet(this.actionDataSet);
+          this.context.openActionListEditor();
+        });
   }
 
   protected void changeActionDataType(SpinButton<?> spinButton) {
@@ -308,7 +228,7 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
 
     this.contentTop = this.topPos + 20;
 
-    this.homeButton =
+    Button homeButton =
         this.addRenderableWidget(
             new TextButton(
                 this.leftPos + 3,
@@ -316,40 +236,39 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
                 10,
                 16,
                 "<",
-                onPress -> this.navigateToActionDataEditor()));
+                onPress -> this.context.openActionListEditor()));
 
-    this.navigationLevelOne =
+    Button actionsButton =
         this.addRenderableWidget(
             new ActionsButton(
-                this.homeButton.getX() + this.homeButton.getWidth(),
+                homeButton.getX() + homeButton.getWidth(),
                 this.topPos + 3,
                 140,
                 "Actions",
-                onPress -> this.navigateToActionDataEditor()));
+                onPress -> this.context.openActionListEditor()));
 
     int actionDataEntryPosition = this.actionDataSet.getPosition(this.actionDataEntry);
-    this.navigationLevelTwo =
+    Button actionButton =
         this.addRenderableWidget(
             new ActionButton(
-                this.navigationLevelOne.getX() + this.navigationLevelOne.getWidth(),
+                actionsButton.getX() + actionsButton.getWidth(),
                 this.topPos + 3,
                 140,
                 actionDataEntryPosition == -1
                     ? "Action: New"
                     : "Action: " + actionDataEntryPosition,
-                onPress -> this.navigateToActionDataEditor()));
-    this.navigationLevelTwo.active = false;
+                onPress -> this.context.openActionListEditor()));
+    actionButton.active = false;
 
-    this.actionDataTypeButton =
-        this.addRenderableWidget(
-            new SpinButton<>(
-                this.leftPos + 105,
-                this.contentTop + 5,
-                216,
-                16,
-                this.getAvailableActionDataTypes(),
-                this.actionDataType,
-                this::changeActionDataType));
+    this.addRenderableWidget(
+        new SpinButton<>(
+            this.leftPos + 105,
+            this.contentTop + 5,
+            216,
+            16,
+            this.getAvailableActionDataTypes(),
+            this.actionDataType,
+            this::changeActionDataType));
 
     int conditionCount =
         this.actionDataEntry.conditionDataSet() != null
@@ -374,7 +293,7 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
                 "save",
                 onPress -> {
                   this.saveActionDataEntry();
-                  this.navigateToActionDataEditor();
+                  this.context.openActionListEditor();
                 }));
 
     this.deleteButton =
@@ -385,14 +304,13 @@ public class ActionDataEntryEditorContainerScreen<T extends EditorMenu> extends 
                 85,
                 onPress -> this.deleteActionDataEntry()));
 
-    this.cancelButton =
-        this.addRenderableWidget(
-            new CancelButton(
-                this.deleteButton.getX() + this.deleteButton.getWidth() + 10,
-                this.bottomPos - 35,
-                85,
-                "cancel",
-                onPress -> this.navigateToActionDataEditor()));
+    this.addRenderableWidget(
+        new CancelButton(
+            this.deleteButton.getX() + this.deleteButton.getWidth() + 10,
+            this.bottomPos - 35,
+            85,
+            "cancel",
+            onPress -> this.context.openActionListEditor()));
 
     switch (this.actionDataType) {
       case CLOSE_DIALOG:
