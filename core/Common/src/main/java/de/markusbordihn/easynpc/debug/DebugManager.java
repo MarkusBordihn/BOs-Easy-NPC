@@ -116,8 +116,4 @@ public final class DebugManager {
   public static void setDevelopmentEnvironment(boolean isDevelopmentEnvironment) {
     DebugManager.isDevelopmentEnvironment = isDevelopmentEnvironment;
   }
-
-  public static boolean isDebugMode() {
-    return isDevelopmentEnvironment() || isDebugLevel(Constants.LOG_NAME);
-  }
 }

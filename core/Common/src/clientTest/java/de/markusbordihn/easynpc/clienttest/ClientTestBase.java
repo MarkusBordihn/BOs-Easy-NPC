@@ -61,6 +61,8 @@ abstract class ClientTestBase {
         .withGuiScale(2)
         .withAllowedCommands("summon", "kill", "tag", "easy_npc")
         .withWorld()
+        // Clouds keep drifting while the toolkit stops the day time and the weather.
+        .withRenderSettings(Parameters.of("clouds", "off"))
         .withLayoutChecksOnScreenshot();
   }
 

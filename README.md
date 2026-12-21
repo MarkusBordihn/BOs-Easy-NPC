@@ -1,4 +1,4 @@
-# 🗣 Easy NPC (26.4)
+# 🗣 Easy NPC (26.4.1)
 
 ![Easy NPC Versions](http://cf.way2muchnoise.eu/versions/Minecraft_559312_all.svg)
 
@@ -12,7 +12,7 @@
 [![Open Issues](https://img.shields.io/github/issues/MarkusBordihn/BOs-Easy-NPC?style=flat&logo=Github&color=red)](https://github.com/MarkusBordihn/BOs-Easy-NPC/issues?q=is%3Aopen+%21label%3Aenhancement)
 [![Closed Issues](https://img.shields.io/github/issues-closed/MarkusBordihn/BOs-Easy-NPC?style=flat&logo=Github)](https://github.com/MarkusBordihn/BOs-Easy-NPC/issues?q=is%3Aclosed)
 
-[![CI](https://github.com/MarkusBordihn/BOs-Easy-NPC/actions/workflows/ci.yml/badge.svg?branch=26.4)](https://github.com/MarkusBordihn/BOs-Easy-NPC/actions/workflows/ci.yml)
+[![CI](https://github.com/MarkusBordihn/BOs-Easy-NPC/actions/workflows/ci.yml/badge.svg?branch=26.4.1)](https://github.com/MarkusBordihn/BOs-Easy-NPC/actions/workflows/ci.yml)
 
 [![Wiki](https://img.shields.io/badge/dynamic/json?label=Wiki&labelColor=black&color=grey&query=title&url=https://api.modrinth.com/v2/project/CgGEe1h3&style=flat&logo=github)][wiki]
 

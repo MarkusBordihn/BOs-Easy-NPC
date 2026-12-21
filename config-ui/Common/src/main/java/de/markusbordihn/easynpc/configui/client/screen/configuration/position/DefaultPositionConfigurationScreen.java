@@ -28,7 +28,6 @@ import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
 import de.markusbordihn.easynpc.data.attribute.EntityAttributes;
 import de.markusbordihn.easynpc.data.attribute.EnvironmentalAttributeType;
-import de.markusbordihn.easynpc.network.components.TextComponent;
 import de.markusbordihn.easynpc.utils.ValueUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -43,22 +42,11 @@ public class DefaultPositionConfigurationScreen<T extends ConfigurationMenu>
 
   private static final float POSITION_STEPS = 0.5f;
   private static final int HOME_POSITION_BUTTON_WIDTH = 140;
-  protected EditBox positionXBox;
-  protected EditBox positionYBox;
-  protected EditBox positionZBox;
   protected Checkbox positionFreefallCheckbox;
-  protected Checkbox positionNoGravityCheckbox;
-  protected double positionX = 0.0D;
-  protected double positionY = 0.0D;
-  protected double positionZ = 0.0D;
-  protected Button positionXMinusButton;
-  protected Button positionXPlusButton;
-  protected Button positionYMinusButton;
-  protected Button positionYPlusButton;
-  protected Button positionZMinusButton;
-  protected Button positionZPlusButton;
   protected Button setHomePositionButton;
-  protected Button resetHomePositionButton;
+  private PositionAxis positionX;
+  private PositionAxis positionY;
+  private PositionAxis positionZ;
 
   public DefaultPositionConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
@@ -73,139 +61,41 @@ public class DefaultPositionConfigurationScreen<T extends ConfigurationMenu>
     this.defaultPositionButton.active = false;
 
     Vec3 entityPosition = this.getEasyNPCEntity().position();
-    this.positionX = entityPosition.x;
-    this.positionY = entityPosition.y;
-    this.positionZ = entityPosition.z;
-
     int positionTopPos = this.contentTopPos + 10;
-
-    this.positionXBox =
-        this.addRenderableWidget(
-            new TextField(this.font, this.contentLeftPos + 15, positionTopPos, 60));
-    this.positionXBox.setMaxLength(8);
-    this.positionXBox.setValue(String.valueOf(this.positionX));
-    this.positionXBox.setResponder(consumer -> {
-      this.positionX = ValueUtils.getDoubleValue(this.positionXBox.getValue());
-      NetworkMessageHandlerManager.getServerHandler()
-          .positionChange(
-              this.getEasyNPCUUID(), new Vec3(this.positionX, this.positionY, this.positionZ));
-    });
-    this.positionXMinusButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.positionXBox.getX() - 15,
-                this.positionXBox.getY(),
-                15,
-                "-",
-                button -> {
-                  this.positionX -= POSITION_STEPS;
-                  this.positionXBox.setValue(String.valueOf(this.positionX));
-                }));
-    this.positionXPlusButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.positionXBox.getX() + this.positionXBox.getWidth() + 1,
-                this.positionXBox.getY(),
-                15,
-                "+",
-                button -> {
-                  this.positionX += POSITION_STEPS;
-                  this.positionXBox.setValue(String.valueOf(this.positionX));
-                }));
-
-    this.positionYBox =
-        this.addRenderableWidget(
-            new TextField(this.font, this.contentLeftPos + 111, positionTopPos, 60));
-    this.positionYBox.setMaxLength(8);
-    this.positionYBox.setValue(String.valueOf(this.positionY));
-    this.positionYBox.setResponder(consumer -> {
-      this.positionY = ValueUtils.getDoubleValue(this.positionYBox.getValue());
-      NetworkMessageHandlerManager.getServerHandler()
-          .positionChange(
-              this.getEasyNPCUUID(), new Vec3(this.positionX, this.positionY, this.positionZ));
-    });
-    this.positionYMinusButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.positionYBox.getX() - 15,
-                this.positionYBox.getY(),
-                15,
-                TextComponent.getText("-"),
-                button -> {
-                  this.positionY -= POSITION_STEPS;
-                  this.positionYBox.setValue(String.valueOf(this.positionY));
-                }));
-    this.positionYPlusButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.positionYBox.getX() + this.positionYBox.getWidth() + 1,
-                this.positionYBox.getY(),
-                15,
-                TextComponent.getText("+"),
-                button -> {
-                  this.positionY += POSITION_STEPS;
-                  this.positionYBox.setValue(String.valueOf(this.positionY));
-                }));
-
-    this.positionZBox =
-        this.addRenderableWidget(
-            new TextField(this.font, this.contentLeftPos + 207, positionTopPos, 60));
-    this.positionZBox.setMaxLength(8);
-    this.positionZBox.setValue(String.valueOf(this.positionZ));
-    this.positionZBox.setResponder(consumer -> {
-      this.positionZ = ValueUtils.getDoubleValue(this.positionZBox.getValue());
-      NetworkMessageHandlerManager.getServerHandler()
-          .positionChange(
-              this.getEasyNPCUUID(), new Vec3(this.positionX, this.positionY, this.positionZ));
-    });
-    this.positionZMinusButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.positionZBox.getX() - 15,
-                this.positionZBox.getY(),
-                15,
-                TextComponent.getText("-"),
-                button -> {
-                  this.positionZ -= POSITION_STEPS;
-                  this.positionZBox.setValue(String.valueOf(this.positionZ));
-                }));
-    this.positionZPlusButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.positionZBox.getX() + this.positionZBox.getWidth() + 1,
-                this.positionZBox.getY(),
-                15,
-                TextComponent.getText("+"),
-                button -> {
-                  this.positionZ += POSITION_STEPS;
-                  this.positionZBox.setValue(String.valueOf(this.positionZ));
-                }));
+    this.positionX =
+        new PositionAxis(
+            "Position X", this.contentLeftPos + 15, positionTopPos, entityPosition.x);
+    this.positionY =
+        new PositionAxis(
+            "Position Y", this.contentLeftPos + 111, positionTopPos, entityPosition.y);
+    this.positionZ =
+        new PositionAxis(
+            "Position Z", this.contentLeftPos + 207, positionTopPos, entityPosition.z);
 
     EntityAttributes attributeData =
         this.getEasyNPC().getEasyNPCAttributeData().getEntityAttributes();
-    this.positionNoGravityCheckbox =
-        this.addRenderableWidget(
-            new Checkbox(
-                this.contentLeftPos + 15,
-                positionTopPos + 20,
-                "no_gravity",
-                attributeData.getEnvironmentalAttributes().noGravity(),
-                checkbox -> {
-                  NetworkMessageHandlerManager.getServerHandler()
-                      .environmentalAttributeChange(
-                          this.getEasyNPCUUID(),
-                          EnvironmentalAttributeType.NO_GRAVITY,
-                          checkbox.selected());
+    this.addRenderableWidget(
+        new Checkbox(
+            this.contentLeftPos + 15,
+            positionTopPos + 20,
+            "no_gravity",
+            attributeData.getEnvironmentalAttributes().noGravity(),
+            checkbox -> {
+              NetworkMessageHandlerManager.getServerHandler()
+                  .environmentalAttributeChange(
+                      this.getEasyNPCUUID(),
+                      EnvironmentalAttributeType.NO_GRAVITY,
+                      checkbox.selected());
 
-                  if (checkbox.selected() && this.positionFreefallCheckbox.selected()) {
-                    this.positionFreefallCheckbox.setSelected(false);
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .environmentalAttributeChange(
-                            this.getEasyNPCUUID(), EnvironmentalAttributeType.FREEFALL, false);
-                  }
+              if (checkbox.selected() && this.positionFreefallCheckbox.selected()) {
+                this.positionFreefallCheckbox.setSelected(false);
+                NetworkMessageHandlerManager.getServerHandler()
+                    .environmentalAttributeChange(
+                        this.getEasyNPCUUID(), EnvironmentalAttributeType.FREEFALL, false);
+              }
 
-                  this.positionFreefallCheckbox.active = !checkbox.selected();
-                }));
+              this.positionFreefallCheckbox.active = !checkbox.selected();
+            }));
 
     this.positionFreefallCheckbox =
         this.addRenderableWidget(
@@ -226,7 +116,7 @@ public class DefaultPositionConfigurationScreen<T extends ConfigurationMenu>
     this.setHomePositionButton =
         this.addRenderableWidget(
             new TextButton(
-                this.positionXMinusButton.getX(),
+                this.contentLeftPos,
                 positionTopPos + 55,
                 HOME_POSITION_BUTTON_WIDTH,
                 "set_home_position",
@@ -234,16 +124,15 @@ public class DefaultPositionConfigurationScreen<T extends ConfigurationMenu>
                     NetworkMessageHandlerManager.getServerHandler()
                         .homePositionChange(
                             this.getEasyNPCUUID(), this.getEasyNPCEntity().blockPosition())));
-    this.resetHomePositionButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.setHomePositionButton.getX() + HOME_POSITION_BUTTON_WIDTH + 3,
-                positionTopPos + 55,
-                HOME_POSITION_BUTTON_WIDTH,
-                "reset_home_position",
-                button ->
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .homePositionChange(this.getEasyNPCUUID(), BlockPos.ZERO)));
+    this.addRenderableWidget(
+        new TextButton(
+            this.setHomePositionButton.getX() + HOME_POSITION_BUTTON_WIDTH + 3,
+            positionTopPos + 55,
+            HOME_POSITION_BUTTON_WIDTH,
+            "reset_home_position",
+            button ->
+                NetworkMessageHandlerManager.getServerHandler()
+                    .homePositionChange(this.getEasyNPCUUID(), BlockPos.ZERO)));
   }
 
   private String getHomePositionLabel() {
@@ -255,24 +144,9 @@ public class DefaultPositionConfigurationScreen<T extends ConfigurationMenu>
   public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
     super.extractRenderState(guiGraphics);
 
-    Text.drawString(
-        guiGraphics,
-        this.font,
-        "Position X",
-        this.positionXBox.getX() + 5,
-        this.positionXBox.getY() - 10);
-    Text.drawString(
-        guiGraphics,
-        this.font,
-        "Position Y",
-        this.positionYBox.getX() + 5,
-        this.positionYBox.getY() - 10);
-    Text.drawString(
-        guiGraphics,
-        this.font,
-        "Position Z",
-        this.positionZBox.getX() + 5,
-        this.positionZBox.getY() - 10);
+    this.positionX.renderLabel(guiGraphics);
+    this.positionY.renderLabel(guiGraphics);
+    this.positionZ.renderLabel(guiGraphics);
 
     Text.drawString(
         guiGraphics,
@@ -280,5 +154,53 @@ public class DefaultPositionConfigurationScreen<T extends ConfigurationMenu>
         this.getHomePositionLabel(),
         this.setHomePositionButton.getX(),
         this.setHomePositionButton.getY() - 12);
+  }
+
+  private class PositionAxis {
+
+    private final String label;
+    private final EditBox valueBox;
+    private double value;
+
+    private PositionAxis(String label, int left, int top, double value) {
+      DefaultPositionConfigurationScreen<T> screen = DefaultPositionConfigurationScreen.this;
+      this.label = label;
+      this.value = value;
+      this.valueBox = screen.addRenderableWidget(new TextField(screen.font, left, top, 60));
+      this.valueBox.setMaxLength(8);
+      this.valueBox.setValue(String.valueOf(value));
+      this.valueBox.setResponder(this::onValueChanged);
+      screen.addRenderableWidget(
+          new TextButton(left - 15, top, 15, "-", button -> this.move(-POSITION_STEPS)));
+      screen.addRenderableWidget(
+          new TextButton(
+              left + this.valueBox.getWidth() + 1,
+              top,
+              15,
+              "+",
+              button -> this.move(POSITION_STEPS)));
+    }
+
+    private void move(float offset) {
+      this.valueBox.setValue(String.valueOf(this.value + offset));
+    }
+
+    private void onValueChanged(String text) {
+      DefaultPositionConfigurationScreen<T> screen = DefaultPositionConfigurationScreen.this;
+      this.value = ValueUtils.getDoubleValue(text);
+      NetworkMessageHandlerManager.getServerHandler()
+          .positionChange(
+              screen.getEasyNPCUUID(),
+              new Vec3(screen.positionX.value, screen.positionY.value, screen.positionZ.value));
+    }
+
+    private void renderLabel(GuiGraphicsExtractor guiGraphics) {
+      Text.drawString(
+          guiGraphics,
+          DefaultPositionConfigurationScreen.this.font,
+          this.label,
+          this.valueBox.getX() + 5,
+          this.valueBox.getY() - 10);
+    }
   }
 }

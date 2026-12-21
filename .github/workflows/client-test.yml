@@ -14,7 +14,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: MarkusBordihn/BOs-Client-Runtime-Interface-Toolkit
-          ref: '26.4'
+          ref: '26.4.1'
           path: client-runtime-interface-toolkit
 
       - uses: actions/setup-java@v4

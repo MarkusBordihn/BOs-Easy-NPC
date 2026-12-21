@@ -41,19 +41,16 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
 import java.util.zip.Deflater;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class SkinTypeRenderClientTest extends ClientTestBase {
+class SkinTypeRenderClientTest extends ViewingPlatformTestBase {
 
   private static final String NPC_TYPE = "easy_npc:humanoid";
-  private static final int PLATFORM_Y = 100;
-  private static final int VIEW_Y = PLATFORM_Y + 1;
-  private static final long SETTLED_TICKS = 5;
   private static final long SKIN_RENDER_TICKS = 20;
-  private static final long PLATFORM_LIGHTING_TICKS = 40;
   private static final EntitySpawn NPC_SPAWN = EntitySpawn.of(NPC_TYPE, 0.5, VIEW_Y, 3.5);
   private static final String DEFAULT_SKIN_DATA = "SkinData:{Type:\"DEFAULT\"}";
   private static final String HIDDEN_NAME_TAG_DATA =
@@ -68,12 +65,18 @@ class SkinTypeRenderClientTest extends ClientTestBase {
   private static final int MAXIMUM_SHARED_SKIN_FILE_SIZE = 768 * 1024;
   private static final long SERVER_SKIN_RENDER_TICKS = 60;
 
-  private static String retainEmptyPlatformFrame() {
-    awaitWorldSetupCapability();
-    placeScene("viewing_platform", -3, PLATFORM_Y, -1);
-    client.teleport(0.5, VIEW_Y, 0.5, 0, 0);
-    client.await(Until.ticksElapsed(PLATFORM_LIGHTING_TICKS));
-    return client.retainFrame();
+  private static String emptyPlatformFrame;
+  private static String defaultSkinFrame;
+  private static CaptureCrop npcBounds;
+
+  @BeforeAll
+  static void captureDefaultSkin() {
+    emptyPlatformFrame = retainEmptyPlatformFrame();
+    UUID defaultSkinNPCUUID = spawnWithoutNameFacingPlayer(DEFAULT_SKIN_DATA);
+    client.await(Until.ticksElapsed(SKIN_RENDER_TICKS));
+    npcBounds = changedBounds(emptyPlatformFrame);
+    defaultSkinFrame = client.retainFrame();
+    removeAndAwaitAbsent(defaultSkinNPCUUID);
   }
 
   private static UUID spawnWithoutNameFacingPlayer(String skinData) {
@@ -93,7 +96,7 @@ class SkinTypeRenderClientTest extends ClientTestBase {
     return client.compare(referenceFrame, MODEL_COMPARE).comparison().changedBounds().orElseThrow();
   }
 
-  private static double regionChange(String referenceFrame, CaptureCrop npcBounds, long height) {
+  private static double regionChange(String referenceFrame, long height) {
     return client
         .compare(
             referenceFrame,
@@ -172,12 +175,6 @@ class SkinTypeRenderClientTest extends ClientTestBase {
   }
 
   private static double serverSkinChange(String caseName, byte[] skinFileContent) {
-    String emptyPlatformFrame = retainEmptyPlatformFrame();
-    UUID defaultSkinNPCUUID = spawnWithoutNameFacingPlayer(DEFAULT_SKIN_DATA);
-    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
-    String defaultSkinFrame = client.retainFrame();
-    removeAndAwaitAbsent(defaultSkinNPCUUID);
-
     String skinFileName = "clienttest_" + caseName + "_" + UUID.randomUUID() + ".png";
     Set<String> skinFilesBefore = listHumanoidSkinFiles();
     try (FileOverride serverSkinFile =
@@ -201,7 +198,7 @@ class SkinTypeRenderClientTest extends ClientTestBase {
                 + (int) skinUUID.getLeastSignificantBits()
                 + "]}");
     client.await(Until.ticksElapsed(SERVER_SKIN_RENDER_TICKS));
-    double skinChange = regionChange(defaultSkinFrame, npcBounds, npcBounds.height());
+    double skinChange = regionChange(defaultSkinFrame, npcBounds.height());
     client.saveScreenshot(caseName);
     removeAndAwaitAbsent(testedNPCUUID);
     client.runCommand("easy_npc reload skins");
@@ -254,15 +251,9 @@ class SkinTypeRenderClientTest extends ClientTestBase {
       })
   @DisplayName("Skins without a usable UUID spawn and render the default skin")
   void skinsWithoutUsableUUIDRenderDefaultSkin(String caseName, String skinData) {
-    String emptyPlatformFrame = retainEmptyPlatformFrame();
-    UUID defaultSkinNPCUUID = spawnWithoutNameFacingPlayer(DEFAULT_SKIN_DATA);
-    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
-    String defaultSkinFrame = client.retainFrame();
-    removeAndAwaitAbsent(defaultSkinNPCUUID);
-
     UUID testedNPCUUID = spawnWithoutNameFacingPlayer(skinData);
     client.await(Until.ticksElapsed(SKIN_RENDER_TICKS));
-    double skinChange = regionChange(defaultSkinFrame, npcBounds, npcBounds.height());
+    double skinChange = regionChange(defaultSkinFrame, npcBounds.height());
     client.saveScreenshot(caseName);
     removeAndAwaitAbsent(testedNPCUUID);
 
@@ -274,18 +265,12 @@ class SkinTypeRenderClientTest extends ClientTestBase {
   @Test
   @DisplayName("A resource location skin renders its own texture instead of the default skin")
   void resourceLocationSkinRendersOwnTexture() {
-    String emptyPlatformFrame = retainEmptyPlatformFrame();
-    UUID defaultSkinNPCUUID = spawnWithoutNameFacingPlayer(DEFAULT_SKIN_DATA);
-    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
-    String defaultSkinFrame = client.retainFrame();
-    removeAndAwaitAbsent(defaultSkinNPCUUID);
-
     UUID testedNPCUUID =
         spawnWithoutNameFacingPlayer(
             "SkinData:{Type:\"RESOURCE_LOCATION\","
                 + "Texture:\"easy_npc:textures/entity/humanoid/humanoid_template.png\"}");
     client.await(Until.ticksElapsed(SKIN_RENDER_TICKS));
-    double skinChange = regionChange(defaultSkinFrame, npcBounds, npcBounds.height());
+    double skinChange = regionChange(defaultSkinFrame, npcBounds.height());
     client.saveScreenshot("resource_location_skin");
     removeAndAwaitAbsent(testedNPCUUID);
 
@@ -297,14 +282,9 @@ class SkinTypeRenderClientTest extends ClientTestBase {
   @Test
   @DisplayName("A skin of type NONE renders no visible model")
   void noneSkinRendersNoVisibleModel() {
-    String emptyPlatformFrame = retainEmptyPlatformFrame();
-    UUID defaultSkinNPCUUID = spawnWithoutNameFacingPlayer(DEFAULT_SKIN_DATA);
-    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
-    removeAndAwaitAbsent(defaultSkinNPCUUID);
-
     UUID testedNPCUUID = spawnWithoutNameFacingPlayer("SkinData:{Type:\"NONE\"}");
     client.await(Until.ticksElapsed(SKIN_RENDER_TICKS));
-    double modelChange = regionChange(emptyPlatformFrame, npcBounds, npcBounds.height() / 2);
+    double modelChange = regionChange(emptyPlatformFrame, npcBounds.height() / 2);
     client.saveScreenshot("none_skin");
     removeAndAwaitAbsent(testedNPCUUID);
 

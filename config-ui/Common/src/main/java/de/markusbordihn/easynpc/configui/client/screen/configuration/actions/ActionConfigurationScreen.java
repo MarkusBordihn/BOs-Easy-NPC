@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.configuration.actions;
 
-import de.markusbordihn.easynpc.client.screen.components.TextButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.AddButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.EditButton;
 import de.markusbordihn.easynpc.configui.client.screen.configuration.ConfigurationScreen;
@@ -50,38 +49,13 @@ public class ActionConfigurationScreen<T extends ConfigurationMenu> extends Conf
   public void init() {
     super.init();
 
-    this.basicActionButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos,
-                this.buttonTopPos,
-                76,
-                "basic",
-                onPress -> this.openConfiguration(ConfigurationType.BASIC_ACTION)));
+    this.basicActionButton = this.addTabButton(76, "basic", ConfigurationType.BASIC_ACTION);
     this.dialogActionButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.basicActionButton.getX() + this.basicActionButton.getWidth(),
-                this.buttonTopPos,
-                76,
-                "dialog_actions",
-                onPress -> this.openConfiguration(ConfigurationType.DIALOG_ACTION)));
+        this.addTabButton(76, "dialog_actions", ConfigurationType.DIALOG_ACTION);
     this.distanceActionButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.dialogActionButton.getX() + this.dialogActionButton.getWidth(),
-                this.buttonTopPos,
-                76,
-                "distance_actions",
-                onPress -> this.openConfiguration(ConfigurationType.DISTANCE_ACTION)));
+        this.addTabButton(76, "distance_actions", ConfigurationType.DISTANCE_ACTION);
     this.intervalActionButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.distanceActionButton.getX() + this.distanceActionButton.getWidth(),
-                this.buttonTopPos,
-                76,
-                "interval_actions",
-                onPress -> this.openConfiguration(ConfigurationType.INTERVAL_ACTION)));
+        this.addTabButton(76, "interval_actions", ConfigurationType.INTERVAL_ACTION);
   }
 
   protected void addActionDataButtons(

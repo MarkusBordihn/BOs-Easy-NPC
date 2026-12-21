@@ -119,6 +119,11 @@ public final class ConfigurationScreenTest {
     helper.succeed();
   }
 
+  public static void testIntervalActionScreenReceivesExistingActions(GameTestHelper helper) {
+    ConfigurationScreenTestHelper.testIntervalActionScreenReceivesExistingActions(
+        helper, ModEntityType.getEntityType(ModNPCEntityType.HUMANOID));
+  }
+
   public static void testBasicDialogConfigurationScreen(GameTestHelper helper) {
     ConfigurationScreenTestHelper.testConfigurationScreen(
         helper,

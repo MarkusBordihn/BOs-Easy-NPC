@@ -53,55 +53,52 @@ import de.markusbordihn.easynpc.client.renderer.entity.raw.ZombieVillagerRawRend
 import de.markusbordihn.easynpc.client.renderer.entity.raw.ZombifiedPiglinRawRenderer;
 import de.markusbordihn.easynpc.entity.ModRawEntityType;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
 
 public enum ModRawEntityRenderer {
-  ALLAY(ModRawEntityType.ALLAY, () -> AllayRawRenderer::new),
-  BOGGED(ModRawEntityType.BOGGED, () -> BoggedRawRenderer::new),
-  CAT(ModRawEntityType.CAT, () -> CatRawRenderer::new),
-  CHICKEN(ModRawEntityType.CHICKEN, () -> ChickenRawRenderer::new),
-  CREEPER(ModRawEntityType.CREEPER, () -> CreeperRawRenderer::new),
-  DROWNED(ModRawEntityType.DROWNED, () -> DrownedRawRenderer::new),
-  ENDER_MAN(ModRawEntityType.ENDER_MAN, () -> EnderManRawRenderer::new),
-  EVOKER(ModRawEntityType.EVOKER, () -> EvokerRawRenderer::new),
-  FOX(ModRawEntityType.FOX, () -> FoxRawRenderer::new),
-  GHAST(ModRawEntityType.GHAST, () -> GhastRawRenderer::new),
-  HORSE(ModRawEntityType.HORSE, () -> HorseRawRenderer::new),
-  HUSK(ModRawEntityType.HUSK, () -> HuskRawRenderer::new),
-  ILLUSIONER(ModRawEntityType.ILLUSIONER, () -> IllusionerRawRenderer::new),
-  IRON_GOLEM(ModRawEntityType.IRON_GOLEM, () -> IronGolemRawRenderer::new),
-  PIG(ModRawEntityType.PIG, () -> PigRawRenderer::new),
-  PIGLIN_BRUTE(ModRawEntityType.PIGLIN_BRUTE, () -> PiglinBruteRawRenderer::new),
-  PIGLIN(ModRawEntityType.PIGLIN, () -> PiglinRawRenderer::new),
-  PILLAGER(ModRawEntityType.PILLAGER, () -> PillagerRawRenderer::new),
-  SKELETON(ModRawEntityType.SKELETON, () -> SkeletonRawRenderer::new),
-  SPIDER(ModRawEntityType.SPIDER, () -> SpiderRawRenderer::new),
-  SLIME(ModRawEntityType.SLIME, () -> SlimeRawRenderer::new),
-  STRAY(ModRawEntityType.STRAY, () -> StrayRawRenderer::new),
-  VEX(ModRawEntityType.VEX, () -> VexRawRenderer::new),
-  VILLAGER(ModRawEntityType.VILLAGER, () -> VillagerRawRenderer::new),
-  WANDERING_TRADER(ModRawEntityType.WANDERING_TRADER, () -> WanderingTraderRawRenderer::new),
-  VINDICATOR(ModRawEntityType.VINDICATOR, () -> VindicatorRawRenderer::new),
-  WITCH(ModRawEntityType.WITCH, () -> WitchRawRenderer::new),
-  WITHER_SKELETON(ModRawEntityType.WITHER_SKELETON, () -> WitherSkeletonRawRenderer::new),
-  WOLF(ModRawEntityType.WOLF, () -> WolfRawRenderer::new),
-  ZOMBIE(ModRawEntityType.ZOMBIE, () -> ZombieRawRenderer::new),
-  ZOMBIFIED_PIGLIN(ModRawEntityType.ZOMBIFIED_PIGLIN, () -> ZombifiedPiglinRawRenderer::new),
-  ZOMBIE_VILLAGER(ModRawEntityType.ZOMBIE_VILLAGER, () -> ZombieVillagerRawRenderer::new);
+  ALLAY(ModRawEntityType.ALLAY, AllayRawRenderer::new),
+  BOGGED(ModRawEntityType.BOGGED, BoggedRawRenderer::new),
+  CAT(ModRawEntityType.CAT, CatRawRenderer::new),
+  CHICKEN(ModRawEntityType.CHICKEN, ChickenRawRenderer::new),
+  CREEPER(ModRawEntityType.CREEPER, CreeperRawRenderer::new),
+  DROWNED(ModRawEntityType.DROWNED, DrownedRawRenderer::new),
+  ENDER_MAN(ModRawEntityType.ENDER_MAN, EnderManRawRenderer::new),
+  EVOKER(ModRawEntityType.EVOKER, EvokerRawRenderer::new),
+  FOX(ModRawEntityType.FOX, FoxRawRenderer::new),
+  GHAST(ModRawEntityType.GHAST, GhastRawRenderer::new),
+  HORSE(ModRawEntityType.HORSE, HorseRawRenderer::new),
+  HUSK(ModRawEntityType.HUSK, HuskRawRenderer::new),
+  ILLUSIONER(ModRawEntityType.ILLUSIONER, IllusionerRawRenderer::new),
+  IRON_GOLEM(ModRawEntityType.IRON_GOLEM, IronGolemRawRenderer::new),
+  PIG(ModRawEntityType.PIG, PigRawRenderer::new),
+  PIGLIN_BRUTE(ModRawEntityType.PIGLIN_BRUTE, PiglinBruteRawRenderer::new),
+  PIGLIN(ModRawEntityType.PIGLIN, PiglinRawRenderer::new),
+  PILLAGER(ModRawEntityType.PILLAGER, PillagerRawRenderer::new),
+  SKELETON(ModRawEntityType.SKELETON, SkeletonRawRenderer::new),
+  SPIDER(ModRawEntityType.SPIDER, SpiderRawRenderer::new),
+  SLIME(ModRawEntityType.SLIME, SlimeRawRenderer::new),
+  STRAY(ModRawEntityType.STRAY, StrayRawRenderer::new),
+  VEX(ModRawEntityType.VEX, VexRawRenderer::new),
+  VILLAGER(ModRawEntityType.VILLAGER, VillagerRawRenderer::new),
+  WANDERING_TRADER(ModRawEntityType.WANDERING_TRADER, WanderingTraderRawRenderer::new),
+  VINDICATOR(ModRawEntityType.VINDICATOR, VindicatorRawRenderer::new),
+  WITCH(ModRawEntityType.WITCH, WitchRawRenderer::new),
+  WITHER_SKELETON(ModRawEntityType.WITHER_SKELETON, WitherSkeletonRawRenderer::new),
+  WOLF(ModRawEntityType.WOLF, WolfRawRenderer::new),
+  ZOMBIE(ModRawEntityType.ZOMBIE, ZombieRawRenderer::new),
+  ZOMBIFIED_PIGLIN(ModRawEntityType.ZOMBIFIED_PIGLIN, ZombifiedPiglinRawRenderer::new),
+  ZOMBIE_VILLAGER(ModRawEntityType.ZOMBIE_VILLAGER, ZombieVillagerRawRenderer::new);
 
   private final ModRawEntityType entityType;
-  private final Supplier<
-          Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>>
+  private final Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>
       renderer;
 
   ModRawEntityRenderer(
       final ModRawEntityType entityType,
-      final Supplier<
-              Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>>
+      final Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>
           renderer) {
     this.entityType = entityType;
     this.renderer = renderer;
@@ -113,6 +110,6 @@ public enum ModRawEntityRenderer {
 
   public Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>
       getRenderer() {
-    return this.renderer.get();
+    return this.renderer;
   }
 }

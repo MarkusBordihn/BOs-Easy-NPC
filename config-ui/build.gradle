@@ -2,7 +2,7 @@ buildscript {
   // The toolkit is only published to Maven Local, so its client test plugin stays optional and a
   // machine without it still builds and runs the game tests.
   String toolkitPluginModule = "client_runtime_interface_toolkit-gradle-plugin-${minecraft_version}"
-  String toolkitPluginVersion = '2.4.0'
+  String toolkitPluginVersion = '2.5.0'
   File toolkitPluginDirectory = new File(
       System.getProperty('maven.repo.local', "${System.getProperty('user.home')}/.m2/repository"),
       "de/markusbordihn/clientruntimeinterfacetoolkit/${toolkitPluginModule}/${toolkitPluginVersion}")
@@ -70,8 +70,12 @@ subprojects {
 
   tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    // Local variable tables only serve the IDE debugger; stack traces keep source file and line.
-    if (!Boolean.getBoolean('idea.active')) {
+    // Local variable tables only serve the IDE debugger and add 10 % to the jar; stack traces keep
+    // source file and line. publishMods also runs from IntelliJ, so idea.active alone is not enough.
+    def isDebuggableRun = gradle.startParameter.taskNames.any { taskName ->
+      taskName.toLowerCase().contains('run') || taskName.toLowerCase().endsWith('classes')
+    }
+    if (!(Boolean.getBoolean('idea.active') && isDebuggableRun)) {
       options.debugOptions.debugLevel = 'source,lines'
     }
   }

@@ -26,8 +26,8 @@
   "accessWidener": "easynpcconfig.accesswidener",
   "depends": {
     "fabricloader": ">=0.18.6",
-    "fabric-api": ">=0.169.3+26.4",
-    "minecraft": "26.4",
+    "fabric-api": ">=0.170.0+26.4.1",
+    "minecraft": "26.4.1",
     "java": ">=25",
     "easy_npc": ">=${version} <${nextMajorVersion}"
   },

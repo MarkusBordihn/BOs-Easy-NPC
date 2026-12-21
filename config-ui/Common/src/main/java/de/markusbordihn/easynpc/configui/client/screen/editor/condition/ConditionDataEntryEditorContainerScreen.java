@@ -25,10 +25,8 @@ import de.markusbordihn.easynpc.client.screen.components.TextButton;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.configui.client.screen.EditorScreen;
 import de.markusbordihn.easynpc.configui.client.screen.components.ActionButton;
-import de.markusbordihn.easynpc.configui.client.screen.components.ActionsButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.CancelButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.DeleteButton;
-import de.markusbordihn.easynpc.configui.client.screen.components.DialogButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.SaveButton;
 import de.markusbordihn.easynpc.configui.client.screen.editor.condition.entry.AdvancementConditionEntry;
 import de.markusbordihn.easynpc.configui.client.screen.editor.condition.entry.ChanceConditionEntry;
@@ -59,8 +57,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -74,13 +70,6 @@ public class ConditionDataEntryEditorContainerScreen<T extends EditorMenu> exten
   private final ConditionDataSet conditionDataSet;
   private final UUID conditionDataEntryId;
   private final ConditionEditorContext context;
-  protected Button homeButton;
-  protected Button contextButton;
-  protected Button conditionsButton;
-  protected Button saveButton;
-  protected Button cancelButton;
-  protected Button deleteButton;
-  protected Button conditionTypeButton;
   protected int contentTop;
   private int conditionEntryTop;
   private ConditionEntryWidget conditionEntryWidget;
@@ -146,28 +135,18 @@ public class ConditionDataEntryEditorContainerScreen<T extends EditorMenu> exten
   }
 
   private void deleteConditionDataEntry() {
-    if (this.minecraft == null
-        || this.conditionDataSet == null
-        || this.conditionDataEntryId == null) {
+    if (this.conditionDataSet == null || this.conditionDataEntryId == null) {
       return;
     }
 
-    this.minecraft.setScreenAndShow(
-        new ConfirmScreen(
-            confirmed -> {
-              if (confirmed) {
-                this.conditionDataSet.remove(this.conditionDataEntryId);
-                this.saveConditionDataEntry();
-                this.navigateToConditionDataEditor();
-              } else {
-                this.minecraft.setScreenAndShow(this);
-              }
-            },
-            TextComponent.getTranslatedConfigText("removeConditionDataEntry.deleteQuestion"),
-            TextComponent.getTranslatedConfigText(
-                "removeConditionDataEntry.deleteWarning", this.conditionType.name()),
-            TextComponent.getTranslatedConfigText("removeConditionDataEntry.deleteButton"),
-            CommonComponents.GUI_CANCEL));
+    this.confirmDelete(
+        "removeConditionDataEntry",
+        this.conditionType.name(),
+        () -> {
+          this.conditionDataSet.remove(this.conditionDataEntryId);
+          this.context.saveConditionDataSet(this.conditionDataSet);
+          this.navigateToConditionDataEditor();
+        });
   }
 
   @Override
@@ -176,7 +155,7 @@ public class ConditionDataEntryEditorContainerScreen<T extends EditorMenu> exten
 
     this.contentTop = this.topPos + 20;
 
-    this.homeButton =
+    Button homeButton =
         this.addRenderableWidget(
             new TextButton(
                 this.leftPos + 7,
@@ -185,54 +164,34 @@ public class ConditionDataEntryEditorContainerScreen<T extends EditorMenu> exten
                 16,
                 "<",
                 onPress -> this.navigateToConditionDataEditor()));
-
-    int contextButtonX = this.homeButton.getX() + this.homeButton.getWidth();
-    if (this.context.isActionContext()) {
-      this.contextButton =
-          this.addRenderableWidget(
-              new ActionsButton(
-                  contextButtonX,
-                  this.topPos + 7,
-                  140,
-                  this.context.breadcrumbLabel(),
-                  onPress -> this.context.openParentEditor()));
-    } else {
-      this.contextButton =
-          this.addRenderableWidget(
-              new DialogButton(
-                  contextButtonX,
-                  this.topPos + 7,
-                  140,
-                  this.context.breadcrumbLabel(),
-                  onPress -> this.context.openParentEditor()));
-    }
-
-    this.conditionsButton =
+    Button contextButton =
         this.addRenderableWidget(
-            new ActionButton(
-                this.contextButton.getX() + this.contextButton.getWidth(),
-                this.topPos + 7,
-                140,
-                "dialog.conditions",
-                onPress -> this.navigateToConditionDataEditor()));
+            this.context.createBreadcrumbButton(
+                homeButton.getX() + homeButton.getWidth(), this.topPos + 7, 140));
+    this.addRenderableWidget(
+        new ActionButton(
+            contextButton.getX() + contextButton.getWidth(),
+            this.topPos + 7,
+            140,
+            "dialog.conditions",
+            onPress -> this.navigateToConditionDataEditor()));
 
-    this.conditionTypeButton =
-        this.addRenderableWidget(
-            new SpinButton<>(
-                this.leftPos + 133,
-                this.contentTop + 5,
-                160,
-                16,
-                Arrays.stream(ConditionType.values())
-                    .filter(this::isSelectableConditionType)
-                    .sorted()
-                    .collect(Collectors.toCollection(LinkedHashSet::new)),
-                this.conditionType,
-                this::changeConditionType));
+    this.addRenderableWidget(
+        new SpinButton<>(
+            this.leftPos + 133,
+            this.contentTop + 5,
+            160,
+            16,
+            Arrays.stream(ConditionType.values())
+                .filter(this::isSelectableConditionType)
+                .sorted()
+                .collect(Collectors.toCollection(LinkedHashSet::new)),
+            this.conditionType,
+            this::changeConditionType));
 
     this.isNewEntry = !this.conditionDataSet.hasCondition(this.conditionDataEntryId);
 
-    this.saveButton =
+    Button saveButton =
         this.addRenderableWidget(
             new SaveButton(
                 this.leftPos + 25,
@@ -244,23 +203,22 @@ public class ConditionDataEntryEditorContainerScreen<T extends EditorMenu> exten
                   this.navigateToConditionDataEditor();
                 }));
 
-    this.deleteButton =
+    Button deleteButton =
         this.addRenderableWidget(
             new DeleteButton(
-                this.saveButton.getX() + this.saveButton.getWidth() + 10,
+                saveButton.getX() + saveButton.getWidth() + 10,
                 this.bottomPos - 35,
                 85,
                 onPress -> this.deleteConditionDataEntry()));
-    this.deleteButton.active = !this.isNewEntry;
+    deleteButton.active = !this.isNewEntry;
 
-    this.cancelButton =
-        this.addRenderableWidget(
-            new CancelButton(
-                this.deleteButton.getX() + this.deleteButton.getWidth() + 10,
-                this.bottomPos - 35,
-                85,
-                "cancel",
-                onPress -> this.navigateToConditionDataEditor()));
+    this.addRenderableWidget(
+        new CancelButton(
+            deleteButton.getX() + deleteButton.getWidth() + 10,
+            this.bottomPos - 35,
+            85,
+            "cancel",
+            onPress -> this.navigateToConditionDataEditor()));
 
     switch (this.conditionType) {
       case SCOREBOARD:

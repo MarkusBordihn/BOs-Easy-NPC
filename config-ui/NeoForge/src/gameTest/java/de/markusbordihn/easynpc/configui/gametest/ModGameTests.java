@@ -103,6 +103,10 @@ public final class ModGameTests {
         ConfigurationScreenTest::testBasicActionConfigurationScreen,
         DEFAULT_STRUCTURE);
     register(
+        "interval_action_screen_receives_existing_actions",
+        ConfigurationScreenTest::testIntervalActionScreenReceivesExistingActions,
+        DEFAULT_STRUCTURE);
+    register(
         "basic_dialog_configuration_screen",
         ConfigurationScreenTest::testBasicDialogConfigurationScreen,
         DEFAULT_STRUCTURE);

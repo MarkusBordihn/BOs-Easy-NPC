@@ -39,10 +39,10 @@ class ShoulderClientTest extends ClientTestBase {
   private static final String PERSPECTIVE_BINDING = "key.togglePerspective";
   private static final int PLATFORM_Y = 100;
   private static final int VIEW_Y = PLATFORM_Y + 1;
-  private static final int REMOUNT_COOLDOWN_TICKS = 200;
+  private static final int REMOUNT_COOLDOWN_TICKS = 100;
   private static final int OBJECTIVE_COOLDOWN_TICKS = 20;
   private static final long RENDER_TICKS = 20;
-  private static final Duration REMOUNT_BLOCKED_DURATION = Duration.ofSeconds(4);
+  private static final Duration REMOUNT_BLOCKED_DURATION = Duration.ofSeconds(2);
   private static final Duration SIT_ON_SHOULDER_TIMEOUT = Duration.ofSeconds(30);
   private static final double SHOULDER_OFFSET_UP = 0.25;
   private static final double SHOULDER_OFFSET_DOWN = -0.25;

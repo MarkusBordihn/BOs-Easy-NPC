@@ -26,12 +26,10 @@ import de.markusbordihn.easynpc.configui.client.screen.components.HelpIcon;
 import de.markusbordihn.easynpc.configui.client.screen.components.SaveButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.WarningIcon;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
-import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataEntry;
 import de.markusbordihn.easynpc.data.objective.ObjectiveGroup;
 import de.markusbordihn.easynpc.data.objective.ObjectiveType;
 import de.markusbordihn.easynpc.network.components.TextComponent;
-import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -63,11 +61,10 @@ public class TargetObjectiveConfigurationScreen<T extends ConfigurationMenu>
     int objectiveEntriesSecondColumn = this.contentLeftPos + 145;
 
     this.attackHostileFactionsCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn,
-                objectiveEntriesTop,
-                ObjectiveType.ATTACK_HOSTILE_FACTIONS));
+        this.addObjectiveCheckbox(
+            objectiveEntriesFirstColumn,
+            objectiveEntriesTop,
+            ObjectiveType.ATTACK_HOSTILE_FACTIONS);
 
     // Faction targeting explanation and warning icon for enabled target objectives without any
     // attack objective. Both icons are placed at the right edge to avoid long checkbox labels.
@@ -119,18 +116,8 @@ public class TargetObjectiveConfigurationScreen<T extends ConfigurationMenu>
             objectiveEntriesSecondColumn,
             objectiveEntriesTop,
             ObjectiveType.ATTACK_ENTITY_BY_UUID,
-            objectiveDataEntry ->
-                objectiveDataEntry.getTargetEntityUUID() != null
-                    ? objectiveDataEntry.getTargetEntityUUID().toString()
-                    : "",
-            (objectiveDataEntry, value) -> {
-              try {
-                objectiveDataEntry.setTargetEntityUUID(
-                    value != null && !value.isEmpty() ? UUID.fromString(value) : null);
-              } catch (IllegalArgumentException exception) {
-                log.error("Unable to parse UUID {} for {}", value, this.getEasyNPCUUID());
-              }
-            });
+            ObjectiveConfigurationScreen::getTargetEntityUUID,
+            this::setTargetEntityUUID);
   }
 
   private boolean hasAnyAttackObjective() {
@@ -184,12 +171,8 @@ public class TargetObjectiveConfigurationScreen<T extends ConfigurationMenu>
                   new ObjectiveDataEntry(objectiveType, objectiveType.getDefaultPriority());
               targetValueSetter.accept(objectiveDataEntry, targetValueField.getValue());
               targetValueField.setEditable(checkbox.selected());
-              if (!checkbox.selected()) {
-                NetworkMessageHandlerManager.getServerHandler()
-                    .removeObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-              } else if (!targetValueField.getValue().isEmpty()) {
-                NetworkMessageHandlerManager.getServerHandler()
-                    .addOrUpdateObjective(this.getEasyNPCUUID(), objectiveDataEntry);
+              if (!checkbox.selected() || !targetValueField.getValue().isEmpty()) {
+                this.sendObjectiveChange(objectiveDataEntry, checkbox.selected());
               }
             });
 
@@ -201,8 +184,7 @@ public class TargetObjectiveConfigurationScreen<T extends ConfigurationMenu>
               ObjectiveDataEntry objectiveDataEntry =
                   new ObjectiveDataEntry(objectiveType, objectiveType.getDefaultPriority());
               targetValueSetter.accept(objectiveDataEntry, targetValueField.getValue());
-              NetworkMessageHandlerManager.getServerHandler()
-                  .addOrUpdateObjective(this.getEasyNPCUUID(), objectiveDataEntry);
+              this.sendObjectiveChange(objectiveDataEntry, true);
               savedValueHolder[0] = targetValueField.getValue();
             });
     targetValueField.setResponder(value ->

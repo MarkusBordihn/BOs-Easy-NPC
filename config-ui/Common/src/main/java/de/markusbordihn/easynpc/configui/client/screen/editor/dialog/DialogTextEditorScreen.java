@@ -47,7 +47,6 @@ public class DialogTextEditorScreen<T extends EditorMenu> extends EditorScreen<T
   protected Button dialogButton;
   protected Button dialogTextButton;
   protected Button saveButton;
-  protected Button cancelButton;
 
   public DialogTextEditorScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
@@ -153,14 +152,13 @@ public class DialogTextEditorScreen<T extends EditorMenu> extends EditorScreen<T
                       .openDialogEditor(this.getEasyNPCUUID(), this.getDialogUUID());
                 }));
 
-    this.cancelButton =
-        this.addRenderableWidget(
-            new CancelButton(
-                this.saveButton.getX() + 95 + this.saveButton.getWidth() + 10,
-                this.bottomPos - 35,
-                85,
-                "cancel",
-                onPress -> this.openConfiguration(ConfigurationType.DIALOG)));
+    this.addRenderableWidget(
+        new CancelButton(
+            this.saveButton.getX() + 95 + this.saveButton.getWidth() + 10,
+            this.bottomPos - 35,
+            85,
+            "cancel",
+            onPress -> this.openConfiguration(ConfigurationType.DIALOG)));
   }
 
   protected void renderEditLabels(GuiGraphicsExtractor guiGraphics) {
