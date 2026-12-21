@@ -66,6 +66,7 @@ class BossBarAttributeClientTest extends ClientTestBase {
   void savedBossBarSettingsSurviveReopen() {
     UUID testNpc = spawnTestNpc();
     openBossBarAttributes(testNpc);
+    client.saveScreenshot("default");
 
     client.click(SHOW_BOSS_BAR_CHECKBOX);
     client.await(Until.settled(5));

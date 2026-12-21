@@ -108,7 +108,7 @@ public class ClientDefaultPresetDataFiles {
 
       return presetData;
     } catch (Exception e) {
-      log.error("Failed to load DEFAULT preset {}: {}", resourceLocation, e.getMessage());
+      log.error("Failed to load DEFAULT preset {}", resourceLocation, e);
       return null;
     }
   }
@@ -130,8 +130,7 @@ public class ClientDefaultPresetDataFiles {
           PresetFileHandler.loadFromInputStream(inputStream, resourceLocation);
       return PresetFileHandler.extractMetadata(compoundTag);
     } catch (Exception e) {
-      log.warn(
-          "Failed to load metadata for DEFAULT preset {}: {}", resourceLocation, e.getMessage());
+      log.warn("Failed to load metadata for DEFAULT preset {}", resourceLocation, e);
       return PresetMetadata.createDefault();
     }
   }

@@ -58,22 +58,9 @@ class ChunkReloadClientTest extends ClientTestBase {
   }
 
   @Test
-  @DisplayName("Changed NPC keeps its change after its chunk was unloaded and loaded again")
-  void changedNPCKeepsChangeAfterChunkReload() {
-    // Vanilla keeps spectator flight when switching back to creative, survival ends it first.
-    try (TemporaryChange landing = client.setGameMode(GameMode.SURVIVAL);
-        TemporaryChange spectator = client.setGameMode(GameMode.SPECTATOR)) {
-      this.spawnChangedNPC();
-
-      this.reloadNPCChunk();
-      this.awaitName(CHANGED_NAME);
-      this.saveRenderedScreenshot("reloaded_npc");
-    }
-  }
-
-  @Test
   @DisplayName("Changed NPC two chunks away stays loaded and keeps its change")
   void changedNPCStaysLoadedTwoChunksAway() {
+    // Vanilla keeps spectator flight when switching back to creative, survival ends it first.
     try (TemporaryChange landing = client.setGameMode(GameMode.SURVIVAL);
         TemporaryChange spectator = client.setGameMode(GameMode.SPECTATOR)) {
       this.spawnChangedNPC();

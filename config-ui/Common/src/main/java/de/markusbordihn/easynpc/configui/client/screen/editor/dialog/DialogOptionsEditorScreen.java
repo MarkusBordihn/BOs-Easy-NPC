@@ -77,7 +77,6 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
   protected Button homeButton;
   protected Button dialogButton;
   protected Button saveButton;
-  protected Button cancelButton;
   protected Checkbox allowEscCloseCheckbox;
   protected Checkbox showCloseButtonCheckbox;
   protected Checkbox displayAvatarCheckbox;
@@ -460,14 +459,13 @@ public class DialogOptionsEditorScreen<T extends EditorMenu> extends EditorScree
                   this.openPreviousScreen();
                 }));
 
-    this.cancelButton =
-        this.addRenderableWidget(
-            new CancelButton(
-                this.saveButton.getX() + this.saveButton.getWidth() + 5,
-                this.bottomPos - 30,
-                130,
-                "cancel",
-                onPress -> this.openPreviousScreen()));
+    this.addRenderableWidget(
+        new CancelButton(
+            this.saveButton.getX() + this.saveButton.getWidth() + 5,
+            this.bottomPos - 30,
+            130,
+            "cancel",
+            onPress -> this.openPreviousScreen()));
   }
 
   @Override

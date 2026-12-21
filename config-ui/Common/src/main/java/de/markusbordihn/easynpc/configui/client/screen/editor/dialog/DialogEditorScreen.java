@@ -61,7 +61,6 @@ public class DialogEditorScreen<T extends EditorMenu> extends EditorScreen<T> {
   protected Button dialogTextButton;
   protected Button addDialogButton;
   protected Button saveButton;
-  protected Button cancelButton;
   protected Button deleteButton;
   protected TextField dialogLabelTextField;
   protected Checkbox dialogLabelCheckbox;
@@ -375,14 +374,13 @@ public class DialogEditorScreen<T extends EditorMenu> extends EditorScreen<T> {
                 85,
                 onPress -> this.deleteDialog()));
 
-    this.cancelButton =
-        this.addRenderableWidget(
-            new CancelButton(
-                this.deleteButton.getX() + this.deleteButton.getWidth() + 5,
-                this.bottomPos - 28,
-                85,
-                "cancel",
-                onPress -> this.openPreviousScreen()));
+    this.addRenderableWidget(
+        new CancelButton(
+            this.deleteButton.getX() + this.deleteButton.getWidth() + 5,
+            this.bottomPos - 28,
+            85,
+            "cancel",
+            onPress -> this.openPreviousScreen()));
   }
 
   private void defineDialogButtons(DialogDataEntry dialogDataEntry) {

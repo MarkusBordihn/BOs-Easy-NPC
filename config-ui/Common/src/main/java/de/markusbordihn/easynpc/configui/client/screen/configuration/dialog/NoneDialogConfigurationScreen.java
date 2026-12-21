@@ -31,8 +31,6 @@ import net.minecraft.world.entity.player.Inventory;
 public class NoneDialogConfigurationScreen<T extends ConfigurationMenu>
     extends DialogConfigurationScreen<T> {
 
-  protected Checkbox noneDialogCheckbox;
-
   public NoneDialogConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
   }
@@ -47,29 +45,28 @@ public class NoneDialogConfigurationScreen<T extends ConfigurationMenu>
 
     DialogDataSet formerDialogDataSet = this.getDialogDataSet();
 
-    this.noneDialogCheckbox =
-        this.addRenderableWidget(
-            new Checkbox(
-                this.contentLeftPos + 100,
-                this.topPos + 170,
-                "disable_dialog_checkbox",
-                !this.hasDialog(),
-                checkbox -> {
-                  if (checkbox.selected()) {
-                    DialogDataSet dialogDataSet = new DialogDataSet(DialogType.NONE);
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .saveDialogSet(this.getEasyNPCUUID(), dialogDataSet);
-                  } else {
-                    if (formerDialogDataSet != null && formerDialogDataSet.hasDialog()) {
-                      NetworkMessageHandlerManager.getServerHandler()
-                          .saveDialogSet(this.getEasyNPCUUID(), formerDialogDataSet);
-                    } else {
-                      DialogDataSet dialogDataSet = new DialogDataSet(DialogType.BASIC);
-                      NetworkMessageHandlerManager.getServerHandler()
-                          .saveDialogSet(this.getEasyNPCUUID(), dialogDataSet);
-                    }
-                  }
-                }));
+    this.addRenderableWidget(
+        new Checkbox(
+            this.contentLeftPos + 100,
+            this.topPos + 170,
+            "disable_dialog_checkbox",
+            !this.hasDialog(),
+            checkbox -> {
+              if (checkbox.selected()) {
+                DialogDataSet dialogDataSet = new DialogDataSet(DialogType.NONE);
+                NetworkMessageHandlerManager.getServerHandler()
+                    .saveDialogSet(this.getEasyNPCUUID(), dialogDataSet);
+              } else {
+                if (formerDialogDataSet != null && formerDialogDataSet.hasDialog()) {
+                  NetworkMessageHandlerManager.getServerHandler()
+                      .saveDialogSet(this.getEasyNPCUUID(), formerDialogDataSet);
+                } else {
+                  DialogDataSet dialogDataSet = new DialogDataSet(DialogType.BASIC);
+                  NetworkMessageHandlerManager.getServerHandler()
+                      .saveDialogSet(this.getEasyNPCUUID(), dialogDataSet);
+                }
+              }
+            }));
   }
 
   @Override

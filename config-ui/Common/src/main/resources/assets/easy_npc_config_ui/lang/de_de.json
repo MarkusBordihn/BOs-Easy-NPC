@@ -598,7 +598,6 @@
   "text.easy_npc.config.on_interval_very_long": "Alle ~15 Minuten",
   "text.easy_npc.config.on_kill": "Beim Entfernen (Entity entfernt)",
   "text.easy_npc.config.on_open_dialog": "Beim Öffnen des Dialogs",
-  "text.easy_npc.config.on_owner_login": "Beim Einloggen des Besitzers",
   "text.easy_npc.config.on_spawn": "Beim Spawnen",
   "text.easy_npc.config.on_state_change": "Bei Statusänderung",
   "text.easy_npc.config.on_time_change": "Bei Tag- / Nachtwechsel",

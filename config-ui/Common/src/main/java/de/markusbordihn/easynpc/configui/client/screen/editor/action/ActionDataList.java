@@ -19,69 +19,38 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.editor.action;
 
-import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionDataListEntry.OnDown;
-import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionDataListEntry.OnEdit;
-import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionDataListEntry.OnRemove;
-import de.markusbordihn.easynpc.configui.client.screen.editor.action.ActionDataListEntry.OnUp;
+import de.markusbordihn.easynpc.configui.client.screen.editor.DataList;
 import de.markusbordihn.easynpc.data.action.ActionDataEntry;
 import de.markusbordihn.easynpc.data.action.ActionDataSet;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.ObjectSelectionList;
 
-class ActionDataList extends ObjectSelectionList<ActionDataListEntry> {
+class ActionDataList extends DataList<ActionDataListEntry> {
 
-  // Panel content width from the list left edge, used to anchor the scrollbar to the panel.
-  private static final int LIST_WIDTH = 309;
-
-  private final int leftPos;
-
-  public ActionDataList(
+  ActionDataList(
       ActionDataSet actionDataSet,
       Minecraft minecraft,
-      int width,
-      int left,
-      int top,
-      int bottom,
-      int entryHeight,
-      OnUp onUp,
-      OnDown onDown,
-      OnEdit onEdit,
-      OnRemove onRemove) {
-    super(minecraft, width, bottom - top, top, entryHeight);
-    this.leftPos = left;
-    this.setRenderHeader(false, 0);
+      Bounds bounds,
+      Consumer<ActionDataEntry> onUp,
+      Consumer<ActionDataEntry> onDown,
+      Consumer<ActionDataEntry> onEdit,
+      Consumer<ActionDataEntry> onDelete) {
+    super(minecraft, bounds);
 
-    int topPos = top + 4;
     if (actionDataSet != null) {
       for (ActionDataEntry actionDataEntry : actionDataSet.getEntries()) {
         this.addEntry(
             new ActionDataListEntry(
                 minecraft,
                 actionDataEntry,
-                actionDataSet,
-                left,
-                topPos,
+                actionDataSet.getEntries().size(),
+                bounds.left(),
+                bounds.entryTop(this.getItemCount()),
                 onUp,
                 onDown,
                 onEdit,
-                onRemove));
+                onDelete));
       }
     }
   }
-
-  @Override
-  protected int getScrollbarPosition() {
-    return this.leftPos + LIST_WIDTH - 1;
-  }
-
-  @Override
-  protected void renderSelection(
-      GuiGraphics guiGraphics, int unused1, int unused2, int unused3, int unused4, int unused5) {}
-
-  @Override
-  protected void renderListSeparators(GuiGraphics guiGraphics) {}
-
-  @Override
-  protected void renderListBackground(GuiGraphics guiGraphics) {}
 }

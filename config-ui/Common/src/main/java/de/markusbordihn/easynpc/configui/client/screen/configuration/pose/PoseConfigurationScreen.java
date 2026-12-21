@@ -261,42 +261,10 @@ public class PoseConfigurationScreen<T extends ConfigurationMenu> extends Config
   public void init() {
     super.init();
 
-    int poseButtonWidth = 74;
-    this.defaultPoseButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos,
-                this.buttonTopPos,
-                poseButtonWidth - 10,
-                "default",
-                button -> this.openConfiguration(ConfigurationType.DEFAULT_POSE)));
-
-    this.basicPoseButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.defaultPoseButton.getX() + this.defaultPoseButton.getWidth(),
-                this.buttonTopPos,
-                poseButtonWidth,
-                "basic",
-                button -> this.openConfiguration(ConfigurationType.BASIC_POSE)));
-
-    this.advancedPoseButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.basicPoseButton.getX() + this.basicPoseButton.getWidth(),
-                this.buttonTopPos,
-                poseButtonWidth + 9,
-                "advanced",
-                button -> this.openConfiguration(ConfigurationType.ADVANCED_POSE)));
-
-    this.customPoseButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.advancedPoseButton.getX() + this.advancedPoseButton.getWidth(),
-                this.buttonTopPos,
-                poseButtonWidth + 9,
-                "custom",
-                button -> this.openConfiguration(ConfigurationType.CUSTOM_POSE)));
+    this.defaultPoseButton = this.addTabButton(64, "default", ConfigurationType.DEFAULT_POSE);
+    this.basicPoseButton = this.addTabButton(74, "basic", ConfigurationType.BASIC_POSE);
+    this.advancedPoseButton = this.addTabButton(83, "advanced", ConfigurationType.ADVANCED_POSE);
+    this.customPoseButton = this.addTabButton(83, "custom", ConfigurationType.CUSTOM_POSE);
 
     this.defaultPoseButton.active = this.supportsConfigurationType(ConfigurationType.DEFAULT_POSE);
     this.basicPoseButton.active = this.supportsConfigurationType(ConfigurationType.BASIC_POSE);

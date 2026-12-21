@@ -87,6 +87,7 @@ public class GameTestRegistration {
         TradingActionTest.class,
         WaitActionTest.class,
         SoundActionTest.class,
+        InteractBlockActionTest.class,
         PauseTest.class,
         PlayerIdleTest.class,
         IdleNPCTest.class,

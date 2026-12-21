@@ -23,6 +23,7 @@ import de.markusbordihn.easynpc.client.pose.PoseManager;
 import de.markusbordihn.easynpc.compat.IntegrationRegistry;
 import de.markusbordihn.easynpc.compat.easymodelentities.EasyModelEntitiesManager;
 import de.markusbordihn.easynpc.configui.data.screen.AdditionalScreenData;
+import de.markusbordihn.easynpc.configui.menu.DescribedMenuProvider;
 import de.markusbordihn.easynpc.configui.menu.configuration.equipment.EquipmentConfigurationMenu;
 import de.markusbordihn.easynpc.configui.menu.configuration.inventory.InventoryConfigurationMenu;
 import de.markusbordihn.easynpc.configui.menu.configuration.trading.AdvancedTradingConfigurationMenu;
@@ -55,8 +56,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 
 public class ConfigurationMenuHandler {
@@ -84,23 +83,11 @@ public class ConfigurationMenuHandler {
           default -> ConfigurationMenu::new;
         };
 
-    return new MenuProvider() {
-      @Override
-      public AbstractContainerMenu createMenu(
-          int containerId, Inventory playerInventory, Player player) {
-        return menuFactory.create(menuType, containerId, playerInventory, screenData.encode());
-      }
-
-      @Override
-      public Component getDisplayName() {
-        return displayName;
-      }
-
-      @Override
-      public String toString() {
-        return "ConfigurationMenu." + configurationType + "[" + displayName + "]";
-      }
-    };
+    return new DescribedMenuProvider(
+        displayName,
+        (containerId, playerInventory, player) ->
+            menuFactory.create(menuType, containerId, playerInventory, screenData.encode()),
+        () -> "ConfigurationMenu." + configurationType + "[" + displayName + "]");
   }
 
   public static ScreenData getScreenData(
@@ -188,7 +175,7 @@ public class ConfigurationMenuHandler {
         additionalSyncData.put(
             "EasyModelProfiles", CompoundTagUtils.writeResourceLocations(profileIds));
       }
-      case BASIC_ACTION, DIALOG_ACTION, DISTANCE_ACTION ->
+      case BASIC_ACTION, DIALOG_ACTION, DISTANCE_ACTION, INTERVAL_ACTION ->
           AdditionalScreenData.addActionEventSet(additionalSyncData, easyNPC);
       case BASE_ATTRIBUTE -> AdditionalScreenData.addBaseAttributes(additionalSyncData, easyNPC);
       case BASIC_SOUND, COMBAT_SOUND, INTERACTION_SOUND, TRADE_SOUND ->

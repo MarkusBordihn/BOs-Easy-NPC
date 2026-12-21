@@ -108,58 +108,36 @@ public record ChangeAdvancedTradingMessage(
       return;
     }
 
+    log.debug(
+        "Set advanced trading {} for offer {}# of {} to {} by {}",
+        this.tradingValueType,
+        this.tradingOfferIndex,
+        easyNPC,
+        this.tradingValue,
+        serverPlayer);
+
     switch (this.tradingValueType) {
       case RESET_TRADING_EVERY_MIN:
-        log.debug(
-            "Set trading resets every min to {} for {} from {}",
-            this.tradingValue,
-            easyNPC,
-            serverPlayer);
         tradingData.getTradingDataSet().setResetsEveryMin((int) this.tradingValue);
         tradingData.updateTradingDataSet();
         break;
       case MAX_USES:
-        log.debug(
-            "Set advanced trading max uses {}# for {} to {} by {}",
-            this.tradingOfferIndex,
-            easyNPC,
-            this.tradingValue,
-            serverPlayer);
         TradingOfferHandler.setAdvancedTradingMaxUses(
             tradingData, this.tradingOfferIndex, (int) this.tradingValue);
         break;
       case REWARD_EXP:
-        log.debug(
-            "Set advanced trading xp {}# for {} to {} by {}",
-            this.tradingOfferIndex,
-            easyNPC,
-            this.tradingValue,
-            serverPlayer);
         TradingOfferHandler.setAdvancedTradingXp(
             tradingData, this.tradingOfferIndex, (int) this.tradingValue);
         break;
       case PRICE_MULTIPLIER:
-        log.debug(
-            "Set advanced trading price multiplier {}# for {} to {} by {}",
-            this.tradingOfferIndex,
-            easyNPC,
-            this.tradingValue,
-            serverPlayer);
         TradingOfferHandler.setAdvancedTradingPriceMultiplier(
             tradingData, this.tradingOfferIndex, this.tradingValue);
         break;
       case DEMAND:
-        log.debug(
-            "Set advanced trading demand {}# for {} to {} by {}",
-            this.tradingOfferIndex,
-            easyNPC,
-            this.tradingValue,
-            serverPlayer);
         TradingOfferHandler.setAdvancedTradingDemand(
             tradingData, this.tradingOfferIndex, (int) this.tradingValue);
         break;
       case LAST_TRADING_RESET:
-        log.debug("Reset trading offers for {} from {}", easyNPC, serverPlayer);
         tradingData.resetTradingOffers();
         break;
       default:

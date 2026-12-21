@@ -19,38 +19,15 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.configuration.objective;
 
-import de.markusbordihn.easynpc.client.screen.components.TextField;
 import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
-import de.markusbordihn.easynpc.configui.client.screen.components.SaveButton;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
-import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
 import de.markusbordihn.easynpc.data.objective.ObjectiveDataEntry;
 import de.markusbordihn.easynpc.data.objective.ObjectiveType;
-import de.markusbordihn.easynpc.entity.easynpc.data.OwnerDataCapable;
-import java.util.UUID;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public class FollowObjectiveConfigurationScreen<T extends ConfigurationMenu>
     extends ObjectiveConfigurationScreen<T> {
-
-  protected Checkbox followOwnerCheckbox;
-  protected Checkbox followPlayerCheckbox;
-  protected EditBox followPlayerName;
-  protected Button followPlayerNameSaveButton;
-  protected Checkbox followEntityCheckbox;
-  protected EditBox followEntityUUID;
-  protected Button followEntityUUIDSaveButton;
-  protected Checkbox followItemCheckbox;
-  protected EditBox followItemId;
-  protected Button followItemIdSaveButton;
-  protected Checkbox followNearestPlayerCheckbox;
-
-  private String savedPlayerName;
-  private String savedEntityUUID;
-  private String savedItemTag;
 
   public FollowObjectiveConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component);
@@ -63,259 +40,49 @@ public class FollowObjectiveConfigurationScreen<T extends ConfigurationMenu>
     this.followObjectiveButton.active = false;
 
     int objectiveEntriesTop = this.contentTopPos + 5;
-    int objectiveEntriesFirstColumn = this.contentLeftPos + 5;
-    int objectiveEntriesSecondColumn = this.contentLeftPos + 145;
+    int objectiveEntriesLeft = this.contentLeftPos + 5;
 
-    OwnerDataCapable<?> ownerData = this.getOwnerData();
     String ownerName = this.getOwnerName();
     boolean hasFollowOwnerObjective =
         this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_OWNER);
     if (!ownerName.isEmpty() || hasFollowOwnerObjective) {
-      this.followOwnerCheckbox =
-          this.addRenderableWidget(
-              new Checkbox(
-                  objectiveEntriesFirstColumn,
-                  objectiveEntriesTop,
-                  ObjectiveType.FOLLOW_OWNER.getObjectiveName(),
-                  ownerName.isEmpty() ? "-" : ownerName,
-                  hasFollowOwnerObjective,
-                  checkbox -> {
-                    ObjectiveDataEntry objectiveDataEntry =
-                        new ObjectiveDataEntry(ObjectiveType.FOLLOW_OWNER);
-                    objectiveDataEntry.setTargetOwnerUUID(ownerData.getOwnerUUID());
-                    if (checkbox.selected()) {
-                      NetworkMessageHandlerManager.getServerHandler()
-                          .addOrUpdateObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                    } else {
-                      NetworkMessageHandlerManager.getServerHandler()
-                          .removeObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                    }
-                  }));
+      this.addRenderableWidget(
+          new Checkbox(
+              objectiveEntriesLeft,
+              objectiveEntriesTop,
+              ObjectiveType.FOLLOW_OWNER.getObjectiveName(),
+              ownerName.isEmpty() ? "-" : ownerName,
+              hasFollowOwnerObjective,
+              checkbox ->
+                  this.sendOwnerObjectiveChange(ObjectiveType.FOLLOW_OWNER, checkbox.selected())));
       objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
     }
 
-    this.savedPlayerName =
-        this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_PLAYER)
-            ? this.objectiveDataSet.getObjective(ObjectiveType.FOLLOW_PLAYER).getTargetPlayerName()
-            : "";
-    this.followPlayerCheckbox =
-        this.addRenderableWidget(
-            new Checkbox(
-                objectiveEntriesFirstColumn,
-                objectiveEntriesTop,
-                ObjectiveType.FOLLOW_PLAYER.getObjectiveName(),
-                this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_PLAYER),
-                checkbox -> {
-                  ObjectiveDataEntry objectiveDataEntry =
-                      new ObjectiveDataEntry(ObjectiveType.FOLLOW_PLAYER);
-                  if (this.followPlayerName != null) {
-                    objectiveDataEntry.setTargetPlayerName(this.followPlayerName.getValue());
-                    this.followPlayerName.setEditable(checkbox.selected());
-                  }
-                  if (this.followPlayerNameSaveButton != null) {
-                    this.followPlayerNameSaveButton.active =
-                        checkbox.selected()
-                            && this.followPlayerName != null
-                            && !this.followPlayerName.getValue().equals(this.savedPlayerName);
-                  }
-                  if (!checkbox.selected()) {
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .removeObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                  } else if (!this.followPlayerName.getValue().isEmpty()) {
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .addOrUpdateObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                  }
-                }));
-    this.followPlayerName =
-        this.addRenderableWidget(
-            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 140));
-    this.followPlayerName.setEditable(
-        this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_PLAYER));
-    this.followPlayerName.setResponder(value -> {
-      if (this.followPlayerNameSaveButton != null) {
-        this.followPlayerNameSaveButton.active =
-            this.followPlayerCheckbox != null
-                && this.followPlayerCheckbox.selected()
-                && value != null
-                && !value.equals(this.savedPlayerName);
-      }
-    });
-    this.followPlayerName.setValue(this.savedPlayerName);
-    this.followPlayerNameSaveButton =
-        this.addRenderableWidget(
-            new SaveButton(
-                this.followPlayerName.getX() + this.followPlayerName.getWidth() + 5,
-                objectiveEntriesTop - 1,
-                onPress -> {
-                  ObjectiveDataEntry objectiveDataEntry =
-                      new ObjectiveDataEntry(ObjectiveType.FOLLOW_PLAYER);
-                  objectiveDataEntry.setTargetPlayerName(this.followPlayerName.getValue());
-                  NetworkMessageHandlerManager.getServerHandler()
-                      .addOrUpdateObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                  this.savedPlayerName = this.followPlayerName.getValue();
-                  this.followPlayerNameSaveButton.active = false;
-                }));
-    this.followPlayerNameSaveButton.active = false;
+    new ObjectiveTargetRow(
+        objectiveEntriesTop,
+        ObjectiveType.FOLLOW_PLAYER,
+        TARGET_NAME_MAX_LENGTH,
+        ObjectiveDataEntry::getTargetPlayerName,
+        ObjectiveDataEntry::setTargetPlayerName);
 
     objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.savedEntityUUID =
-        this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_ENTITY_BY_UUID)
-                && this.objectiveDataSet
-                        .getObjective(ObjectiveType.FOLLOW_ENTITY_BY_UUID)
-                        .getTargetEntityUUID()
-                    != null
-            ? this.objectiveDataSet
-                .getObjective(ObjectiveType.FOLLOW_ENTITY_BY_UUID)
-                .getTargetEntityUUID()
-                .toString()
-            : "";
-    this.followEntityCheckbox =
-        this.addRenderableWidget(
-            new Checkbox(
-                objectiveEntriesFirstColumn,
-                objectiveEntriesTop,
-                ObjectiveType.FOLLOW_ENTITY_BY_UUID.getObjectiveName(),
-                this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_ENTITY_BY_UUID),
-                checkbox -> {
-                  ObjectiveDataEntry objectiveDataEntry =
-                      new ObjectiveDataEntry(ObjectiveType.FOLLOW_ENTITY_BY_UUID);
-                  if (this.followEntityUUID != null) {
-                    if (!this.followEntityUUID.getValue().isEmpty()) {
-                      UUID entityUUID = null;
-                      try {
-                        entityUUID = UUID.fromString(this.followEntityUUID.getValue());
-                      } catch (IllegalArgumentException e) {
-                        log.error(
-                            "Unable to parse UUID {} for {}",
-                            this.followEntityUUID.getValue(),
-                            this.getEasyNPCUUID());
-                      }
-                      if (entityUUID != null) {
-                        objectiveDataEntry.setTargetEntityUUID(entityUUID);
-                      }
-                    }
-                    this.followEntityUUID.setEditable(checkbox.selected());
-                  }
-                  if (this.followEntityUUIDSaveButton != null) {
-                    this.followEntityUUIDSaveButton.active =
-                        checkbox.selected()
-                            && this.followEntityUUID != null
-                            && !this.followEntityUUID.getValue().equals(this.savedEntityUUID);
-                  }
-                  if (!checkbox.selected()) {
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .removeObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                  } else if (!this.followEntityUUID.getValue().isEmpty()) {
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .addOrUpdateObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                  }
-                }));
-    this.followEntityUUID =
-        this.addRenderableWidget(
-            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 140));
-    this.followEntityUUID.setMaxLength(36);
-    this.followEntityUUID.setEditable(
-        this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_ENTITY_BY_UUID));
-    this.followEntityUUID.setResponder(value -> {
-      if (this.followEntityUUIDSaveButton != null) {
-        this.followEntityUUIDSaveButton.active =
-            this.followEntityCheckbox != null
-                && this.followEntityCheckbox.selected()
-                && value != null
-                && !value.equals(this.savedEntityUUID);
-      }
-    });
-    this.followEntityUUID.setValue(this.savedEntityUUID);
-    this.followEntityUUIDSaveButton =
-        this.addRenderableWidget(
-            new SaveButton(
-                this.followEntityUUID.getX() + this.followEntityUUID.getWidth() + 5,
-                objectiveEntriesTop - 1,
-                onPress -> {
-                  ObjectiveDataEntry objectiveDataEntry =
-                      new ObjectiveDataEntry(ObjectiveType.FOLLOW_ENTITY_BY_UUID);
-                  objectiveDataEntry.setTargetEntityUUID(
-                      !this.followEntityUUID.getValue().isEmpty()
-                          ? UUID.fromString(this.followEntityUUID.getValue())
-                          : null);
-                  NetworkMessageHandlerManager.getServerHandler()
-                      .addOrUpdateObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                  this.savedEntityUUID = this.followEntityUUID.getValue();
-                  this.followEntityUUIDSaveButton.active = false;
-                }));
-    this.followEntityUUIDSaveButton.active = false;
+    new ObjectiveTargetRow(
+        objectiveEntriesTop,
+        ObjectiveType.FOLLOW_ENTITY_BY_UUID,
+        TARGET_UUID_MAX_LENGTH,
+        ObjectiveConfigurationScreen::getTargetEntityUUID,
+        this::setTargetEntityUUID);
 
     objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.savedItemTag =
-        this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_ITEM)
-                && this.objectiveDataSet.getObjective(ObjectiveType.FOLLOW_ITEM).getTargetItemTag()
-                    != null
-            ? this.objectiveDataSet.getObjective(ObjectiveType.FOLLOW_ITEM).getTargetItemTag()
-            : "";
-    this.followItemCheckbox =
-        this.addRenderableWidget(
-            new Checkbox(
-                objectiveEntriesFirstColumn,
-                objectiveEntriesTop,
-                ObjectiveType.FOLLOW_ITEM.getObjectiveName(),
-                this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_ITEM),
-                checkbox -> {
-                  ObjectiveDataEntry objectiveDataEntry =
-                      new ObjectiveDataEntry(ObjectiveType.FOLLOW_ITEM);
-                  if (this.followItemId != null) {
-                    objectiveDataEntry.setTargetItemTag(this.followItemId.getValue());
-                    this.followItemId.setEditable(checkbox.selected());
-                  }
-                  if (this.followItemIdSaveButton != null) {
-                    this.followItemIdSaveButton.active =
-                        checkbox.selected()
-                            && this.followItemId != null
-                            && !this.followItemId.getValue().equals(this.savedItemTag);
-                  }
-                  if (!checkbox.selected()) {
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .removeObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                  } else if (!this.followItemId.getValue().isEmpty()) {
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .addOrUpdateObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                  }
-                }));
-    this.followItemId =
-        this.addRenderableWidget(
-            new TextField(this.font, objectiveEntriesSecondColumn, objectiveEntriesTop, 140));
-    this.followItemId.setEditable(this.objectiveDataSet.hasObjective(ObjectiveType.FOLLOW_ITEM));
-    this.followItemId.setResponder(value -> {
-      if (this.followItemIdSaveButton != null) {
-        this.followItemIdSaveButton.active =
-            this.followItemCheckbox != null
-                && this.followItemCheckbox.selected()
-                && value != null
-                && !value.equals(this.savedItemTag);
-      }
-    });
-    this.followItemId.setValue(this.savedItemTag);
-    this.followItemIdSaveButton =
-        this.addRenderableWidget(
-            new SaveButton(
-                this.followItemId.getX() + this.followItemId.getWidth() + 5,
-                objectiveEntriesTop - 1,
-                onPress -> {
-                  ObjectiveDataEntry objectiveDataEntry =
-                      new ObjectiveDataEntry(ObjectiveType.FOLLOW_ITEM);
-                  objectiveDataEntry.setTargetItemTag(this.followItemId.getValue());
-                  NetworkMessageHandlerManager.getServerHandler()
-                      .addOrUpdateObjective(this.getEasyNPCUUID(), objectiveDataEntry);
-                  this.savedItemTag = this.followItemId.getValue();
-                  this.followItemIdSaveButton.active = false;
-                }));
-    this.followItemIdSaveButton.active = false;
+    new ObjectiveTargetRow(
+        objectiveEntriesTop,
+        ObjectiveType.FOLLOW_ITEM,
+        TARGET_NAME_MAX_LENGTH,
+        ObjectiveDataEntry::getTargetItemTag,
+        ObjectiveDataEntry::setTargetItemTag);
 
     objectiveEntriesTop += SPACE_BETWEEN_ENTRIES;
-    this.followNearestPlayerCheckbox =
-        this.addRenderableWidget(
-            this.getObjectiveCheckbox(
-                objectiveEntriesFirstColumn,
-                objectiveEntriesTop,
-                ObjectiveType.FOLLOW_NEAREST_PLAYER));
+    this.addObjectiveCheckbox(
+        objectiveEntriesLeft, objectiveEntriesTop, ObjectiveType.FOLLOW_NEAREST_PLAYER);
   }
 }

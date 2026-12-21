@@ -27,7 +27,8 @@ public enum FairySkinVariant implements VariantTexture {
   GREEN(Constants.MOD_ID, "textures/entity/fairy/fairy_green.png"),
   RED(Constants.MOD_ID, "textures/entity/fairy/fairy_red.png"),
   BLUE(Constants.MOD_ID, "textures/entity/fairy/fairy_blue.png"),
-  VIOLET(Constants.MOD_ID, "textures/entity/fairy/fairy_violet.png");
+  VIOLET(Constants.MOD_ID, "textures/entity/fairy/fairy_violet.png"),
+  AUTUMN(Constants.MOD_ID, "textures/entity/fairy/fairy_autumn.png");
 
   private final ResourceLocation textureLocation;
 

@@ -19,58 +19,33 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.editor.condition;
 
-import de.markusbordihn.easynpc.configui.client.screen.editor.condition.ConditionDataListEntry.OnEdit;
-import de.markusbordihn.easynpc.configui.client.screen.editor.condition.ConditionDataListEntry.OnRemove;
+import de.markusbordihn.easynpc.configui.client.screen.editor.DataList;
 import de.markusbordihn.easynpc.data.condition.ConditionDataEntry;
 import de.markusbordihn.easynpc.data.condition.ConditionDataSet;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.ObjectSelectionList;
 
-class ConditionDataList extends ObjectSelectionList<ConditionDataListEntry> {
+class ConditionDataList extends DataList<ConditionDataListEntry> {
 
-  // Panel content width from the list left edge, used to anchor the scrollbar to the panel.
-  private static final int LIST_WIDTH = 309;
-
-  private final int leftPos;
-
-  public ConditionDataList(
+  ConditionDataList(
       ConditionDataSet conditionDataSet,
       Minecraft minecraft,
-      int width,
-      int left,
-      int top,
-      int bottom,
-      int entryHeight,
-      OnEdit onEdit,
-      OnRemove onRemove) {
-    super(minecraft, width, bottom - top, top, entryHeight);
-    this.leftPos = left;
-    this.setRenderHeader(false, 0);
+      Bounds bounds,
+      Consumer<ConditionDataEntry> onEdit,
+      Consumer<ConditionDataEntry> onDelete) {
+    super(minecraft, bounds);
 
-    int topPos = top + 4;
     if (conditionDataSet != null) {
       for (ConditionDataEntry conditionDataEntry : conditionDataSet.getConditions()) {
         this.addEntry(
             new ConditionDataListEntry(
-                minecraft, conditionDataEntry, left, topPos, onEdit, onRemove));
-        topPos += entryHeight;
+                minecraft,
+                conditionDataEntry,
+                bounds.left(),
+                bounds.entryTop(this.getItemCount()),
+                onEdit,
+                onDelete));
       }
     }
   }
-
-  @Override
-  protected int getScrollbarPosition() {
-    return this.leftPos + LIST_WIDTH - 1;
-  }
-
-  @Override
-  protected void renderSelection(
-      GuiGraphics guiGraphics, int unused1, int unused2, int unused3, int unused4, int unused5) {}
-
-  @Override
-  protected void renderListSeparators(GuiGraphics guiGraphics) {}
-
-  @Override
-  protected void renderListBackground(GuiGraphics guiGraphics) {}
 }

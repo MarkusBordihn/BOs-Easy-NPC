@@ -347,10 +347,7 @@ public interface TradingDataCapable<E extends Mob> extends EasyNPC<E>, Merchant 
         this.setTradingDataSet(tradingDataSet);
       } catch (Exception e) {
         log.warn(
-            "Failed to load trading data set for {} ({}): {}",
-            this,
-            this.getEntity().getUUID(),
-            e.getMessage());
+            "Failed to load trading data set for {} ({})", this, this.getEntity().getUUID(), e);
       }
     }
 

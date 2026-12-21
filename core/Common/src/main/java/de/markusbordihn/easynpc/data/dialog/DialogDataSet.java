@@ -249,18 +249,10 @@ public class DialogDataSet {
           conditionResult ? "PASS" : "FAIL");
 
       if (!conditionResult) {
-        log.debug(
-            "Dialog {} rejected: condition not met ({} {} {} {})",
-            dialog.getLabel(),
-            condition.conditionType(),
-            condition.name(),
-            condition.operationType().getSymbol(),
-            condition.value());
         return false;
       }
     }
 
-    log.debug("Dialog {} accepted: all conditions passed", dialog.getLabel());
     return true;
   }
 

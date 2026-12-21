@@ -22,6 +22,7 @@ package de.markusbordihn.easynpc.configui.client.screen.components;
 import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.network.components.TextComponent;
+import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -29,15 +30,17 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 
 public class UpDownButton extends AbstractWidget {
 
-  protected final UpDownButton.OnUp onUp;
-  protected final UpDownButton.OnDown onDown;
   private final Button upButton;
   private final Button downButton;
 
-  public UpDownButton(int left, int top, int width, int height, OnUp onUp, OnDown onDown) {
+  public UpDownButton(
+      int left,
+      int top,
+      int width,
+      int height,
+      Consumer<UpDownButton> onUp,
+      Consumer<UpDownButton> onDown) {
     super(left, top, width, height, TextComponent.getBlankText());
-    this.onUp = onUp;
-    this.onDown = onDown;
 
     int singleButtonHeight = height / 2;
     this.upButton =
@@ -53,7 +56,7 @@ public class UpDownButton extends AbstractWidget {
             59,
             9,
             6,
-            button -> this.onUp.onUp(this));
+            button -> onUp.accept(this));
     this.downButton =
         new SpriteButton(
             left,
@@ -67,7 +70,7 @@ public class UpDownButton extends AbstractWidget {
             84,
             9,
             6,
-            button -> this.onDown.onDown(this));
+            button -> onDown.accept(this));
   }
 
   @Override
@@ -113,13 +116,5 @@ public class UpDownButton extends AbstractWidget {
     super.setX(x);
     this.upButton.setX(x);
     this.downButton.setX(x);
-  }
-
-  public interface OnUp {
-    void onUp(UpDownButton button);
-  }
-
-  public interface OnDown {
-    void onDown(UpDownButton button);
   }
 }

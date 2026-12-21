@@ -45,7 +45,6 @@ public class AdvancedSkinConfigurationScreen<T extends ConfigurationMenu>
     extends SkinConfigurationScreen<T> {
 
   private static final int PREVIEW_SCALING = 45;
-  protected Checkbox disableSkinCheckbox;
   private Button applyTextureLocationButton = null;
   private Button clearTextureLocationButton = null;
   private EditBox textureLocationBox;
@@ -136,20 +135,19 @@ public class AdvancedSkinConfigurationScreen<T extends ConfigurationMenu>
     VariantDataCapable<?> variantData = this.getEasyNPC().getEasyNPCVariantData();
     SkinDataEntry formerSkinDataEntry = skinData.getSkinDataEntry();
 
-    this.disableSkinCheckbox =
-        this.addRenderableWidget(
-            new Checkbox(
-                this.contentLeftPos + 5,
-                this.contentTopPos + 35,
-                "disable_skin_checkbox",
-                formerSkinDataEntry.type() == SkinType.NONE,
-                checkbox ->
-                    NetworkMessageHandlerManager.getServerHandler()
-                        .setSkin(
-                            this.getEasyNPCUUID(),
-                            checkbox.selected()
-                                ? SkinDataEntry.createNoneSkin()
-                                : restoreSkinDataEntry(formerSkinDataEntry, variantData))));
+    this.addRenderableWidget(
+        new Checkbox(
+            this.contentLeftPos + 5,
+            this.contentTopPos + 35,
+            "disable_skin_checkbox",
+            formerSkinDataEntry.type() == SkinType.NONE,
+            checkbox ->
+                NetworkMessageHandlerManager.getServerHandler()
+                    .setSkin(
+                        this.getEasyNPCUUID(),
+                        checkbox.selected()
+                            ? SkinDataEntry.createNoneSkin()
+                            : restoreSkinDataEntry(formerSkinDataEntry, variantData))));
 
     this.defineProfessionButtons(this.contentLeftPos + 185, this.contentTopPos + 35);
 

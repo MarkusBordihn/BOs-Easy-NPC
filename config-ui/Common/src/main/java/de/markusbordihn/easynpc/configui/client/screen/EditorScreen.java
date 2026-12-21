@@ -23,9 +23,12 @@ import de.markusbordihn.easynpc.client.screen.Screen;
 import de.markusbordihn.easynpc.client.screen.components.Text;
 import de.markusbordihn.easynpc.configui.data.screen.AdditionalScreenData;
 import de.markusbordihn.easynpc.configui.menu.ConfigUIMenu;
+import de.markusbordihn.easynpc.network.components.TextComponent;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -40,6 +43,26 @@ public class EditorScreen<T extends ConfigUIMenu> extends Screen<T, AdditionalSc
 
     this.localPlayer = this.minecraftInstance.player;
     this.clientLevel = this.minecraftInstance.level;
+  }
+
+  protected void confirmDelete(String translationKey, String entryName, Runnable deleteAction) {
+    if (this.minecraft == null) {
+      return;
+    }
+
+    this.minecraft.setScreen(
+        new ConfirmScreen(
+            confirmed -> {
+              if (confirmed) {
+                deleteAction.run();
+              } else {
+                this.minecraft.setScreen(this);
+              }
+            },
+            TextComponent.getTranslatedConfigText(translationKey + ".deleteQuestion"),
+            TextComponent.getTranslatedConfigText(translationKey + ".deleteWarning", entryName),
+            TextComponent.getTranslatedConfigText(translationKey + ".deleteButton"),
+            CommonComponents.GUI_CANCEL));
   }
 
   @Override

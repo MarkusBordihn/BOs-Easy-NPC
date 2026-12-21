@@ -340,6 +340,9 @@ behaves as before.
 ./gradlew -p config-ui :Fabric:clientTest --tests '*NameChangeClientTest'
 ```
 
+`SkinShowcaseClientTest` only takes screenshots for reviewing new skins and takes about two minutes,
+so it is skipped unless the environment variable `EASY_NPC_SKIN_SHOWCASE=true` is set.
+
 With CRIT present, `fullCheck` runs `allClientTests` as well. The client needs a display; on a
 headless machine wrap the command in `xvfb-run -a` with `LIBGL_ALWAYS_SOFTWARE=1`, as the
 `client-test.yml` workflow does. A run fails on test failures, crash reports or Easy NPC

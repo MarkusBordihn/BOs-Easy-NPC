@@ -153,6 +153,13 @@ publishing {
   }
 }
 
+// Loom 1.9 writes into an existing output jar, so classes deleted from the source would stay in it.
+tasks.named('remapJar') {
+  doFirst {
+    delete archiveFile
+  }
+}
+
 tasks.named('build') {
   dependsOn 'remapJar'
   finalizedBy tasks.named('publishToMavenLocal')

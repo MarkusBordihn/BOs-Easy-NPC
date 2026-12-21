@@ -163,10 +163,7 @@ public class AsyncTextureLoader {
         })
         .exceptionally(throwable -> {
           log.error(
-              "{} Failed to get player texture URL for {}: {}",
-              LOG_PREFIX,
-              playerUUID,
-              throwable.getMessage());
+              "{} Failed to get player texture URL for {}", LOG_PREFIX, playerUUID, throwable);
           pendingLoads.remove(key, future);
           future.completeExceptionally(throwable);
           return null;
@@ -203,10 +200,7 @@ public class AsyncTextureLoader {
         })
         .exceptionally(throwable -> {
           log.warn(
-              "{} Unable to revalidate player texture for {}: {}",
-              LOG_PREFIX,
-              playerUUID,
-              throwable.getMessage());
+              "{} Unable to revalidate player texture for {}", LOG_PREFIX, playerUUID, throwable);
           return null;
         });
   }
@@ -231,7 +225,7 @@ public class AsyncTextureLoader {
           .whenComplete(
               (result, throwable) -> completeLoad(request.key, request.future, result, throwable));
     } catch (Exception e) {
-      log.error("{} Error processing queue: {}", LOG_PREFIX, e.getMessage());
+      log.error("{} Error processing queue", LOG_PREFIX, e);
     }
   }
 
@@ -247,7 +241,7 @@ public class AsyncTextureLoader {
       Throwable throwable) {
     pendingLoads.remove(key, future);
     if (throwable != null) {
-      log.error("{} Failed to load texture {}: {}", LOG_PREFIX, key, throwable.getMessage());
+      log.error("{} Failed to load texture {}", LOG_PREFIX, key, throwable);
       future.completeExceptionally(throwable);
     } else {
       future.complete(result);

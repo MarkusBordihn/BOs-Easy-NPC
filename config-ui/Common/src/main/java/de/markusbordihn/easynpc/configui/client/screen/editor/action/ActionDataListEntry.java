@@ -19,110 +19,61 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.editor.action;
 
-import de.markusbordihn.easynpc.client.screen.components.DrawBorder;
 import de.markusbordihn.easynpc.client.screen.components.Text;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.configui.client.screen.components.ConditionButton;
-import de.markusbordihn.easynpc.configui.client.screen.components.DeleteButton;
-import de.markusbordihn.easynpc.configui.client.screen.components.EditButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.UpDownButton;
+import de.markusbordihn.easynpc.configui.client.screen.editor.DataListColumns;
+import de.markusbordihn.easynpc.configui.client.screen.editor.DataListEntry;
 import de.markusbordihn.easynpc.data.action.ActionDataEntry;
-import de.markusbordihn.easynpc.data.action.ActionDataSet;
 import de.markusbordihn.easynpc.data.action.ActionDataType;
 import de.markusbordihn.easynpc.data.scoreboard.ScoreboardOperation;
 import de.markusbordihn.easynpc.network.components.TextComponent;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.network.chat.Component;
 
-public class ActionDataListEntry extends ObjectSelectionList.Entry<ActionDataListEntry> {
+public class ActionDataListEntry extends DataListEntry<ActionDataListEntry> {
 
-  public static final int ID_LEFT_POS = 0;
-  public static final int TYPE_LEFT_POS = 22;
-  public static final int VALUE_LEFT_POS = 130;
-  public static final int OPTIONS_LEFT_POS = 230;
+  public static final DataListColumns COLUMNS = new DataListColumns(0, 22, 130, 230);
 
-  private static final int ENTRY_HEIGHT = 21;
-  private static final int FIELD_LEFT_OFFSET = 5;
-  private static final int FIELD_TOP_OFFSET = 5;
-  private static final int COLUMN_SEPARATOR_OFFSET = 3;
-  private static final int BUTTON_SPACING = 2;
-  private static final int BUTTON_SIZE = 18;
   private static final int VALUE_MAX_LENGTH = 16;
-  private static final int LIST_WIDTH = 309;
 
-  private static final int COLOR_SEPARATOR_LINE = 0xffaaaaaa;
-  private static final int COLOR_COLUMN_SEPARATOR = 0xff666666;
-
-  private final Font font;
-  private final int leftPos;
-  private final int topPos;
   private final ActionDataEntry actionDataEntry;
   private final ActionDataType actionDataType;
   private final int actionDataEntriesSize;
-  private final EditButton editButton;
-  private final DeleteButton deleteButton;
   private final UpDownButton upAndDownButton;
 
   public ActionDataListEntry(
       Minecraft minecraft,
       ActionDataEntry actionDataEntry,
-      ActionDataSet actionDataSet,
+      int actionDataEntriesSize,
       int leftPos,
       int topPos,
-      OnUp onUp,
-      OnDown onDown,
-      OnEdit onEdit,
-      OnRemove onRemove) {
-    super();
-
-    this.font = minecraft.font;
-    this.leftPos = leftPos;
-    this.topPos = topPos;
-
+      Consumer<ActionDataEntry> onUp,
+      Consumer<ActionDataEntry> onDown,
+      Consumer<ActionDataEntry> onEdit,
+      Consumer<ActionDataEntry> onDelete) {
+    super(
+        minecraft,
+        COLUMNS,
+        leftPos,
+        topPos,
+        leftPos + COLUMNS.optionsLeft() + OPTIONS_BUTTON_OFFSET + BUTTON_SIZE + BUTTON_SPACING,
+        () -> onEdit.accept(actionDataEntry),
+        () -> onDelete.accept(actionDataEntry));
     this.actionDataEntry = actionDataEntry;
-    this.actionDataType =
-        actionDataEntry != null ? actionDataEntry.actionDataType() : ActionDataType.NONE;
-    this.actionDataEntriesSize = actionDataSet != null ? actionDataSet.getEntries().size() : 1;
-
+    this.actionDataType = actionDataEntry.actionDataType();
+    this.actionDataEntriesSize = actionDataEntriesSize;
     this.upAndDownButton =
         new UpDownButton(
-            this.leftPos + OPTIONS_LEFT_POS + 4,
-            this.topPos,
+            leftPos + COLUMNS.optionsLeft() + OPTIONS_BUTTON_OFFSET,
+            topPos,
             BUTTON_SIZE,
             BUTTON_SIZE,
-            onPress -> {
-              if (onUp != null) {
-                onUp.changeOrder(actionDataEntry);
-              }
-            },
-            onPress -> {
-              if (onDown != null) {
-                onDown.changeOrder(actionDataEntry);
-              }
-            });
-    this.editButton =
-        new EditButton(
-            this.upAndDownButton.getX() + this.upAndDownButton.getWidth() + BUTTON_SPACING,
-            this.topPos,
-            BUTTON_SIZE,
-            BUTTON_SIZE,
-            onPress -> {
-              if (onEdit != null) {
-                onEdit.edit(actionDataEntry);
-              }
-            });
-    this.deleteButton =
-        new DeleteButton(
-            this.editButton.getX() + this.editButton.getWidth() + BUTTON_SPACING,
-            this.topPos,
-            onPress -> {
-              if (onRemove != null) {
-                onRemove.remove(actionDataEntry);
-              }
-            });
+            button -> onUp.accept(actionDataEntry),
+            button -> onDown.accept(actionDataEntry));
   }
 
   @Override
@@ -132,119 +83,75 @@ public class ActionDataListEntry extends ObjectSelectionList.Entry<ActionDataLis
 
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
-    super.mouseClicked(mouseX, mouseY, button);
     this.upAndDownButton.mouseClicked(mouseX, mouseY, button);
-    this.editButton.mouseClicked(mouseX, mouseY, button);
-    this.deleteButton.mouseClicked(mouseX, mouseY, button);
-    return button == 0;
+    return super.mouseClicked(mouseX, mouseY, button);
   }
 
   @Override
-  public void render(
+  protected String getTypeTranslationKey() {
+    return this.actionDataType.getId();
+  }
+
+  @Override
+  protected void renderButtons(
       GuiGraphics guiGraphics,
       int entryId,
       int top,
-      int left,
-      int entryWidth,
-      int entryHeight,
       int mouseX,
       int mouseY,
-      boolean isSelected,
       float partialTicks) {
-
-    guiGraphics.fill(
-        this.leftPos,
-        top + entryHeight + 2,
-        this.leftPos + LIST_WIDTH,
-        top + entryHeight + 3,
-        COLOR_SEPARATOR_LINE);
-
-    int fieldsLeft = this.leftPos + FIELD_LEFT_OFFSET;
-    int fieldTop = top + FIELD_TOP_OFFSET;
-
-    Text.drawString(
-        guiGraphics,
-        this.font,
-        String.valueOf(entryId),
-        fieldsLeft + ID_LEFT_POS + 2,
-        fieldTop,
-        Constants.FONT_COLOR_BLACK);
-
-    Text.drawConfigString(
-        guiGraphics,
-        this.font,
-        this.actionDataType.getId(),
-        fieldsLeft + TYPE_LEFT_POS + 2,
-        fieldTop,
-        Constants.FONT_COLOR_BLACK);
-
-    this.renderValuePreview(guiGraphics, fieldsLeft, fieldTop, mouseX, mouseY);
-
     this.upAndDownButton.setY(top);
     this.upAndDownButton.render(guiGraphics, mouseX, mouseY, partialTicks);
     this.upAndDownButton.enableUpButton(entryId > 0);
     this.upAndDownButton.enableDownButton(entryId < this.actionDataEntriesSize - 1);
 
-    this.editButton.setY(top);
-    this.editButton.render(guiGraphics, mouseX, mouseY, partialTicks);
-    this.deleteButton.setY(top);
-    this.deleteButton.render(guiGraphics, mouseX, mouseY, partialTicks);
+    super.renderButtons(guiGraphics, entryId, top, mouseX, mouseY, partialTicks);
 
-    if (this.actionDataEntry != null
-        && this.actionDataEntry.conditionDataSet() != null
+    if (this.actionDataEntry.conditionDataSet() != null
         && this.actionDataEntry.conditionDataSet().hasConditionData()) {
       ConditionButton.renderIndicator(
           guiGraphics,
           this.deleteButton.getX() + this.deleteButton.getWidth() + BUTTON_SPACING,
           top + 3);
     }
-
-    this.renderSeparatorLines(guiGraphics, top);
   }
 
-  private void renderValuePreview(
-      GuiGraphics guiGraphics, int fieldsLeft, int fieldTop, int mouseX, int mouseY) {
-    if (this.actionDataType == ActionDataType.COMMAND
-        || this.actionDataType == ActionDataType.OPEN_NAMED_DIALOG
-        || this.actionDataType == ActionDataType.OPEN_NAMED_DIALOG_CONDITIONAL
-        || this.actionDataType == ActionDataType.MESSAGE
-        || this.actionDataType == ActionDataType.CUSTOM
-        || this.actionDataType == ActionDataType.SET_POSE
-        || this.actionDataType == ActionDataType.SET_SKIN
-        || this.actionDataType == ActionDataType.PLAY_ANIMATION
-        || this.actionDataType == ActionDataType.SOUND
-        || this.actionDataType == ActionDataType.WAIT) {
-      Text.drawLimitedHoverString(
-          guiGraphics,
-          this.font,
-          this.getValuePreview(),
-          fieldsLeft + VALUE_LEFT_POS + 2,
-          fieldTop,
-          Constants.FONT_COLOR_BLACK,
-          VALUE_MAX_LENGTH,
-          mouseX,
-          mouseY);
-    } else if (this.actionDataType == ActionDataType.INTERACT_BLOCK) {
-      Text.drawLimitedHoverString(
-          guiGraphics,
-          this.font,
-          this.actionDataEntry.blockPos().toString(),
-          fieldsLeft + VALUE_LEFT_POS + 2,
-          fieldTop,
-          Constants.FONT_COLOR_BLACK,
-          VALUE_MAX_LENGTH,
-          mouseX,
-          mouseY);
-    } else if (this.actionDataType == ActionDataType.SCOREBOARD) {
-      ScoreboardOperation operation =
-          ScoreboardOperation.fromCommand(this.actionDataEntry.command());
-      Text.drawConfigString(
-          guiGraphics,
-          this.font,
-          operation.getTranslationKey(),
-          fieldsLeft + VALUE_LEFT_POS + 2,
-          fieldTop,
-          Constants.FONT_COLOR_BLACK);
+  @Override
+  protected void renderValuePreview(
+      GuiGraphics guiGraphics, int valueLeft, int valueTop, int mouseX, int mouseY) {
+    switch (this.actionDataType) {
+      case COMMAND,
+              OPEN_NAMED_DIALOG,
+              OPEN_NAMED_DIALOG_CONDITIONAL,
+              MESSAGE,
+              CUSTOM,
+              SET_POSE,
+              SET_SKIN,
+              PLAY_ANIMATION,
+              SOUND,
+              WAIT,
+              INTERACT_BLOCK ->
+          Text.drawLimitedHoverString(
+              guiGraphics,
+              this.font,
+              this.actionDataType == ActionDataType.INTERACT_BLOCK
+                  ? this.actionDataEntry.blockPos().toString()
+                  : this.getValuePreview(),
+              valueLeft,
+              valueTop,
+              Constants.FONT_COLOR_BLACK,
+              VALUE_MAX_LENGTH,
+              mouseX,
+              mouseY);
+      case SCOREBOARD ->
+          Text.drawConfigString(
+              guiGraphics,
+              this.font,
+              ScoreboardOperation.fromCommand(this.actionDataEntry.command()).getTranslationKey(),
+              valueLeft,
+              valueTop,
+              Constants.FONT_COLOR_BLACK);
+      default -> {}
     }
   }
 
@@ -267,44 +174,5 @@ public class ActionDataListEntry extends ObjectSelectionList.Entry<ActionDataLis
     }
 
     return this.actionDataEntry.command();
-  }
-
-  public void renderSeparatorLines(GuiGraphics guiGraphics, int top) {
-    int separatorTop = top - 1;
-    int separatorLeft = this.leftPos + FIELD_LEFT_OFFSET;
-    DrawBorder.drawVerticalSeparator(
-        guiGraphics,
-        separatorLeft + TYPE_LEFT_POS - COLUMN_SEPARATOR_OFFSET,
-        separatorTop,
-        ENTRY_HEIGHT,
-        COLOR_COLUMN_SEPARATOR);
-    DrawBorder.drawVerticalSeparator(
-        guiGraphics,
-        separatorLeft + VALUE_LEFT_POS - COLUMN_SEPARATOR_OFFSET,
-        separatorTop,
-        ENTRY_HEIGHT,
-        COLOR_COLUMN_SEPARATOR);
-    DrawBorder.drawVerticalSeparator(
-        guiGraphics,
-        separatorLeft + OPTIONS_LEFT_POS - COLUMN_SEPARATOR_OFFSET,
-        separatorTop,
-        ENTRY_HEIGHT,
-        COLOR_COLUMN_SEPARATOR);
-  }
-
-  public interface OnRemove {
-    void remove(ActionDataEntry actionDataEntry);
-  }
-
-  public interface OnEdit {
-    void edit(ActionDataEntry actionDataEntry);
-  }
-
-  public interface OnUp {
-    void changeOrder(ActionDataEntry actionDataEntry);
-  }
-
-  public interface OnDown {
-    void changeOrder(ActionDataEntry actionDataEntry);
   }
 }

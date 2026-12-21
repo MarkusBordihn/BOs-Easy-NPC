@@ -21,7 +21,6 @@ package de.markusbordihn.easynpc.configui.client.screen.configuration.preset;
 
 import de.markusbordihn.easynpc.client.screen.Screen;
 import de.markusbordihn.easynpc.client.screen.components.Text;
-import de.markusbordihn.easynpc.client.screen.components.TextButton;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.configui.client.screen.components.ImportButton;
 import de.markusbordihn.easynpc.configui.client.screen.configuration.ConfigurationScreen;
@@ -136,46 +135,21 @@ public class ImportPresetConfigurationScreen<T extends ConfigurationMenu>
   public void init() {
     super.init();
 
-    int buttonWidth = 70;
     this.localImportPresetButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos,
-                this.buttonTopPos,
-                buttonWidth - 4,
-                "local",
-                button -> this.openConfiguration(ConfigurationType.LOCAL_PRESET_IMPORT)));
+        this.addTabButton(66, "local", ConfigurationType.LOCAL_PRESET_IMPORT);
 
     this.defaultImportPresetButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.localImportPresetButton.getX() + this.localImportPresetButton.getWidth(),
-                this.buttonTopPos,
-                buttonWidth - 4,
-                "default",
-                button -> this.openConfiguration(ConfigurationType.DEFAULT_PRESET_IMPORT)));
+        this.addTabButton(66, "default", ConfigurationType.DEFAULT_PRESET_IMPORT);
     this.blockButtonWithoutPermission(
         this.defaultImportPresetButton, ConfigurationType.DEFAULT_PRESET_IMPORT);
 
     this.worldImportPresetButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.defaultImportPresetButton.getX() + this.defaultImportPresetButton.getWidth(),
-                this.buttonTopPos,
-                buttonWidth - 6,
-                "world_preset",
-                button -> this.openConfiguration(ConfigurationType.WORLD_PRESET_IMPORT)));
+        this.addTabButton(64, "world_preset", ConfigurationType.WORLD_PRESET_IMPORT);
     this.blockButtonWithoutPermission(
         this.worldImportPresetButton, ConfigurationType.WORLD_PRESET_IMPORT);
 
     this.customImportPresetButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.worldImportPresetButton.getX() + this.worldImportPresetButton.getWidth(),
-                this.buttonTopPos,
-                buttonWidth + 15,
-                "custom",
-                button -> this.openConfiguration(ConfigurationType.CUSTOM_PRESET_IMPORT)));
+        this.addTabButton(85, "custom", ConfigurationType.CUSTOM_PRESET_IMPORT);
     this.blockButtonWithoutPermission(
         this.customImportPresetButton, ConfigurationType.CUSTOM_PRESET_IMPORT);
 

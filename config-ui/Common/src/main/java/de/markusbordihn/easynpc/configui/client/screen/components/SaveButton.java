@@ -19,26 +19,17 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
-import de.markusbordihn.easynpc.configui.Constants;
 import net.minecraft.client.gui.components.Button.OnPress;
-import net.minecraft.resources.ResourceLocation;
 
-public class SaveButton extends SpriteButton {
+public class SaveButton extends IconButton {
 
-  private static final int DEFAULT_HEIGHT = 18;
-  private static final int DEFAULT_WIDTH_SMALL = 20;
+  private static final int HEIGHT = 18;
+  private static final int SMALL_WIDTH = 20;
   private static final int DEFAULT_WIDTH = 100;
-  private static final int SPRITE_HEIGHT = 13;
-  private static final int SPRITE_OFFSET_X = 64;
-  private static final int SPRITE_OFFSET_Y = 4;
-  private static final int SPRITE_WIDTH = 13;
-  private static final int SPRITE_X = 4;
-  private static final int SPRITE_Y = 3;
-  private static final ResourceLocation TEXTURE = Constants.TEXTURE_CONFIGURATION;
+  private static final Icon ICON = new Icon(4, 3, 64, 4, 13, 13);
 
   public SaveButton(int left, int top, OnPress onPress) {
-    this(left, top, DEFAULT_WIDTH_SMALL, "", onPress);
+    this(left, top, SMALL_WIDTH, "", onPress);
   }
 
   public SaveButton(int left, int top, String label, OnPress onPress) {
@@ -46,19 +37,6 @@ public class SaveButton extends SpriteButton {
   }
 
   public SaveButton(int left, int top, int width, String label, OnPress onPress) {
-    super(
-        left,
-        top,
-        width,
-        DEFAULT_HEIGHT,
-        label,
-        TEXTURE,
-        SPRITE_X,
-        SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
-        onPress);
+    super(left, top, width, HEIGHT, label, ICON, onPress);
   }
 }

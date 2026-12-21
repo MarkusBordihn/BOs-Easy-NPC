@@ -55,6 +55,7 @@ public class ConfigurationScreen<T extends ConfigUIMenu> extends Screen<T, Addit
   protected int contentTopPos;
   protected int numberOfDescriptionTextLines = 1;
   protected List<FormattedCharSequence> descriptionTextComponents = Collections.emptyList();
+  private int nextTabButtonLeft;
 
   public ConfigurationScreen(T menu, Inventory inventory, Component component) {
     super(menu, inventory, component, 328, 243);
@@ -101,6 +102,27 @@ public class ConfigurationScreen<T extends ConfigUIMenu> extends Screen<T, Addit
                 10,
                 "<",
                 onPress -> this.openConfiguration(ConfigurationType.MAIN)));
+    this.nextTabButtonLeft = this.buttonLeftPos;
+  }
+
+  protected Button addTabButton(int width, String label, ConfigurationType configurationType) {
+    Button tabButton =
+        this.addRenderableWidget(
+            new TextButton(
+                this.nextTabButtonLeft,
+                this.buttonTopPos,
+                width,
+                label,
+                onPress -> this.openConfiguration(configurationType)));
+    this.nextTabButtonLeft += width;
+    return tabButton;
+  }
+
+  protected void renderPreviewBackground(GuiGraphics guiGraphics, int top) {
+    int bottom = this.contentTopPos + 190;
+    guiGraphics.fill(this.contentLeftPos, top, this.contentLeftPos + 302, bottom, 0xff000000);
+    guiGraphics.fill(
+        this.contentLeftPos + 1, top + 1, this.contentLeftPos + 301, bottom - 1, 0xffaaaaaa);
   }
 
   @Override
