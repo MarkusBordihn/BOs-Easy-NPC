@@ -37,7 +37,6 @@ public class InventoryConfigurationMenu extends ConfigurationMenu {
   public static final int PLAYER_INVENTORY_START_POSITION_X = 66;
   public static final int PLAYER_INVENTORY_START_POSITION_Y = 149;
   public static final int HOTBAR_START_POSITION_Y = 209;
-  public static final int SLOT_SIZE = 18;
   public static final int COLUMNS = 9;
 
   protected final Container npcInventory;
@@ -70,25 +69,11 @@ public class InventoryConfigurationMenu extends ConfigurationMenu {
       }
     }
 
-    for (int row = 0; row < 3; ++row) {
-      for (int column = 0; column < COLUMNS; ++column) {
-        this.addSlot(
-            new Slot(
-                playerInventory,
-                column + row * COLUMNS + COLUMNS,
-                PLAYER_INVENTORY_START_POSITION_X + column * SLOT_SIZE,
-                PLAYER_INVENTORY_START_POSITION_Y + row * SLOT_SIZE));
-      }
-    }
-
-    for (int column = 0; column < COLUMNS; ++column) {
-      this.addSlot(
-          new Slot(
-              playerInventory,
-              column,
-              PLAYER_INVENTORY_START_POSITION_X + column * SLOT_SIZE,
-              HOTBAR_START_POSITION_Y));
-    }
+    this.addPlayerInventorySlots(
+        playerInventory,
+        PLAYER_INVENTORY_START_POSITION_X,
+        PLAYER_INVENTORY_START_POSITION_Y,
+        HOTBAR_START_POSITION_Y);
   }
 
   private Container resolveServerNpcInventoryOrClientPlaceholder() {

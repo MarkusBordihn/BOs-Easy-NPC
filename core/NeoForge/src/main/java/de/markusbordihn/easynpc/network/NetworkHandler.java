@@ -107,7 +107,6 @@ public class NetworkHandler implements NetworkHandlerInterface {
       final StreamCodec<RegistryFriendlyByteBuf, M> codec,
       final Class<M> networkMessage,
       final Function<FriendlyByteBuf, M> creator) {
-    this.logRegisterClientNetworkMessageHandler(type, networkMessage);
     this.payloadRegistrar.playToClient(
         type,
         codec,
@@ -127,7 +126,6 @@ public class NetworkHandler implements NetworkHandlerInterface {
       final StreamCodec<RegistryFriendlyByteBuf, M> codec,
       Class<M> networkMessage,
       Function<FriendlyByteBuf, M> creator) {
-    this.logRegisterServerNetworkMessageHandler(type, networkMessage);
     this.payloadRegistrar.playToServer(
         type,
         codec,

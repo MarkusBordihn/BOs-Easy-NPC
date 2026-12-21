@@ -19,10 +19,9 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.configuration.skin;
 
-import de.markusbordihn.easynpc.client.screen.components.Text;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.configui.client.renderer.screen.EntityConfigScreenRenderer;
-import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
+import de.markusbordihn.easynpc.configui.client.screen.components.PreviewNameLabel;
 import de.markusbordihn.easynpc.configui.client.screen.components.SkinSelectionButton;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
 import de.markusbordihn.easynpc.configui.network.NetworkMessageHandlerManager;
@@ -34,7 +33,6 @@ import de.markusbordihn.easynpc.data.skin.SkinType;
 import de.markusbordihn.easynpc.entity.easynpc.data.ProfessionDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.SkinDataCapable;
 import de.markusbordihn.easynpc.entity.easynpc.data.VariantDataCapable;
-import de.markusbordihn.easynpc.utils.TextUtils;
 import java.util.ArrayList;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -45,8 +43,6 @@ import net.minecraft.world.entity.player.Inventory;
 public class DefaultSkinConfigurationScreen<T extends ConfigurationMenu>
     extends SkinConfigurationScreen<T> {
 
-  private static final float SKIN_NAME_SCALING = 0.7f;
-  protected int numOfProfessions = 0;
   protected int numOfVariants = 0;
 
   public DefaultSkinConfigurationScreen(T menu, Inventory inventory, Component component) {
@@ -80,53 +76,20 @@ public class DefaultSkinConfigurationScreen<T extends ConfigurationMenu>
 
       this.renderSkinEntity(guiGraphics, left, top, variant, null);
 
-      int topNamePos = Math.round((top - 176f) / SKIN_NAME_SCALING);
-      int leftNamePos = Math.round((left - 21f) / SKIN_NAME_SCALING);
-      int scaledMouseX = Math.round(mouseX / SKIN_NAME_SCALING);
-      int scaledMouseY = Math.round(mouseY / SKIN_NAME_SCALING);
-      guiGraphics.pose().pushMatrix();
-      guiGraphics.pose().translate(0, 100);
-      guiGraphics.pose().scale(SKIN_NAME_SCALING, SKIN_NAME_SCALING);
-
+      PreviewNameLabel nameLabel = new PreviewNameLabel(this.font, left, top);
       String variantName = variant.name();
       if (this.getEasyNPCEntity() instanceof Villager
           && variantName.contains("_")
           && !variantName.equals("DEFAULT")) {
         String[] parts = variantName.split("_", 2);
-        Text.drawLimitedHoverString(
-            guiGraphics,
-            this.font,
-            TextUtils.normalizeString(parts[0]),
-            leftNamePos,
-            topNamePos,
-            Constants.FONT_COLOR_DARK_GREEN,
-            14,
-            scaledMouseX,
-            scaledMouseY);
-        Text.drawLimitedHoverString(
-            guiGraphics,
-            this.font,
-            TextUtils.normalizeString(parts[1]),
-            leftNamePos,
-            topNamePos + 10,
-            Constants.FONT_COLOR_BLACK,
-            13,
-            scaledMouseX,
-            scaledMouseY);
+        nameLabel.renderLine(
+            guiGraphics, 0, parts[0], Constants.FONT_COLOR_DARK_GREEN, 14, mouseX, mouseY);
+        nameLabel.renderLine(
+            guiGraphics, 1, parts[1], Constants.FONT_COLOR_BLACK, 13, mouseX, mouseY);
       } else {
-        Text.drawLimitedHoverString(
-            guiGraphics,
-            this.font,
-            TextUtils.normalizeString(variantName),
-            leftNamePos,
-            topNamePos,
-            Constants.FONT_COLOR_DARK_GREEN,
-            14,
-            scaledMouseX,
-            scaledMouseY);
+        nameLabel.renderLine(
+            guiGraphics, 0, variantName, Constants.FONT_COLOR_DARK_GREEN, 14, mouseX, mouseY);
       }
-
-      guiGraphics.pose().popMatrix();
 
       skinPosition++;
     }
@@ -177,26 +140,12 @@ public class DefaultSkinConfigurationScreen<T extends ConfigurationMenu>
     this.setDescriptionText("default_skin.text");
 
     VariantDataCapable<?> variantData = this.getEasyNPC().getEasyNPCVariantData();
-    ProfessionDataCapable<?> professionData = this.getEasyNPC().getEasyNPCProfessionData();
-    this.numOfProfessions =
-        professionData.hasProfessions() ? professionData.getProfessions().length : 0;
     this.numOfVariants = variantData.getSkinVariantTypes().length;
     this.numOfSkins = this.numOfVariants;
 
     log.debug("Found {} predefined variant combinations.", this.numOfSkins);
 
-    SkinDataCapable<?> skinData = this.getEasyNPC().getEasyNPCSkinData();
-    this.addRenderableWidget(
-        new Checkbox(
-            this.contentLeftPos + 55,
-            this.contentTopPos + 192,
-            "disable_skin_layers",
-            skinData.getSkinDataEntry().disableLayers(),
-            checkbox ->
-                NetworkMessageHandlerManager.getServerHandler()
-                    .setSkin(
-                        this.getEasyNPCUUID(),
-                        skinData.getSkinDataEntry().withDisableLayers(checkbox.selected()))));
+    this.addDisableSkinLayersCheckbox(this.contentTopPos + 192);
 
     this.defineSkinNavigationButtons();
   }
@@ -212,17 +161,6 @@ public class DefaultSkinConfigurationScreen<T extends ConfigurationMenu>
 
   @Override
   protected void renderSkinSelectionBackground(GuiGraphics guiGraphics) {
-    guiGraphics.fill(
-        this.contentLeftPos,
-        this.contentTopPos + 20,
-        this.contentLeftPos + 302,
-        this.contentTopPos + 190,
-        0xff000000);
-    guiGraphics.fill(
-        this.contentLeftPos + 1,
-        this.contentTopPos + 21,
-        this.contentLeftPos + 301,
-        this.contentTopPos + 189,
-        0xffaaaaaa);
+    this.renderPreviewBackground(guiGraphics, this.contentTopPos + 20);
   }
 }

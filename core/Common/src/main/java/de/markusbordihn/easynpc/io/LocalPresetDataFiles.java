@@ -78,7 +78,7 @@ public class LocalPresetDataFiles {
 
       return PresetData.fromCompoundTag(resourceLocation, PresetType.LOCAL, compoundTag);
     } catch (Exception e) {
-      log.error("Failed to load local preset data for {}: {}", resourceLocation, e.getMessage());
+      log.error("Failed to load local preset data for {}", resourceLocation, e);
       return null;
     }
   }

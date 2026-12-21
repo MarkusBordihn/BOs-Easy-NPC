@@ -32,18 +32,19 @@ import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.Captur
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class PoseSilhouetteClientTest extends ClientTestBase {
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+class PoseSilhouetteClientTest extends ViewingPlatformTestBase {
 
-  private static final int PLATFORM_Y = 100;
-  private static final int VIEW_Y = PLATFORM_Y + 1;
-  private static final long SETTLED_TICKS = 5;
   private static final long POSE_RENDER_TICKS = 20;
-  private static final long PLATFORM_LIGHTING_TICKS = 40;
   private static final String HUMANOID_TYPE = "easy_npc:humanoid";
   private static final EntitySpawn SHADOWLESS_FLOATING_NPC_SPAWN =
       EntitySpawn.of(HUMANOID_TYPE, 0.5, VIEW_Y + 2.0, 5.5);
@@ -70,14 +71,25 @@ class PoseSilhouetteClientTest extends ClientTestBase {
   private static final double STANDING_MAXIMUM_DIFFERENCE = 0.1;
   private static final double CHANGED_MINIMUM_DIFFERENCE = 0.1;
 
-  private static void prepareView() {
-    awaitWorldSetupCapability();
-    placeScene("viewing_platform", -3, PLATFORM_Y, -1);
-    client.teleport(0.5, VIEW_Y, 0.5, 0, 0);
-    client.await(Until.ticksElapsed(PLATFORM_LIGHTING_TICKS));
+  private static final int AFTER_TESTS_USING_FRAMES_RETAINED_BEFORE_REOPEN = Integer.MAX_VALUE;
+
+  private static String emptyFrame;
+  private static CropRegion searchRegion;
+  private static Silhouette standing;
+  private static String standingFrame;
+
+  @BeforeAll
+  static void captureStandingReference() {
+    emptyFrame = retainEmptyPlatformFrame();
+    searchRegion = searchRegionAbovePlatform();
+    UUID standingNPC = spawnFrozenFloatingNPC(ZERO_ROTATION_POSE_DATA);
+    awaitPoseRendered();
+    standing = Silhouette.measure();
+    standingFrame = client.retainFrame();
+    removeNPC(standingNPC);
   }
 
-  private static CropRegion searchRegionAbovePlatform(String emptyFrame) {
+  private static CropRegion searchRegionAbovePlatform() {
     CaptureComparison fullFrame = client.compare(emptyFrame).comparison();
     int width = (int) fullFrame.spaceWidth();
     int height = (int) fullFrame.spaceHeight();
@@ -126,24 +138,21 @@ class PoseSilhouetteClientTest extends ClientTestBase {
     client.await(Until.entityAbsent(Parameters.of("uuid", npcUUID.toString())));
   }
 
-  private static Silhouette captureCustomPose(
-      String emptyFrame, CropRegion searchRegion, String poseData, String label) {
+  private static Silhouette captureCustomPose(String poseData, String label) {
     UUID npcUUID = spawnFrozenFloatingNPC(poseData);
     awaitPoseRendered();
-    Silhouette silhouette = Silhouette.measure(emptyFrame, searchRegion);
+    Silhouette silhouette = Silhouette.measure();
     client.saveScreenshot(label);
     removeNPC(npcUUID);
     return silhouette;
   }
 
-  private static double differenceRatio(
-      String referenceFrame, Silhouette reference, CropRegion searchRegion) {
+  private static double differenceRatio(String referenceFrame, Silhouette reference) {
     return (double) changesWithin(referenceFrame, searchRegion).changedPixels()
         / Math.max(1, reference.pixels());
   }
 
-  private static void assertSpreadBand(
-      String label, Silhouette posed, Silhouette standing, Band band) {
+  private static void assertSpreadBand(String label, Silhouette posed, Band band) {
     long posedWidth = posed.bandWidth(band);
     long standingWidth = standing.bandWidth(band);
     assertTrue(
@@ -151,8 +160,7 @@ class PoseSilhouetteClientTest extends ClientTestBase {
         label + " band is " + posedWidth + " px wide, standing " + standingWidth + " px");
   }
 
-  private static void assertUnchangedBand(
-      String label, Silhouette posed, Silhouette standing, Band band) {
+  private static void assertUnchangedBand(String label, Silhouette posed, Band band) {
     long posedWidth = posed.bandWidth(band);
     long standingWidth = standing.bandWidth(band);
     assertTrue(
@@ -163,23 +171,18 @@ class PoseSilhouetteClientTest extends ClientTestBase {
   @Test
   @DisplayName("Custom T, Y and X poses render their silhouettes")
   void customPosesRenderTheirSilhouettes() {
-    prepareView();
-    String emptyFrame = client.retainFrame();
-    CropRegion searchRegion = searchRegionAbovePlatform(emptyFrame);
-    Silhouette standing =
-        captureCustomPose(emptyFrame, searchRegion, ZERO_ROTATION_POSE_DATA, "custom_standing");
-    Silhouette tPose = captureCustomPose(emptyFrame, searchRegion, T_POSE_DATA, "custom_t");
-    Silhouette yPose = captureCustomPose(emptyFrame, searchRegion, Y_POSE_DATA, "custom_y");
-    Silhouette xPose = captureCustomPose(emptyFrame, searchRegion, X_POSE_DATA, "custom_x");
+    Silhouette tPose = captureCustomPose(T_POSE_DATA, "custom_t");
+    Silhouette yPose = captureCustomPose(Y_POSE_DATA, "custom_y");
+    Silhouette xPose = captureCustomPose(X_POSE_DATA, "custom_x");
 
     assertAll(
-        () -> assertSpreadBand("T arms", tPose, standing, Band.SHOULDERS),
-        () -> assertUnchangedBand("T head", tPose, standing, Band.HEAD),
-        () -> assertUnchangedBand("T feet", tPose, standing, Band.FEET),
-        () -> assertSpreadBand("Y arms", yPose, standing, Band.HEAD),
-        () -> assertUnchangedBand("Y feet", yPose, standing, Band.FEET),
-        () -> assertSpreadBand("X arms", xPose, standing, Band.HEAD),
-        () -> assertSpreadBand("X legs", xPose, standing, Band.FEET));
+        () -> assertSpreadBand("T arms", tPose, Band.SHOULDERS),
+        () -> assertUnchangedBand("T head", tPose, Band.HEAD),
+        () -> assertUnchangedBand("T feet", tPose, Band.FEET),
+        () -> assertSpreadBand("Y arms", yPose, Band.HEAD),
+        () -> assertUnchangedBand("Y feet", yPose, Band.FEET),
+        () -> assertSpreadBand("X arms", xPose, Band.HEAD),
+        () -> assertSpreadBand("X legs", xPose, Band.FEET));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -200,21 +203,11 @@ class PoseSilhouetteClientTest extends ClientTestBase {
   })
   @DisplayName("Pose command renders the expected silhouette")
   void poseCommandRendersExpectedSilhouette(String poseId, ExpectedShape expectedShape) {
-    prepareView();
     String poseName = poseId.substring(poseId.lastIndexOf('/') + 1).replace(':', '_');
-    String emptyFrame = client.retainFrame();
-    CropRegion searchRegion = searchRegionAbovePlatform(emptyFrame);
-    UUID standingNPC = spawnFrozenFloatingNPC(ZERO_ROTATION_POSE_DATA);
-    awaitPoseRendered();
-    Silhouette standing = Silhouette.measure(emptyFrame, searchRegion);
-    String standingFrame = client.retainFrame();
-    client.saveScreenshot(poseName + "_reference");
-    removeNPC(standingNPC);
-
     UUID posedNPC = spawnFrozenFloatingNPC("");
     setPose(poseId, posedNPC);
-    Silhouette posed = Silhouette.measure(emptyFrame, searchRegion);
-    double difference = differenceRatio(standingFrame, standing, searchRegion);
+    Silhouette posed = Silhouette.measure();
+    double difference = differenceRatio(standingFrame, standing);
     client.saveScreenshot(poseName);
     removeNPC(posedNPC);
 
@@ -230,24 +223,20 @@ class PoseSilhouetteClientTest extends ClientTestBase {
   }
 
   @Test
+  @Order(AFTER_TESTS_USING_FRAMES_RETAINED_BEFORE_REOPEN)
   @DisplayName("Pose set by command survives reopening the world")
   void commandPoseSurvivesReopeningTheWorld() {
-    prepareView();
-    String emptyFrame = client.retainFrame();
-    CropRegion searchRegion = searchRegionAbovePlatform(emptyFrame);
     UUID npcUUID = spawnFrozenFloatingNPC("");
-    awaitPoseRendered();
-    Silhouette standing = Silhouette.measure(emptyFrame, searchRegion);
     setPose(SLEEPING_POSE_ID, npcUUID);
-    Silhouette sleeping = Silhouette.measure(emptyFrame, searchRegion);
+    Silhouette sleeping = Silhouette.measure();
     String sleepingFrame = client.retainFrame();
 
     client.reopenWorld();
     awaitNPCPresent(npcUUID);
     client.await(Until.chunksRendered());
     awaitPoseRendered();
-    Silhouette reopened = Silhouette.measure(emptyFrame, searchRegion);
-    double difference = differenceRatio(sleepingFrame, sleeping, searchRegion);
+    Silhouette reopened = Silhouette.measure();
+    double difference = differenceRatio(sleepingFrame, sleeping);
     client.saveScreenshot("sleeping_after_reopen");
     removeNPC(npcUUID);
 
@@ -278,7 +267,7 @@ class PoseSilhouetteClientTest extends ClientTestBase {
       this.end = end;
     }
 
-    private long widthWithin(String emptyFrame, CaptureCrop bounds) {
+    private long widthWithin(CaptureCrop bounds) {
       long firstRow = bounds.y() + (long) Math.floor(this.start * bounds.height());
       long lastRow =
           Math.min(
@@ -293,7 +282,7 @@ class PoseSilhouetteClientTest extends ClientTestBase {
 
   private record Silhouette(CaptureCrop bounds, long pixels, Map<Band, Long> bandWidths) {
 
-    private static Silhouette measure(String emptyFrame, CropRegion searchRegion) {
+    private static Silhouette measure() {
       CaptureComparison npcChanges = changesWithin(emptyFrame, searchRegion);
       CaptureCrop bounds =
           npcChanges
@@ -301,7 +290,7 @@ class PoseSilhouetteClientTest extends ClientTestBase {
               .orElseThrow(() -> new AssertionError("No NPC silhouette was rendered"));
       Map<Band, Long> bandWidths = new EnumMap<>(Band.class);
       for (Band band : Band.values()) {
-        bandWidths.put(band, band.widthWithin(emptyFrame, bounds));
+        bandWidths.put(band, band.widthWithin(bounds));
       }
       return new Silhouette(bounds, npcChanges.changedPixels(), bandWidths);
     }

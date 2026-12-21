@@ -53,7 +53,6 @@ public class YesNoDialogConfigurationScreen<T extends ConfigurationMenu>
   protected EditBox yesDialogBox;
   protected EditBox noDialogBox;
   protected Button saveButton = null;
-  protected Button cancelButton = null;
   boolean showSaveNotificationForButtons = false;
   private String noDialogValue = "";
   private String questionDialogValue = "";
@@ -198,13 +197,9 @@ public class YesNoDialogConfigurationScreen<T extends ConfigurationMenu>
                   this.openConfiguration(ConfigurationType.YES_NO_DIALOG);
                 }));
 
-    this.cancelButton =
-        this.addRenderableWidget(
-            new CancelButton(
-                this.rightPos - 130,
-                this.bottomPos - 40,
-                "cancel",
-                onPress -> this.showMainScreen()));
+    this.addRenderableWidget(
+        new CancelButton(
+            this.rightPos - 130, this.bottomPos - 40, "cancel", onPress -> this.showMainScreen()));
   }
 
   @Override

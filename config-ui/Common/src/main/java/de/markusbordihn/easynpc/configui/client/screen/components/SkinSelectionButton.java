@@ -19,36 +19,16 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
-import de.markusbordihn.easynpc.configui.Constants;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.components.Button.OnPress;
 
-public class SkinSelectionButton extends SpriteButton {
+public class SkinSelectionButton extends IconButton {
 
-  private static final int DEFAULT_HEIGHT = 84;
-  private static final int DEFAULT_WIDTH = 60;
-  private static final int SPRITE_HEIGHT = 84;
-  private static final int SPRITE_OFFSET_X = 0;
-  private static final int SPRITE_OFFSET_Y = 0;
-  private static final int SPRITE_WIDTH = 60;
-  private static final int SPRITE_X = 0;
-  private static final int SPRITE_Y = 0;
-  private static final Identifier TEXTURE = Constants.TEXTURE_CONFIGURATION;
+  private static final int WIDTH = 60;
+  private static final int HEIGHT = 84;
+  private static final Icon SELECTION_FRAME = new Icon(0, 0, 0, 0, WIDTH, HEIGHT);
 
   public SkinSelectionButton(int left, int top, OnPress onPress) {
-    super(
-        left,
-        top,
-        DEFAULT_WIDTH,
-        DEFAULT_HEIGHT,
-        TEXTURE,
-        SPRITE_X,
-        SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
-        onPress);
+    super(left, top, WIDTH, HEIGHT, "", SELECTION_FRAME, onPress);
     this.setRenderBackground(false);
   }
 }

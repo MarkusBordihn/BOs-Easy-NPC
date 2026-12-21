@@ -21,7 +21,6 @@ package de.markusbordihn.easynpc.configui.client.screen.configuration.preset;
 
 import de.markusbordihn.easynpc.client.screen.components.SpinButton;
 import de.markusbordihn.easynpc.client.screen.components.Text;
-import de.markusbordihn.easynpc.client.screen.components.TextButton;
 import de.markusbordihn.easynpc.client.screen.components.TextField;
 import de.markusbordihn.easynpc.configui.client.screen.configuration.ConfigurationScreen;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
@@ -125,42 +124,23 @@ public class ExportPresetConfigurationScreen<T extends ConfigurationMenu>
     int buttonWidth = 92;
 
     this.localExportPresetButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos,
-                this.buttonTopPos,
-                singlePlayer ? buttonWidth + 16 : buttonWidth,
-                "local",
-                button -> this.openConfiguration(ConfigurationType.LOCAL_PRESET_EXPORT)));
+        this.addTabButton(
+            singlePlayer ? buttonWidth + 16 : buttonWidth,
+            "local",
+            ConfigurationType.LOCAL_PRESET_EXPORT);
     this.blockButtonWithoutPermission(
         this.localExportPresetButton, ConfigurationType.LOCAL_PRESET_EXPORT);
 
     // Hidden in single-player, where it would export into the same directory as local.
     if (!singlePlayer) {
       this.customExportPresetButton =
-          this.addRenderableWidget(
-              new TextButton(
-                  this.localExportPresetButton.getX() + this.localExportPresetButton.getWidth(),
-                  this.buttonTopPos,
-                  buttonWidth,
-                  "custom",
-                  button -> this.openConfiguration(ConfigurationType.CUSTOM_PRESET_EXPORT)));
+          this.addTabButton(buttonWidth, "custom", ConfigurationType.CUSTOM_PRESET_EXPORT);
       this.blockButtonWithoutPermission(
           this.customExportPresetButton, ConfigurationType.CUSTOM_PRESET_EXPORT);
     }
 
-    int worldButtonX =
-        singlePlayer
-            ? this.localExportPresetButton.getX() + this.localExportPresetButton.getWidth()
-            : this.customExportPresetButton.getX() + this.customExportPresetButton.getWidth();
     this.worldExportPresetButton =
-        this.addRenderableWidget(
-            new TextButton(
-                worldButtonX,
-                this.buttonTopPos,
-                buttonWidth,
-                "world_preset",
-                button -> this.openConfiguration(ConfigurationType.WORLD_PRESET_EXPORT)));
+        this.addTabButton(buttonWidth, "world_preset", ConfigurationType.WORLD_PRESET_EXPORT);
     this.blockButtonWithoutPermission(
         this.worldExportPresetButton, ConfigurationType.WORLD_PRESET_EXPORT);
   }

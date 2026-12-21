@@ -295,8 +295,7 @@ public class EntityTypeManager {
       try {
         entity = entityType.create(level, EntitySpawnReason.MOB_SUMMONED);
       } catch (Exception e) {
-        log.warn(
-            "{} Failed to create entity for type {}: {}", LOG_PREFIX, entityType, e.getMessage());
+        log.warn("{} Failed to create entity for type {}", LOG_PREFIX, entityType, e);
         addUnsupportedEntityType(entityType);
         return null;
       }

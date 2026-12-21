@@ -32,6 +32,8 @@ import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Parameters
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureComparison;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureCrop;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.Position;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -55,6 +57,7 @@ class DialogScreenClientTest extends ClientTestBase {
   private static final CompareOptions PORTRAIT_COMPARE =
       CompareOptions.DEFAULT.withTolerance(32).withMinimumClusterSize(20);
   private static final long MINIMUM_PORTRAIT_PIXELS = 400;
+  private static final Map<String, String> retainedDialogFrames = new HashMap<>();
 
   @Test
   @DisplayName("Dialog button resolves @npc and closes the dialog on click")
@@ -77,7 +80,7 @@ class DialogScreenClientTest extends ClientTestBase {
   @Test
   @DisplayName("Missing avatar image falls back to the placeholder head on the avatar side")
   void missingAvatarImageShowsPlaceholder() {
-    String blankFrame = this.retainDialogFrame(avatarOptions("TEXTURE", BLANK_TEXTURE, "LEFT"));
+    String blankFrame = this.dialogFrame(avatarOptions("TEXTURE", BLANK_TEXTURE, "LEFT"));
     this.openDialogWithAvatarOptions(avatarOptions("TEXTURE", MISSING_TEXTURE, "LEFT"));
 
     assertPortraitOnSide(portraitRowChanges(blankFrame), "LEFT");
@@ -94,9 +97,9 @@ class DialogScreenClientTest extends ClientTestBase {
   })
   void portraitReplacesThePlaceholderOnItsSide(
       String avatarType, String avatarSource, String avatarSide, String screenshotName) {
-    String blankFrame = this.retainDialogFrame(avatarOptions("TEXTURE", BLANK_TEXTURE, avatarSide));
+    String blankFrame = this.dialogFrame(avatarOptions("TEXTURE", BLANK_TEXTURE, avatarSide));
     String placeholderFrame =
-        this.retainDialogFrame(avatarOptions("TEXTURE", MISSING_TEXTURE, avatarSide));
+        this.dialogFrame(avatarOptions("TEXTURE", MISSING_TEXTURE, avatarSide));
     this.openDialogWithAvatarOptions(avatarOptions(avatarType, avatarSource, avatarSide));
 
     assertPortraitOnSide(portraitRowChanges(blankFrame), avatarSide);
@@ -111,7 +114,7 @@ class DialogScreenClientTest extends ClientTestBase {
   @ParameterizedTest(name = "NPC model on the {0} side")
   @CsvSource({"LEFT, dialog_avatar_entity_left", "RIGHT, dialog_avatar_entity_right"})
   void npcModelAvatarRendersOnItsSide(String avatarSide, String screenshotName) {
-    String blankFrame = this.retainDialogFrame(avatarOptions("TEXTURE", BLANK_TEXTURE, avatarSide));
+    String blankFrame = this.dialogFrame(avatarOptions("TEXTURE", BLANK_TEXTURE, avatarSide));
     this.openDialogWithAvatarOptions("AvatarType:\"ENTITY\",AvatarSide:\"" + avatarSide + "\"");
 
     assertPortraitOnSide(portraitRowChanges(blankFrame), avatarSide);
@@ -158,6 +161,10 @@ class DialogScreenClientTest extends ClientTestBase {
             assertTrue(
                 onExpectedSide,
                 "The portrait is not on the " + avatarSide + " side: " + portraitChanges));
+  }
+
+  private String dialogFrame(String avatarOptions) {
+    return retainedDialogFrames.computeIfAbsent(avatarOptions, this::retainDialogFrame);
   }
 
   private String retainDialogFrame(String avatarOptions) {

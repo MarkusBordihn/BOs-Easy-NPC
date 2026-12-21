@@ -19,43 +19,19 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.components;
 
-import de.markusbordihn.easynpc.client.screen.components.SpriteButton;
-import de.markusbordihn.easynpc.configui.Constants;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.components.Button.OnPress;
 
-public class TextEditButton extends SpriteButton {
+public class TextEditButton extends IconButton {
 
-  private static final int DEFAULT_HEIGHT = 18;
-  private static final int SPRITE_HEIGHT = 12;
-  private static final int SPRITE_OFFSET_X = 80;
-  private static final int SPRITE_OFFSET_Y = 104;
-  private static final int SPRITE_WIDTH = 12;
-  private static final int SPRITE_X = 3;
-  private static final int SPRITE_Y = 3;
-  private static final Identifier TEXTURE = Constants.TEXTURE_CONFIGURATION;
+  private static final int LABELED_HEIGHT = 18;
+  private static final int SMALL_WIDTH = 16;
+  private static final Icon ICON = new Icon(3, 3, 80, 104);
 
   public TextEditButton(int left, int top, OnPress onPress) {
-    this(left, top, 16, 16, "", onPress);
+    super(left, top, SMALL_WIDTH, DEFAULT_HEIGHT, "", ICON, onPress);
   }
 
   public TextEditButton(int left, int top, int width, String label, OnPress onPress) {
-    this(left, top, width, DEFAULT_HEIGHT, label, onPress);
-  }
-
-  public TextEditButton(int left, int top, int width, int height, String label, OnPress onPress) {
-    super(
-        left,
-        top,
-        width,
-        height,
-        label,
-        TEXTURE,
-        SPRITE_X,
-        SPRITE_Y,
-        SPRITE_OFFSET_X,
-        SPRITE_OFFSET_Y,
-        SPRITE_WIDTH,
-        SPRITE_HEIGHT,
-        onPress);
+    super(left, top, width, LABELED_HEIGHT, label, ICON, onPress);
   }
 }

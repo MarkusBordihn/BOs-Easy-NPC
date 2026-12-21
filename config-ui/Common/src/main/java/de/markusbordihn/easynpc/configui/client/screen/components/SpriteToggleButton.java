@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.configui.client.screen.components;
 
 import de.markusbordihn.easynpc.client.screen.components.CustomButton;
 import de.markusbordihn.easynpc.configui.Constants;
+import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -40,7 +41,7 @@ public class SpriteToggleButton extends CustomButton {
   private final int selectedSpriteOffsetY;
   private final int unselectedSpriteOffsetY;
   private final Component narration;
-  private final SpriteToggleButton.OnChange onChange;
+  private final Consumer<SpriteToggleButton> onChange;
   private boolean selected;
 
   public SpriteToggleButton(
@@ -50,7 +51,7 @@ public class SpriteToggleButton extends CustomButton {
       int selectedSpriteOffsetY,
       Component narration,
       boolean selected,
-      SpriteToggleButton.OnChange onChange) {
+      Consumer<SpriteToggleButton> onChange) {
     super(left, top, SIZE, SIZE, Component.empty(), unused -> {});
     this.spriteOffsetX = spriteOffsetX;
     this.selectedSpriteOffsetY = selectedSpriteOffsetY;
@@ -69,7 +70,7 @@ public class SpriteToggleButton extends CustomButton {
   public void onPress(InputWithModifiers input) {
     this.selected = !this.selected;
     if (this.onChange != null) {
-      this.onChange.onChange(this);
+      this.onChange.accept(this);
     }
   }
 
@@ -103,9 +104,5 @@ public class SpriteToggleButton extends CustomButton {
       guiGraphics.renderOutline(
           this.getX(), this.getY(), this.width, this.height, SELECTED_BORDER_COLOR);
     }
-  }
-
-  public interface OnChange {
-    void onChange(SpriteToggleButton spriteToggleButton);
   }
 }

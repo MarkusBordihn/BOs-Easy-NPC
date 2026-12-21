@@ -46,4 +46,9 @@ public final class DistanceActionTest {
     DistanceActionTestHelper.assertDistanceActionsTriggerAgainWhileOthersStay(helper, humanoid());
     helper.succeed();
   }
+
+  public static void testOwnerIsGreetedAgainAfterLogin(GameTestHelper helper) {
+    DistanceActionTestHelper.assertOwnerIsGreetedAgainAfterLogin(helper, humanoid());
+    helper.succeed();
+  }
 }

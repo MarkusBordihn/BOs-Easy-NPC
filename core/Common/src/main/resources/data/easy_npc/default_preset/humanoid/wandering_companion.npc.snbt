@@ -3,7 +3,7 @@
     author:"Easy NPC",
     category:"Companion",
     created:1785110400000L,
-    description:"A talkative companion that comments on the weather, the time of day and its own mood without any command or script. Every line is a MESSAGE action on an interval, hurt, owner login or weather change event, filtered by weather and time conditions and thinned out with the chance condition.",
+    description:"A talkative companion that comments on the weather, the time of day and its own mood without any command or script. Every line is a MESSAGE action on an interval, distance, hurt or weather change event, filtered by owner, weather and time conditions and thinned out with the chance condition.",
     entityTypeId:"easy_npc:humanoid",
     modified:1785110400000L,
     name:"Wandering Companion",
@@ -13,6 +13,15 @@
   data:{
     ActionData:{
       ActionEventSet:{
+        ON_DISTANCE_NEAR:[{
+          ConditionDataSet:{
+            ConditionDataSet:[{
+              SubType:"OWNER",Type:"RELATIONSHIP"
+            },{
+              SubType:"PER_15_MINUTES",Type:"EXECUTION_LIMIT",Value:1
+            }]
+          },Msg:{T:5b,Texts:["Good to see you again, @initiator."]},Type:"MESSAGE"
+        }],
         ON_HURT:[{
           Msg:{T:4b,Texts:["<red>Ouch!</red>"]},Type:"MESSAGE"
         }],
@@ -50,9 +59,6 @@
         }],
         ON_INTERVAL_VERY_LONG:[{
           Msg:{T:5b,Texts:["You know, there used to be a tower right here.","My feet have seen more roads than most maps."]},Type:"MESSAGE"
-        }],
-        ON_OWNER_LOGIN:[{
-          Msg:{T:5b,Texts:["Good to see you again, @initiator."]},Type:"MESSAGE"
         }],
         ON_WEATHER_CHANGE:[{
           Msg:{T:1b,Texts:["The sky is changing its mind again."]},Type:"MESSAGE"

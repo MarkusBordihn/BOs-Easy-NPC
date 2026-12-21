@@ -55,60 +55,57 @@ import de.markusbordihn.easynpc.client.renderer.entity.standard.PlayerRenderer;
 import de.markusbordihn.easynpc.client.renderer.entity.standard.PlayerSlimRenderer;
 import de.markusbordihn.easynpc.entity.ModNPCEntityType;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
 
 public enum ModNPCEntityRenderer {
-  ALLAY(ModNPCEntityType.ALLAY, () -> AllayRawRenderer::new),
-  BOGGED(ModNPCEntityType.BOGGED, () -> BoggedRawRenderer::new),
-  CAT(ModNPCEntityType.CAT, () -> CatRawRenderer::new),
-  CHICKEN(ModNPCEntityType.CHICKEN, () -> ChickenRawRenderer::new),
-  CREEPER(ModNPCEntityType.CREEPER, () -> CreeperRawRenderer::new),
-  DROWNED(ModNPCEntityType.DROWNED, () -> DrownedRawRenderer::new),
-  ENDERMAN(ModNPCEntityType.ENDERMAN, () -> EnderManRawRenderer::new),
-  EVOKER(ModNPCEntityType.EVOKER, () -> EvokerRawRenderer::new),
-  GHAST(ModNPCEntityType.GHAST, () -> GhastRawRenderer::new),
-  FOX(ModNPCEntityType.FOX, () -> FoxRawRenderer::new),
-  HORSE_SKELETON(ModNPCEntityType.HORSE_SKELETON, () -> HorseRawRenderer::new),
-  HORSE_ZOMBIE(ModNPCEntityType.HORSE_ZOMBIE, () -> HorseRawRenderer::new),
-  HORSE(ModNPCEntityType.HORSE, () -> HorseRawRenderer::new),
-  HUMANOID_SLIM(ModNPCEntityType.HUMANOID_SLIM, () -> PlayerSlimRenderer::new),
-  HUMANOID(ModNPCEntityType.HUMANOID, () -> PlayerRenderer::new),
-  ILLUSIONER(ModNPCEntityType.ILLUSIONER, () -> IllusionerRawRenderer::new),
-  IRON_GOLEM(ModNPCEntityType.IRON_GOLEM, () -> IronGolemRawRenderer::new),
-  PIG(ModNPCEntityType.PIG, () -> PigRawRenderer::new),
-  PIGLIN_BRUTE(ModNPCEntityType.PIGLIN_BRUTE, () -> PiglinBruteRawRenderer::new),
-  PIGLIN_ZOMBIFIED(ModNPCEntityType.PIGLIN_ZOMBIFIED, () -> ZombifiedPiglinRawRenderer::new),
-  PIGLIN(ModNPCEntityType.PIGLIN, () -> PiglinRawRenderer::new),
-  PILLAGER(ModNPCEntityType.PILLAGER, () -> PillagerRawRenderer::new),
-  SLIME(ModNPCEntityType.SLIME, () -> SlimeRawRenderer::new),
-  SKELETON(ModNPCEntityType.SKELETON, () -> SkeletonRawRenderer::new),
-  CAVE_SPIDER(ModNPCEntityType.CAVE_SPIDER, () -> SpiderRawRenderer::new),
-  SPIDER(ModNPCEntityType.SPIDER, () -> SpiderRawRenderer::new),
-  STRAY(ModNPCEntityType.STRAY, () -> StrayRawRenderer::new),
-  VEX(ModNPCEntityType.VEX, () -> VexRawRenderer::new),
-  VILLAGER(ModNPCEntityType.VILLAGER, () -> VillagerRawRenderer::new),
-  WANDERING_TRADER(ModNPCEntityType.WANDERING_TRADER, () -> WanderingTraderRawRenderer::new),
-  VINDICATOR(ModNPCEntityType.VINDICATOR, () -> VindicatorRawRenderer::new),
-  WITCH(ModNPCEntityType.WITCH, () -> WitchRawRenderer::new),
-  WITHER_SKELETON(ModNPCEntityType.WITHER_SKELETON, () -> WitherSkeletonRawRenderer::new),
-  WOLF(ModNPCEntityType.WOLF, () -> WolfRawRenderer::new),
-  ZOMBIE_HUSK(ModNPCEntityType.ZOMBIE_HUSK, () -> HuskRawRenderer::new),
-  ZOMBIE_VILLAGER(ModNPCEntityType.ZOMBIE_VILLAGER, () -> ZombieVillagerRawRenderer::new),
-  ZOMBIE(ModNPCEntityType.ZOMBIE, () -> ZombieRawRenderer::new);
+  ALLAY(ModNPCEntityType.ALLAY, AllayRawRenderer::new),
+  BOGGED(ModNPCEntityType.BOGGED, BoggedRawRenderer::new),
+  CAT(ModNPCEntityType.CAT, CatRawRenderer::new),
+  CHICKEN(ModNPCEntityType.CHICKEN, ChickenRawRenderer::new),
+  CREEPER(ModNPCEntityType.CREEPER, CreeperRawRenderer::new),
+  DROWNED(ModNPCEntityType.DROWNED, DrownedRawRenderer::new),
+  ENDERMAN(ModNPCEntityType.ENDERMAN, EnderManRawRenderer::new),
+  EVOKER(ModNPCEntityType.EVOKER, EvokerRawRenderer::new),
+  GHAST(ModNPCEntityType.GHAST, GhastRawRenderer::new),
+  FOX(ModNPCEntityType.FOX, FoxRawRenderer::new),
+  HORSE_SKELETON(ModNPCEntityType.HORSE_SKELETON, HorseRawRenderer::new),
+  HORSE_ZOMBIE(ModNPCEntityType.HORSE_ZOMBIE, HorseRawRenderer::new),
+  HORSE(ModNPCEntityType.HORSE, HorseRawRenderer::new),
+  HUMANOID_SLIM(ModNPCEntityType.HUMANOID_SLIM, PlayerSlimRenderer::new),
+  HUMANOID(ModNPCEntityType.HUMANOID, PlayerRenderer::new),
+  ILLUSIONER(ModNPCEntityType.ILLUSIONER, IllusionerRawRenderer::new),
+  IRON_GOLEM(ModNPCEntityType.IRON_GOLEM, IronGolemRawRenderer::new),
+  PIG(ModNPCEntityType.PIG, PigRawRenderer::new),
+  PIGLIN_BRUTE(ModNPCEntityType.PIGLIN_BRUTE, PiglinBruteRawRenderer::new),
+  PIGLIN_ZOMBIFIED(ModNPCEntityType.PIGLIN_ZOMBIFIED, ZombifiedPiglinRawRenderer::new),
+  PIGLIN(ModNPCEntityType.PIGLIN, PiglinRawRenderer::new),
+  PILLAGER(ModNPCEntityType.PILLAGER, PillagerRawRenderer::new),
+  SLIME(ModNPCEntityType.SLIME, SlimeRawRenderer::new),
+  SKELETON(ModNPCEntityType.SKELETON, SkeletonRawRenderer::new),
+  CAVE_SPIDER(ModNPCEntityType.CAVE_SPIDER, SpiderRawRenderer::new),
+  SPIDER(ModNPCEntityType.SPIDER, SpiderRawRenderer::new),
+  STRAY(ModNPCEntityType.STRAY, StrayRawRenderer::new),
+  VEX(ModNPCEntityType.VEX, VexRawRenderer::new),
+  VILLAGER(ModNPCEntityType.VILLAGER, VillagerRawRenderer::new),
+  WANDERING_TRADER(ModNPCEntityType.WANDERING_TRADER, WanderingTraderRawRenderer::new),
+  VINDICATOR(ModNPCEntityType.VINDICATOR, VindicatorRawRenderer::new),
+  WITCH(ModNPCEntityType.WITCH, WitchRawRenderer::new),
+  WITHER_SKELETON(ModNPCEntityType.WITHER_SKELETON, WitherSkeletonRawRenderer::new),
+  WOLF(ModNPCEntityType.WOLF, WolfRawRenderer::new),
+  ZOMBIE_HUSK(ModNPCEntityType.ZOMBIE_HUSK, HuskRawRenderer::new),
+  ZOMBIE_VILLAGER(ModNPCEntityType.ZOMBIE_VILLAGER, ZombieVillagerRawRenderer::new),
+  ZOMBIE(ModNPCEntityType.ZOMBIE, ZombieRawRenderer::new);
 
   private final ModNPCEntityType entityType;
-  private final Supplier<
-          Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>>
+  private final Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>
       renderer;
 
   ModNPCEntityRenderer(
       final ModNPCEntityType entityType,
-      final Supplier<
-              Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>>
+      final Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>
           renderer) {
     this.entityType = entityType;
     this.renderer = renderer;
@@ -120,6 +117,6 @@ public enum ModNPCEntityRenderer {
 
   public Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>
       getRenderer() {
-    return this.renderer.get();
+    return this.renderer;
   }
 }

@@ -19,57 +19,33 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.editor.condition;
 
-import de.markusbordihn.easynpc.configui.client.screen.editor.condition.ConditionDataListEntry.OnEdit;
-import de.markusbordihn.easynpc.configui.client.screen.editor.condition.ConditionDataListEntry.OnRemove;
+import de.markusbordihn.easynpc.configui.client.screen.editor.DataList;
 import de.markusbordihn.easynpc.data.condition.ConditionDataEntry;
 import de.markusbordihn.easynpc.data.condition.ConditionDataSet;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.ObjectSelectionList;
 
-class ConditionDataList extends ObjectSelectionList<ConditionDataListEntry> {
+class ConditionDataList extends DataList<ConditionDataListEntry> {
 
-  public ConditionDataList(
+  ConditionDataList(
       ConditionDataSet conditionDataSet,
       Minecraft minecraft,
-      int width,
-      int height,
-      int left,
-      int top,
-      int bottom,
-      int entryHeight,
-      OnEdit onEdit,
-      OnRemove onRemove) {
-    super(minecraft, width, height, top, entryHeight);
+      Bounds bounds,
+      Consumer<ConditionDataEntry> onEdit,
+      Consumer<ConditionDataEntry> onDelete) {
+    super(minecraft, bounds);
 
-    int topPos = top + 4;
     if (conditionDataSet != null) {
       for (ConditionDataEntry conditionDataEntry : conditionDataSet.getConditions()) {
         this.addEntry(
             new ConditionDataListEntry(
-                minecraft, conditionDataEntry, left, topPos, onEdit, onRemove));
-        topPos += entryHeight;
+                minecraft,
+                conditionDataEntry,
+                bounds.left(),
+                bounds.entryTop(this.getItemCount()),
+                onEdit,
+                onDelete));
       }
     }
   }
-
-  @Override
-  public int getRowWidth() {
-    return this.width;
-  }
-
-  @Override
-  protected void renderSelection(
-      GuiGraphics guiGraphics, ConditionDataListEntry entry, int color) {}
-
-  @Override
-  protected int scrollBarX() {
-    return this.getX() + this.getWidth() - 6;
-  }
-
-  @Override
-  protected void renderListSeparators(GuiGraphics guiGraphics) {}
-
-  @Override
-  protected void renderListBackground(GuiGraphics guiGraphics) {}
 }

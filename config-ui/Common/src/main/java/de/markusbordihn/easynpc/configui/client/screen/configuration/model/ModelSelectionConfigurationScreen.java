@@ -24,6 +24,7 @@ import de.markusbordihn.easynpc.client.screen.components.TextButton;
 import de.markusbordihn.easynpc.compat.IntegrationRegistry;
 import de.markusbordihn.easynpc.configui.Constants;
 import de.markusbordihn.easynpc.configui.client.renderer.screen.EntityConfigScreenRenderer;
+import de.markusbordihn.easynpc.configui.client.screen.components.PreviewNameLabel;
 import de.markusbordihn.easynpc.configui.client.screen.components.SearchField;
 import de.markusbordihn.easynpc.configui.client.screen.components.SkinSelectionButton;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
@@ -32,7 +33,6 @@ import de.markusbordihn.easynpc.data.render.EntityRenderConfig;
 import de.markusbordihn.easynpc.data.render.RenderDataEntry;
 import de.markusbordihn.easynpc.entity.easynpc.data.RenderDataCapable;
 import de.markusbordihn.easynpc.network.components.TextComponent;
-import de.markusbordihn.easynpc.utils.TextUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -47,7 +47,6 @@ import net.minecraft.world.entity.player.Inventory;
 public abstract class ModelSelectionConfigurationScreen<T extends ConfigurationMenu>
     extends ModelConfigurationScreen<T> {
 
-  private static final float NAME_SCALING = 0.7f;
   private static final int ENTRIES_PER_PAGE = 5;
   private static final int PREVIEW_WIDTH = 60;
   private final List<Button> entryButtons = new ArrayList<>();
@@ -193,18 +192,7 @@ public abstract class ModelSelectionConfigurationScreen<T extends ConfigurationM
   @Override
   protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
     super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
-    guiGraphics.fill(
-        this.contentLeftPos,
-        this.contentTopPos + 104,
-        this.contentLeftPos + 302,
-        this.contentTopPos + 190,
-        0xff000000);
-    guiGraphics.fill(
-        this.contentLeftPos + 1,
-        this.contentTopPos + 105,
-        this.contentLeftPos + 301,
-        this.contentTopPos + 189,
-        0xffaaaaaa);
+    this.renderPreviewBackground(guiGraphics, this.contentTopPos + 104);
   }
 
   private void renderEntry(
@@ -213,33 +201,10 @@ public abstract class ModelSelectionConfigurationScreen<T extends ConfigurationM
     int top = this.getEntryTop();
     this.renderEntryPreview(guiGraphics, left, top, entryId);
 
-    int topNamePos = Math.round((top - 76f) / NAME_SCALING);
-    int leftNamePos = Math.round((left - 21f) / NAME_SCALING);
-    int scaledMouseX = Math.round(mouseX / NAME_SCALING);
-    int scaledMouseY = Math.round(mouseY / NAME_SCALING);
-    guiGraphics.pose().pushMatrix();
-    guiGraphics.pose().scale(NAME_SCALING, NAME_SCALING);
-    Text.drawLimitedHoverString(
-        guiGraphics,
-        this.font,
-        TextUtils.normalizeString(entryId.getNamespace()),
-        leftNamePos,
-        topNamePos,
-        Constants.FONT_COLOR_DARK_GREEN,
-        14,
-        scaledMouseX,
-        scaledMouseY);
-    Text.drawLimitedHoverString(
-        guiGraphics,
-        this.font,
-        TextUtils.normalizeString(entryId.getPath()),
-        leftNamePos,
-        topNamePos + 10,
-        Constants.FONT_COLOR_DARK_GREEN,
-        14,
-        scaledMouseX,
-        scaledMouseY);
-    guiGraphics.pose().popMatrix();
+    int nameColor = Constants.FONT_COLOR_DARK_GREEN;
+    PreviewNameLabel nameLabel = new PreviewNameLabel(this.font, left, top);
+    nameLabel.renderLine(guiGraphics, 0, entryId.getNamespace(), nameColor, 14, mouseX, mouseY);
+    nameLabel.renderLine(guiGraphics, 1, entryId.getPath(), nameColor, 14, mouseX, mouseY);
   }
 
   private int getEntryLeft(int position) {
