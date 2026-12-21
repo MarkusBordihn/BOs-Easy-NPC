@@ -25,7 +25,6 @@ import de.markusbordihn.easynpc.client.renderer.entity.custom.FairyRenderer;
 import de.markusbordihn.easynpc.client.renderer.entity.custom.OrcRenderer;
 import de.markusbordihn.easynpc.entity.ModCustomEntityType;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -34,23 +33,21 @@ import net.minecraft.world.entity.Entity;
 public enum ModCustomEntityRenderer {
   DOPPLER(
       ModCustomEntityType.DOPPLER,
-      () -> context -> new DopplerRenderer(context, ModModelLayers.DOPPLER)),
+      context -> new DopplerRenderer(context, ModModelLayers.DOPPLER)),
   FAIRY(
-      ModCustomEntityType.FAIRY, () -> context -> new FairyRenderer(context, ModModelLayers.FAIRY)),
-  ORC(ModCustomEntityType.ORC, () -> context -> new OrcRenderer(context, ModModelLayers.ORC)),
+      ModCustomEntityType.FAIRY, context -> new FairyRenderer(context, ModModelLayers.FAIRY)),
+  ORC(ModCustomEntityType.ORC, context -> new OrcRenderer(context, ModModelLayers.ORC)),
   ORC_WARRIOR(
       ModCustomEntityType.ORC_WARRIOR,
-      () -> context -> new OrcRenderer(context, ModModelLayers.ORC));
+      context -> new OrcRenderer(context, ModModelLayers.ORC));
 
   private final ModCustomEntityType entityType;
-  private final Supplier<
-          Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>>
+  private final Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>
       renderer;
 
   ModCustomEntityRenderer(
       final ModCustomEntityType entityType,
-      final Supplier<
-              Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>>
+      final Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>
           renderer) {
     this.entityType = entityType;
     this.renderer = renderer;
@@ -62,6 +59,6 @@ public enum ModCustomEntityRenderer {
 
   public Function<Context, EntityRenderer<? extends Entity, ? extends EntityRenderState>>
       getRenderer() {
-    return this.renderer.get();
+    return this.renderer;
   }
 }

@@ -22,6 +22,7 @@ package de.markusbordihn.easynpc.entity.easynpc.npc.custom;
 import de.markusbordihn.easynpc.api.npc.raw.PathfinderMobRaw;
 import de.markusbordihn.easynpc.data.attribute.NavigationType;
 import de.markusbordihn.easynpc.data.configuration.ConfigurationData;
+import de.markusbordihn.easynpc.data.model.ModelType;
 import de.markusbordihn.easynpc.data.scale.CustomScale;
 import de.markusbordihn.easynpc.data.skin.SkinModel;
 import de.markusbordihn.easynpc.data.skin.variant.FairySkinVariant;
@@ -77,6 +78,11 @@ public class Fairy extends PathfinderMobRaw {
   @Override
   public CustomScale getDefaultModelScale() {
     return DEFAULT_SCALE;
+  }
+
+  @Override
+  public ModelType getModelType() {
+    return ModelType.FAIRY;
   }
 
   @Override

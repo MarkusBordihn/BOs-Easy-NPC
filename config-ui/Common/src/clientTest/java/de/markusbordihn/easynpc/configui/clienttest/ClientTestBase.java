@@ -142,8 +142,12 @@ abstract class ClientTestBase {
   static String openSubPage(String categoryLabel, String tabLabel, String screenClassName) {
     By categoryButton = configurationButton(categoryLabel);
     assumeTrue(isEnabledWidget(categoryButton), categoryLabel + " is not available for this NPC");
-    String openedScreenId = clickAndAwaitScreenChange(categoryButton);
+    clickAndAwaitScreenChange(categoryButton);
+    return openTab(tabLabel, screenClassName);
+  }
 
+  static String openTab(String tabLabel, String screenClassName) {
+    String openedScreenId = client.screenId();
     if (!isScreenOfClass(openedScreenId, screenClassName)) {
       By tabButton = configurationButton(tabLabel);
       assumeTrue(isEnabledWidget(tabButton), tabLabel + " is not available on " + openedScreenId);

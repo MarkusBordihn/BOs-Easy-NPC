@@ -73,6 +73,9 @@ public final class ModGameTests {
         "basic_action_configuration_screen",
         () -> ConfigurationScreenTest::testBasicActionConfigurationScreen);
     TEST_FUNCTIONS.register(
+        "interval_action_screen_receives_existing_actions",
+        () -> ConfigurationScreenTest::testIntervalActionScreenReceivesExistingActions);
+    TEST_FUNCTIONS.register(
         "basic_dialog_configuration_screen",
         () -> ConfigurationScreenTest::testBasicDialogConfigurationScreen);
     TEST_FUNCTIONS.register(

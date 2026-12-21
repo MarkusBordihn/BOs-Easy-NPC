@@ -52,8 +52,8 @@ public class IrisManager {
       return (boolean) shaderPackInUseMethod.invoke(apiInstance);
     } catch (ReflectiveOperationException | ClassCastException | LinkageError exception) {
       log.error(
-          "Unable to read the Iris shader pack state, assuming no shader pack is in use: {}",
-          exception.getMessage());
+          "Unable to read the Iris shader pack state, assuming no shader pack is in use.",
+          exception);
       shaderPackInUseMethod = null;
       return false;
     }

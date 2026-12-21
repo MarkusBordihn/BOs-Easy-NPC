@@ -82,7 +82,7 @@ class IntervalActionPresetTest {
     assertTrue(actionEventSet.hasActionEvent(ActionEventType.ON_INTERVAL_NORMAL));
     assertTrue(actionEventSet.hasActionEvent(ActionEventType.ON_INTERVAL_VERY_LONG));
     assertTrue(actionEventSet.hasActionEvent(ActionEventType.ON_WEATHER_CHANGE));
-    assertTrue(actionEventSet.hasActionEvent(ActionEventType.ON_OWNER_LOGIN));
+    assertTrue(actionEventSet.hasActionEvent(ActionEventType.ON_DISTANCE_NEAR));
 
     for (ActionEventType actionEventType : ActionEventType.values()) {
       ActionDataSet actionDataSet = actionEventSet.getActionEvents(actionEventType);

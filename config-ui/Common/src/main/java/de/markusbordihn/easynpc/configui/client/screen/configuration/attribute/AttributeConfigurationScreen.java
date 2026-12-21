@@ -19,7 +19,6 @@
 
 package de.markusbordihn.easynpc.configui.client.screen.configuration.attribute;
 
-import de.markusbordihn.easynpc.client.screen.components.TextButton;
 import de.markusbordihn.easynpc.configui.client.screen.components.Checkbox;
 import de.markusbordihn.easynpc.configui.client.screen.configuration.ConfigurationScreen;
 import de.markusbordihn.easynpc.configui.menu.configuration.ConfigurationMenu;
@@ -70,52 +69,19 @@ public class AttributeConfigurationScreen<T extends ConfigurationMenu>
     super.init();
 
     this.abilitiesAttributeButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.buttonLeftPos,
-                this.buttonTopPos,
-                72,
-                "abilities",
-                onPress -> this.openConfiguration(ConfigurationType.ABILITIES_ATTRIBUTE)));
+        this.addTabButton(72, "abilities", ConfigurationType.ABILITIES_ATTRIBUTE);
 
-    this.baseAttributeButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.abilitiesAttributeButton.getX() + this.abilitiesAttributeButton.getWidth(),
-                this.buttonTopPos,
-                50,
-                "base",
-                onPress -> this.openConfiguration(ConfigurationType.BASE_ATTRIBUTE)));
+    this.baseAttributeButton = this.addTabButton(50, "base", ConfigurationType.BASE_ATTRIBUTE);
     this.blockButtonWithoutPermission(this.baseAttributeButton, ConfigurationType.BASE_ATTRIBUTE);
 
     this.combatAttributeButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.baseAttributeButton.getX() + this.baseAttributeButton.getWidth(),
-                this.buttonTopPos,
-                60,
-                "combat",
-                onPress -> this.openConfiguration(ConfigurationType.COMBAT_ATTRIBUTE)));
+        this.addTabButton(60, "combat", ConfigurationType.COMBAT_ATTRIBUTE);
     this.blockButtonWithoutPermission(
         this.combatAttributeButton, ConfigurationType.COMBAT_ATTRIBUTE);
 
     this.displayAttributeButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.combatAttributeButton.getX() + this.combatAttributeButton.getWidth(),
-                this.buttonTopPos,
-                60,
-                "display",
-                onPress -> this.openConfiguration(ConfigurationType.DISPLAY_ATTRIBUTE)));
-
-    this.miscAttributeButton =
-        this.addRenderableWidget(
-            new TextButton(
-                this.displayAttributeButton.getX() + this.displayAttributeButton.getWidth(),
-                this.buttonTopPos,
-                50,
-                "misc",
-                onPress -> this.openConfiguration(ConfigurationType.MISC_ATTRIBUTE)));
+        this.addTabButton(60, "display", ConfigurationType.DISPLAY_ATTRIBUTE);
+    this.miscAttributeButton = this.addTabButton(50, "misc", ConfigurationType.MISC_ATTRIBUTE);
   }
 
   protected interface AttributeChangeMessage<A> {

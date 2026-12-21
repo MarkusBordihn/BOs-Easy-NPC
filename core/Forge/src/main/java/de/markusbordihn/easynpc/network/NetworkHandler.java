@@ -100,10 +100,8 @@ public class NetworkHandler implements NetworkHandlerInterface {
       final StreamCodec<RegistryFriendlyByteBuf, M> codec,
       final Class<M> networkMessage,
       final Function<FriendlyByteBuf, M> creator) {
-    int registrationID = this.id++;
-    this.logRegisterClientNetworkMessageHandler(type, networkMessage, registrationID);
     this.channel
-        .messageBuilder(networkMessage, registrationID, NetworkDirection.PLAY_TO_CLIENT)
+        .messageBuilder(networkMessage, this.id++, NetworkDirection.PLAY_TO_CLIENT)
         .encoder(M::write)
         .decoder(creator::apply)
         .consumerNetworkThread((message, context) -> {
@@ -133,10 +131,8 @@ public class NetworkHandler implements NetworkHandlerInterface {
       final StreamCodec<RegistryFriendlyByteBuf, M> codec,
       final Class<M> networkMessage,
       final Function<FriendlyByteBuf, M> creator) {
-    int registrationID = this.id++;
-    this.logRegisterServerNetworkMessageHandler(type, networkMessage, registrationID);
     this.channel
-        .messageBuilder(networkMessage, registrationID, NetworkDirection.PLAY_TO_SERVER)
+        .messageBuilder(networkMessage, this.id++, NetworkDirection.PLAY_TO_SERVER)
         .encoder(M::write)
         .decoder(creator::apply)
         .consumerNetworkThread((message, context) -> {

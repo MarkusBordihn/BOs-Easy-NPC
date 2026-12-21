@@ -113,8 +113,6 @@ public class NetworkHandler implements NetworkHandlerInterface {
           NetworkMessageRecord.guardedHandler(type.id(), payload::handleClient).run();
         })) {
       log.error("Failed to register client network message handler {}:", type);
-    } else {
-      this.logRegisterClientNetworkMessageHandler(type, networkMessageRecord);
     }
   }
 
@@ -137,8 +135,6 @@ public class NetworkHandler implements NetworkHandlerInterface {
               .run();
         })) {
       log.error("Failed to register server network message handler {}:", type);
-    } else {
-      this.logRegisterServerNetworkMessageHandler(type, networkMessageRecord);
     }
   }
 

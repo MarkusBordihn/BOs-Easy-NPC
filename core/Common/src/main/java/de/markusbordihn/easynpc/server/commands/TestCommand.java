@@ -58,84 +58,36 @@ public class TestCommand extends Command {
             commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
         .then(
             Commands.literal("spawn")
-                .then(
-                    Commands.literal("raw_npc")
-                        .executes(context ->
-                            spawnAllEntities(context.getSource(), ModRawEntityType.class))
-                        .then(
-                            Commands.argument(TYPE_ARG, StringArgumentType.word())
-                                .suggests((context, builder) -> {
-                                  for (ModRawEntityType type : ModRawEntityType.values()) {
-                                    builder.suggest(type.name().toLowerCase(Locale.ROOT));
-                                  }
-                                  return builder.buildFuture();
-                                })
-                                .executes(context -> {
-                                  String input =
-                                      StringArgumentType.getString(context, TYPE_ARG)
-                                          .toUpperCase(Locale.ROOT);
-                                  ModRawEntityType type;
-                                  try {
-                                    type = ModRawEntityType.valueOf(input);
-                                  } catch (IllegalArgumentException e) {
-                                    throw new SimpleCommandExceptionType(
-                                            Component.literal("Unknown NPC type: " + input))
-                                        .create();
-                                  }
-                                  return spawnSingleEntity(context.getSource(), type);
-                                })))
-                .then(
-                    Commands.literal("standard_npc")
-                        .executes(context ->
-                            spawnAllEntities(context.getSource(), ModNPCEntityType.class))
-                        .then(
-                            Commands.argument(TYPE_ARG, StringArgumentType.word())
-                                .suggests((context, builder) -> {
-                                  for (ModNPCEntityType type : ModNPCEntityType.values()) {
-                                    builder.suggest(type.name().toLowerCase(Locale.ROOT));
-                                  }
-                                  return builder.buildFuture();
-                                })
-                                .executes(context -> {
-                                  String input =
-                                      StringArgumentType.getString(context, TYPE_ARG)
-                                          .toUpperCase(Locale.ROOT);
-                                  ModNPCEntityType type;
-                                  try {
-                                    type = ModNPCEntityType.valueOf(input);
-                                  } catch (IllegalArgumentException e) {
-                                    throw new SimpleCommandExceptionType(
-                                            Component.literal("Unknown NPC type: " + input))
-                                        .create();
-                                  }
-                                  return spawnSingleEntity(context.getSource(), type);
-                                })))
-                .then(
-                    Commands.literal("custom_npc")
-                        .executes(context ->
-                            spawnAllEntities(context.getSource(), ModCustomEntityType.class))
-                        .then(
-                            Commands.argument(TYPE_ARG, StringArgumentType.word())
-                                .suggests((context, builder) -> {
-                                  for (ModCustomEntityType type : ModCustomEntityType.values()) {
-                                    builder.suggest(type.name().toLowerCase(Locale.ROOT));
-                                  }
-                                  return builder.buildFuture();
-                                })
-                                .executes(context -> {
-                                  String input =
-                                      StringArgumentType.getString(context, TYPE_ARG)
-                                          .toUpperCase(Locale.ROOT);
-                                  ModCustomEntityType type;
-                                  try {
-                                    type = ModCustomEntityType.valueOf(input);
-                                  } catch (IllegalArgumentException e) {
-                                    throw new SimpleCommandExceptionType(
-                                            Component.literal("Unknown NPC type: " + input))
-                                        .create();
-                                  }
-                                  return spawnSingleEntity(context.getSource(), type);
-                                }))));
+                .then(spawnBranch("raw_npc", ModRawEntityType.class))
+                .then(spawnBranch("standard_npc", ModNPCEntityType.class))
+                .then(spawnBranch("custom_npc", ModCustomEntityType.class)));
+  }
+
+  private static <T extends Enum<T> & ModEntityTypeProvider>
+      ArgumentBuilder<CommandSourceStack, ?> spawnBranch(String literal, Class<T> enumClass) {
+    return Commands.literal(literal)
+        .executes(context -> spawnAllEntities(context.getSource(), enumClass))
+        .then(
+            Commands.argument(TYPE_ARG, StringArgumentType.word())
+                .suggests((context, builder) -> {
+                  for (T type : enumClass.getEnumConstants()) {
+                    builder.suggest(type.name().toLowerCase(Locale.ROOT));
+                  }
+                  return builder.buildFuture();
+                })
+                .executes(context -> {
+                  String input =
+                      StringArgumentType.getString(context, TYPE_ARG).toUpperCase(Locale.ROOT);
+                  T type;
+                  try {
+                    type = Enum.valueOf(enumClass, input);
+                  } catch (IllegalArgumentException e) {
+                    throw new SimpleCommandExceptionType(
+                            Component.literal("Unknown NPC type: " + input))
+                        .create();
+                  }
+                  return spawnSingleEntity(context.getSource(), type);
+                }));
   }
 
   public static <T extends Enum<T> & ModEntityTypeProvider> int spawnAllEntities(

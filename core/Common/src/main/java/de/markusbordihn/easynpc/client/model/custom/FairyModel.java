@@ -19,7 +19,11 @@
 
 package de.markusbordihn.easynpc.client.model.custom;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import de.markusbordihn.easynpc.Constants;
+import de.markusbordihn.easynpc.client.model.EasyNPCModelManager;
+import de.markusbordihn.easynpc.client.model.EasyNPCModelManagerAccessor;
+import de.markusbordihn.easynpc.data.model.ModelPartType;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -28,106 +32,85 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 
-public class FairyModel<S extends HumanoidRenderState> extends HumanoidModel<S> {
+// Minecraft 1.21.9+ draws every entity with an AvatarRenderState through the vanilla player renderer,
+// so the player shaped fairy must not extend PlayerModel.
+public class FairyModel extends HumanoidModel<HumanoidRenderState> {
 
-  public static final float MODEL_OFFSET_Y = -1.0F;
+  private static final float SLIM_ARM_OFFSET = 0.5F;
+
   private final ModelPart leftWing;
   private final ModelPart rightWing;
 
-  public FairyModel(final ModelPart modelPart) {
-    super(modelPart);
-    this.leftLeg.visible = false;
-    this.hat.visible = false;
-    this.leftWing = modelPart.getChild("body").getChild("left_wing");
-    this.rightWing = modelPart.getChild("body").getChild("right_wing");
+  public FairyModel(ModelPart modelPart) {
+    super(modelPart, RenderTypes::entityTranslucent);
+    this.leftWing = this.body.getChild("left_wing");
+    this.rightWing = this.body.getChild("right_wing");
+    if (this instanceof EasyNPCModelManagerAccessor accessor) {
+      EasyNPCModelManager modelManager = accessor.easyNPC$getModelManager();
+      if (modelManager != null) {
+        modelManager
+            .defineModelPart(ModelPartType.RIGHT_WING, this.rightWing)
+            .defineModelPart(ModelPartType.LEFT_WING, this.leftWing)
+            .defineModelPart(ModelPartType.LEFT_SLEEVE, this.leftArm, "left_sleeve")
+            .defineModelPart(ModelPartType.RIGHT_SLEEVE, this.rightArm, "right_sleeve")
+            .defineModelPart(ModelPartType.LEFT_PANTS, this.leftLeg, "left_pants")
+            .defineModelPart(ModelPartType.RIGHT_PANTS, this.rightLeg, "right_pants")
+            .defineModelPart(ModelPartType.BODY_JACKET, this.body, "jacket");
+      }
+    }
   }
 
   public static LayerDefinition createBodyLayer() {
-    MeshDefinition meshDefinition = HumanoidModel.createMesh(CubeDeformation.NONE, MODEL_OFFSET_Y);
-    PartDefinition partDefinition = meshDefinition.getRoot();
-
-    partDefinition.addOrReplaceChild(
-        "head",
-        CubeListBuilder.create()
-            .texOffs(32, 25)
-            .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F))
-            .texOffs(0, 25)
-            .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.5F)),
-        PartPose.offset(0.0F, 0.0F + MODEL_OFFSET_Y, 0.0F));
-
-    PartDefinition body =
-        partDefinition.addOrReplaceChild(
-            "body",
-            CubeListBuilder.create()
-                .texOffs(24, 41)
-                .addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(0.0F))
-                .texOffs(0, 41)
-                .addBox(-4.0F, 0.0F, -2.0F, 8.0F, 15.0F, 4.0F, new CubeDeformation(0.5F)),
-            PartPose.offset(0.0F, 0.0F + MODEL_OFFSET_Y, 0.0F));
-
-    partDefinition.addOrReplaceChild(
-        "right_arm",
-        CubeListBuilder.create()
-            .texOffs(56, 14)
-            .addBox(-2.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, new CubeDeformation(0.0F))
-            .texOffs(0, 60)
-            .addBox(-2.0F, -2.0F, -2.0F, 3.0F, 8.0F, 4.0F, new CubeDeformation(0.5F)),
-        PartPose.offset(-5.0F, 2.0F + MODEL_OFFSET_Y, 0.0F));
-    partDefinition.addOrReplaceChild(
-        "left_arm",
-        CubeListBuilder.create()
-            .texOffs(56, 14)
-            .mirror()
-            .addBox(-1.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, new CubeDeformation(0.0F))
-            .mirror(false)
-            .texOffs(20, 57)
-            .addBox(-1.0F, -2.0F, -2.0F, 3.0F, 8.0F, 4.0F, new CubeDeformation(0.5F)),
-        PartPose.offset(5.0F, 2.0F + MODEL_OFFSET_Y, 0.0F));
-
-    partDefinition.addOrReplaceChild(
-        "right_leg",
-        CubeListBuilder.create()
-            .texOffs(44, 55)
-            .addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F))
-            .texOffs(48, 41)
-            .addBox(-1.0F, -1.0F, -2.0F, 6.0F, 10.0F, 4.0F, new CubeDeformation(0.0F))
-            .texOffs(42, 0)
-            .addBox(-1.0F, -1.0F, -2.0F, 6.0F, 10.0F, 4.0F, new CubeDeformation(0.5F)),
-        PartPose.offset(-1.9F, 12.0F + MODEL_OFFSET_Y, 0.0F));
-
+    MeshDefinition meshDefinition = PlayerModel.createMesh(CubeDeformation.NONE, true);
+    PartDefinition body = meshDefinition.getRoot().getChild("body");
     body.addOrReplaceChild(
         "left_wing",
         CubeListBuilder.create()
-            .texOffs(0, 0)
+            .texOffs(64, 0)
             .mirror()
-            .addBox(0.0F, -8.0F, 0.0F, 20.0F, 24.0F, 1.0F, new CubeDeformation(0.0F))
+            .addBox(0.0F, -8.0F, 0.0F, 20.0F, 24.0F, 1.0F, CubeDeformation.NONE)
             .mirror(false),
-        PartPose.offset(0.0F, 1.5F + MODEL_OFFSET_Y, 2.0F));
+        PartPose.offset(0.0F, 0.5F, 2.0F));
     body.addOrReplaceChild(
         "right_wing",
         CubeListBuilder.create()
-            .texOffs(0, 0)
-            .addBox(-20.0F, -8.0F, 0.0F, 20.0F, 24.0F, 1.0F, new CubeDeformation(0.0F)),
-        PartPose.offset(0.0F, 1.5F + MODEL_OFFSET_Y, 2.0F));
-
-    return LayerDefinition.create(meshDefinition, 128, 128);
+            .texOffs(64, 0)
+            .addBox(-20.0F, -8.0F, 0.0F, 20.0F, 24.0F, 1.0F, CubeDeformation.NONE),
+        PartPose.offset(0.0F, 0.5F, 2.0F));
+    return LayerDefinition.create(meshDefinition, 128, 64);
   }
 
   @Override
-  public void setupAnim(final S renderState) {
+  public void setupAnim(HumanoidRenderState renderState) {
     super.setupAnim(renderState);
+    this.addWingFlapOnTopOfResetOrCustomWingPose(renderState.ageInTicks);
+  }
 
-    this.rightWing.yRot =
+  @Override
+  public void translateToHand(
+      HumanoidRenderState renderState, HumanoidArm humanoidArm, PoseStack poseStack) {
+    ModelPart arm = this.getArm(humanoidArm);
+    float armOffset = humanoidArm == HumanoidArm.RIGHT ? SLIM_ARM_OFFSET : -SLIM_ARM_OFFSET;
+    arm.x += armOffset;
+    super.translateToHand(renderState, humanoidArm, poseStack);
+    arm.x -= armOffset;
+  }
+
+  private void addWingFlapOnTopOfResetOrCustomWingPose(float ageInTicks) {
+    float wingRotation =
         Constants.MATH_27DEG_TO_RAD
-            + Mth.cos(renderState.ageInTicks * 20F * Constants.PI_180DEG) * (float) Math.PI * 0.15F;
-    this.leftWing.yRot = -this.rightWing.yRot;
-    this.leftWing.zRot = Constants.MATH_27DEG_TO_RAD_INVERTED;
-    this.leftWing.xRot = Constants.MATH_27DEG_TO_RAD;
-    this.rightWing.xRot = Constants.MATH_27DEG_TO_RAD;
-    this.rightWing.zRot = Constants.MATH_27DEG_TO_RAD;
-    this.leftLeg.visible = false;
+            + Mth.cos(ageInTicks * 20F * Constants.PI_180DEG) * (float) Math.PI * 0.15F;
+    this.rightWing.yRot += wingRotation;
+    this.leftWing.yRot -= wingRotation;
+    this.leftWing.zRot += Constants.MATH_27DEG_TO_RAD_INVERTED;
+    this.leftWing.xRot += Constants.MATH_27DEG_TO_RAD;
+    this.rightWing.xRot += Constants.MATH_27DEG_TO_RAD;
+    this.rightWing.zRot += Constants.MATH_27DEG_TO_RAD;
   }
 }
