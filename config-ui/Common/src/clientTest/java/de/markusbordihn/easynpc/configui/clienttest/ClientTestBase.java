@@ -21,7 +21,6 @@ package de.markusbordihn.easynpc.configui.clienttest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.By;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.GameClient.TemporaryChange;
@@ -141,7 +140,7 @@ abstract class ClientTestBase {
 
   static String openSubPage(String categoryLabel, String tabLabel, String screenClassName) {
     By categoryButton = configurationButton(categoryLabel);
-    assumeTrue(isEnabledWidget(categoryButton), categoryLabel + " is not available for this NPC");
+    awaitEnabled(categoryButton);
     clickAndAwaitScreenChange(categoryButton);
     return openTab(tabLabel, screenClassName);
   }
@@ -150,7 +149,7 @@ abstract class ClientTestBase {
     String openedScreenId = client.screenId();
     if (!isScreenOfClass(openedScreenId, screenClassName)) {
       By tabButton = configurationButton(tabLabel);
-      assumeTrue(isEnabledWidget(tabButton), tabLabel + " is not available on " + openedScreenId);
+      awaitEnabled(tabButton);
       openedScreenId = clickAndAwaitScreenChange(tabButton);
     }
 
@@ -162,6 +161,14 @@ abstract class ClientTestBase {
     assertTrue(
         isScreenOfClass(screenId, screenClassName),
         "Expected " + screenClassName + " but " + screenId + " is open");
+  }
+
+  static void awaitEnabled(By locator) {
+    client.awaitWidget(locator, widget -> widget.flag("enabled"));
+  }
+
+  static void awaitDisabled(By locator) {
+    client.awaitWidget(locator, widget -> !widget.flag("enabled"));
   }
 
   static boolean isEnabledWidget(By locator) {

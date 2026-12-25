@@ -31,6 +31,9 @@ public interface BaseTickHandler<E extends Mob> extends EasyNPC<E> {
 
     TickerDataCapable<E> tickerData = this.getEasyNPCTickerData();
     if (tickerData.checkAndIncreaseTicker(TickerType.BASE_TICK, BASE_TICK)) {
+      // Minecraft 26.3 Mob#checkDespawn no longer resets the no action time of persistent mobs.
+      this.getMob().setNoActionTime(0);
+
       Entity entity = this.getEntity();
 
       if (tickerData.checkAndIncreaseTicker(TickerType.ATTRIBUTE_BASE_TICK, ATTRIBUTE_BASE_TICK)) {

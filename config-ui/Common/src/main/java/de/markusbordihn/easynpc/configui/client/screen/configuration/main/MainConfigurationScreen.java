@@ -383,11 +383,13 @@ public class MainConfigurationScreen<T extends ConfigurationMenu> extends Config
 
     DisplayAttributeDataCapable<?> displayAttributeData =
         this.getEasyNPC().getEasyNPCDisplayAttributeData();
-    NameVisibilityType currentVisibility =
+    NameVisibilityType storedVisibility =
         displayAttributeData != null
             ? displayAttributeData.getDisplayEnumAttribute(
                 DisplayAttributeType.NAME_VISIBILITY, NameVisibilityType.class)
-            : NameVisibilityType.ALWAYS;
+            : null;
+    NameVisibilityType currentVisibility =
+        storedVisibility != null ? storedVisibility : NameVisibilityType.ALWAYS;
     this.nameVisibilityButton =
         this.addRenderableWidget(
             new NameVisibilityToggleButton(

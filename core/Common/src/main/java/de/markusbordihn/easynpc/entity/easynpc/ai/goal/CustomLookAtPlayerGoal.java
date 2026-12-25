@@ -30,7 +30,8 @@ import net.minecraft.world.entity.player.Player;
 public class CustomLookAtPlayerGoal<T extends EasyNPC<?>> extends LookAtPlayerGoal {
   private static final float MAX_HEAD_ROTATION = 60.0F;
   private static final float LOOK_SPEED = 0.15F;
-  private static final int FAILED_SEARCH_COOLDOWN_TICKS = 4;
+  public static final int FAILED_PLAYER_SEARCH_COOLDOWN_TICKS = 4;
+  public static final int FAILED_ENTITY_SEARCH_COOLDOWN_TICKS = 20;
   private final ModelDataCapable<?> modelData;
   private final LivingEntity livingEntity;
   private final boolean looksAtPlayers;
@@ -79,7 +80,8 @@ public class CustomLookAtPlayerGoal<T extends EasyNPC<?>> extends LookAtPlayerGo
       return false;
     }
 
-    if (this.looksAtPlayers && !hasPlayerInRange(this.mob, this.lookDistance)) {
+    double playerRange = this.looksAtPlayers ? this.lookDistance : NearPlayerGoal.PLAYER_RANGE;
+    if (!hasPlayerInRange(this.mob, playerRange)) {
       this.startSearchCooldown();
       return false;
     }
@@ -103,7 +105,11 @@ public class CustomLookAtPlayerGoal<T extends EasyNPC<?>> extends LookAtPlayerGo
   }
 
   private void startSearchCooldown() {
-    this.nextSearchTick = this.mob.tickCount + FAILED_SEARCH_COOLDOWN_TICKS;
+    this.nextSearchTick =
+        this.mob.tickCount
+            + (this.looksAtPlayers
+                ? FAILED_PLAYER_SEARCH_COOLDOWN_TICKS
+                : FAILED_ENTITY_SEARCH_COOLDOWN_TICKS);
   }
 
   @Override

@@ -33,6 +33,7 @@ import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.Captur
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureCrop;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.Position;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -45,6 +46,9 @@ class DialogScreenClientTest extends ClientTestBase {
 
   private static final String TEST_TAG = "easynpc_clienttest";
   private static final String TEST_NPC_SELECTOR = "@e[tag=" + TEST_TAG + ",limit=1]";
+  private static final List<String> TEST_NPC_TYPES =
+      List.of("easy_npc:humanoid", "easy_npc:villager");
+  private static final int TEST_NPC_RADIUS = 16;
   private static final String DIALOG_SCREEN_ID =
       "de.markusbordihn.easynpc.client.screen.dialog.dialogscreenwrapper";
   private static final String BANK_TELLER_PRESET =
@@ -74,7 +78,7 @@ class DialogScreenClientTest extends ClientTestBase {
         Until.widgetPresent(By.text("Talk to Tester")));
 
     client.saveScreenshot("dialog");
-    client.click(By.text("Talk to Tester"), Until.NO_SCREEN_ID);
+    client.clickAndAwait(By.text("Talk to Tester"), Until.noScreen());
   }
 
   @Test
@@ -85,7 +89,7 @@ class DialogScreenClientTest extends ClientTestBase {
 
     assertPortraitOnSide(portraitRowChanges(blankFrame), "LEFT");
     client.saveScreenshot("dialog_avatar_missing_texture");
-    client.click(By.text("Close"), Until.NO_SCREEN_ID);
+    client.clickAndAwait(By.text("Close"), Until.noScreen());
   }
 
   @ParameterizedTest(name = "{0} {1} on the {2} side")
@@ -108,7 +112,7 @@ class DialogScreenClientTest extends ClientTestBase {
         againstPlaceholder.changedPixels() >= MINIMUM_PORTRAIT_PIXELS,
         avatarSource + " still shows the placeholder: " + againstPlaceholder);
     client.saveScreenshot(screenshotName);
-    client.click(By.text("Close"), Until.NO_SCREEN_ID);
+    client.clickAndAwait(By.text("Close"), Until.noScreen());
   }
 
   @ParameterizedTest(name = "NPC model on the {0} side")
@@ -119,7 +123,7 @@ class DialogScreenClientTest extends ClientTestBase {
 
     assertPortraitOnSide(portraitRowChanges(blankFrame), avatarSide);
     client.saveScreenshot(screenshotName);
-    client.click(By.text("Close"), Until.NO_SCREEN_ID);
+    client.clickAndAwait(By.text("Close"), Until.noScreen());
   }
 
   private static String avatarOptions(String avatarType, String avatarSource, String avatarSide) {
@@ -170,9 +174,14 @@ class DialogScreenClientTest extends ClientTestBase {
   private String retainDialogFrame(String avatarOptions) {
     this.openDialogWithAvatarOptions(avatarOptions);
     String frame = client.retainFrame();
-    client.click(By.text("Close"), Until.NO_SCREEN_ID);
-    client.runCommand("kill @e[tag=" + TEST_TAG + "]");
+    client.clickAndAwait(By.text("Close"), Until.noScreen());
+    removeTestNPCs();
     return frame;
+  }
+
+  // Entity#kill leaves smoke particles behind, which drift into the compared frames.
+  private static void removeTestNPCs() {
+    TEST_NPC_TYPES.forEach(npcType -> client.clearEntities(npcType, TEST_NPC_RADIUS));
   }
 
   private void openDialogWithAvatarOptions(String avatarOptions) {
@@ -239,8 +248,8 @@ class DialogScreenClientTest extends ClientTestBase {
   }
 
   @AfterEach
-  void removeTestNpc() {
-    client.runCommand("kill @e[tag=" + TEST_TAG + "]");
+  void resetScene() {
+    removeTestNPCs();
     client.clearInventory();
   }
 }

@@ -24,14 +24,15 @@ import static de.markusbordihn.easynpc.data.objective.factory.BuiltInObjectiveFa
 import static de.markusbordihn.easynpc.data.objective.factory.BuiltInObjectiveFactories.requiresPathfinderMob;
 
 import de.markusbordihn.easynpc.data.objective.ObjectiveType;
+import de.markusbordihn.easynpc.entity.easynpc.ai.goal.CustomMoveThroughVillageGoal;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.CustomPanicGoal;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.CustomRandomSwimmingGoal;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.MoveBackToHomeGoal;
+import de.markusbordihn.easynpc.entity.easynpc.ai.goal.NearPlayerGoal;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.RandomStrollAroundGoal;
 import de.markusbordihn.easynpc.entity.easynpc.ai.goal.RandomStrollAroundHomeGoal;
 import net.minecraft.world.entity.ai.goal.GolemRandomStrollInVillageGoal;
 import net.minecraft.world.entity.ai.goal.MoveBackToVillageGoal;
-import net.minecraft.world.entity.ai.goal.MoveThroughVillageGoal;
 import net.minecraft.world.entity.ai.goal.RestrictSunGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 
@@ -43,26 +44,32 @@ final class BasicObjectiveFactories {
     register(
         ObjectiveType.RANDOM_STROLL,
         outOfCombat((objectiveDataEntry, easyNPC) ->
-            new RandomStrollAroundGoal<>(easyNPC, objectiveDataEntry.getSpeedModifier())));
+            new NearPlayerGoal(
+                new RandomStrollAroundGoal<>(easyNPC, objectiveDataEntry.getSpeedModifier()),
+                easyNPC.getMob())));
 
     register(
         ObjectiveType.WATER_AVOIDING_RANDOM_STROLL,
         outOfCombat((objectiveDataEntry, easyNPC) ->
-            easyNPC.getPathfinderMob() != null
-                ? new WaterAvoidingRandomStrollGoal(
-                    easyNPC.getPathfinderMob(), objectiveDataEntry.getSpeedModifier())
-                : new RandomStrollAroundGoal<>(easyNPC, objectiveDataEntry.getSpeedModifier())));
+            new NearPlayerGoal(
+                easyNPC.getPathfinderMob() != null
+                    ? new WaterAvoidingRandomStrollGoal(
+                        easyNPC.getPathfinderMob(), objectiveDataEntry.getSpeedModifier())
+                    : new RandomStrollAroundGoal<>(easyNPC, objectiveDataEntry.getSpeedModifier()),
+                easyNPC.getMob())));
 
     register(
         ObjectiveType.MOVE_THROUGH_VILLAGE,
         outOfCombat(
             requiresPathfinderMob((objectiveDataEntry, easyNPC) ->
-                new MoveThroughVillageGoal(
-                    easyNPC.getPathfinderMob(),
-                    objectiveDataEntry.getSpeedModifier(),
-                    objectiveDataEntry.getOnlyAtNight(),
-                    objectiveDataEntry.getDistanceToPoi(),
-                    objectiveDataEntry.getCanDealWithDoors()))));
+                new NearPlayerGoal(
+                    new CustomMoveThroughVillageGoal(
+                        easyNPC.getPathfinderMob(),
+                        objectiveDataEntry.getSpeedModifier(),
+                        objectiveDataEntry.getOnlyAtNight(),
+                        objectiveDataEntry.getDistanceToPoi(),
+                        objectiveDataEntry.getCanDealWithDoors()),
+                    easyNPC.getMob()))));
 
     register(
         ObjectiveType.MOVE_BACK_TO_HOME,
@@ -82,14 +89,18 @@ final class BasicObjectiveFactories {
     register(
         ObjectiveType.RANDOM_STROLL_AROUND_HOME,
         outOfCombat((objectiveDataEntry, easyNPC) ->
-            new RandomStrollAroundHomeGoal<>(easyNPC, objectiveDataEntry.getSpeedModifier())));
+            new NearPlayerGoal(
+                new RandomStrollAroundHomeGoal<>(easyNPC, objectiveDataEntry.getSpeedModifier()),
+                easyNPC.getMob())));
 
     register(
         ObjectiveType.RANDOM_STROLL_IN_VILLAGE,
         outOfCombat(
             requiresPathfinderMob((objectiveDataEntry, easyNPC) ->
-                new GolemRandomStrollInVillageGoal(
-                    easyNPC.getPathfinderMob(), objectiveDataEntry.getSpeedModifier()))));
+                new NearPlayerGoal(
+                    new GolemRandomStrollInVillageGoal(
+                        easyNPC.getPathfinderMob(), objectiveDataEntry.getSpeedModifier()),
+                    easyNPC.getMob()))));
 
     register(
         ObjectiveType.RANDOM_SWIMMING,
