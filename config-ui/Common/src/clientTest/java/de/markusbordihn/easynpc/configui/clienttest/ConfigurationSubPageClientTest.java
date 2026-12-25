@@ -19,15 +19,15 @@
 
 package de.markusbordihn.easynpc.configui.clienttest;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class ConfigurationSubPageClientTest extends ClientTestBase {
-
-  private static final Category OPTIONAL_CUSTOM_EXPORT =
-      new Category("export", new SubPage("custom", "ExportCustomPresetConfigurationScreen"));
 
   private static final List<Category> CATEGORIES =
       List.of(
@@ -72,10 +72,6 @@ class ConfigurationSubPageClientTest extends ClientTestBase {
               new SubPage("custom", "CustomSkinConfigurationScreen"),
               new SubPage("advanced_skin", "AdvancedSkinConfigurationScreen")),
           new Category(
-              "change_model",
-              new SubPage("default", "DefaultModelConfigurationScreen"),
-              new SubPage("custom", "CustomModelConfigurationScreen")),
-          new Category(
               "sound",
               new SubPage("basic", "BasicSoundConfigurationScreen"),
               new SubPage("combat", "CombatSoundConfigurationScreen"),
@@ -96,8 +92,7 @@ class ConfigurationSubPageClientTest extends ClientTestBase {
               new SubPage("local", "ImportLocalPresetConfigurationScreen"),
               new SubPage("default", "ImportDefaultPresetConfigurationScreen"),
               new SubPage("world_preset", "ImportWorldPresetConfigurationScreen"),
-              new SubPage("custom", "ImportCustomPresetConfigurationScreen")),
-          OPTIONAL_CUSTOM_EXPORT);
+              new SubPage("custom", "ImportCustomPresetConfigurationScreen")));
 
   private static List<Category> categories() {
     return CATEGORIES;
@@ -115,6 +110,27 @@ class ConfigurationSubPageClientTest extends ClientTestBase {
       openTab(subPage.tabLabel(), subPage.screenClassName());
       client.saveScreenshot(category.label() + "-" + subPage.tabLabel());
     }
+  }
+
+  @Test
+  @DisplayName("Change model is disabled for an NPC without a custom model")
+  void changeModelIsDisabledForHumanoid() {
+    openMainConfiguration(spawnTestNpc());
+
+    assertFalse(
+        client.widget(configurationButton("change_model")).flag("enabled"),
+        "Change model is enabled for " + TEST_NPC_TYPE);
+  }
+
+  @Test
+  @DisplayName("Custom preset export is not offered in single-player")
+  void customExportIsNotOfferedInSingleplayer() {
+    openMainConfiguration(spawnTestNpc());
+    openSubPage("export", "local", "ExportLocalPresetConfigurationScreen");
+
+    assertFalse(
+        isEnabledWidget(configurationButton("custom")),
+        "Custom export is offered in single-player");
   }
 
   private record Category(String label, List<SubPage> subPages) {

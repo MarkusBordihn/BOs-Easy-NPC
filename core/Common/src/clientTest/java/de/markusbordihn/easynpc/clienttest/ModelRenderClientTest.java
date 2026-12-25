@@ -19,9 +19,12 @@
 
 package de.markusbordihn.easynpc.clienttest;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.CompareOptions;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Parameters;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureComparison;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,7 +34,6 @@ class ModelRenderClientTest extends ClientTestBase {
 
   private static final int PLATFORM_Y = 100;
   private static final int VIEW_Y = PLATFORM_Y + 1;
-  private static final long SETTLED_TICKS = 5;
   private static final double VISIBLE_CHANGE_RATIO = 0.002;
   private static final CompareOptions MODEL_COMPARE =
       CompareOptions.DEFAULT
@@ -88,12 +90,15 @@ class ModelRenderClientTest extends ClientTestBase {
     String entityId = "easy_npc:" + entityType;
     placeScene("viewing_platform", -3, PLATFORM_Y, -1);
     client.teleport(0.5, VIEW_Y, 0.5, 0, 0);
-    client.await(Until.settled(SETTLED_TICKS));
-    String emptyPlatformFrame = client.retainFrame();
+    String emptyPlatformFrame = retainSceneFrame(PLATFORM_Y);
     client.spawnEntity(entityId, 0.5, VIEW_Y, 4.5, true);
 
     client.await(Until.entityPresent(Parameters.of("type", entityId)));
-    client.compare(emptyPlatformFrame, MODEL_COMPARE);
+    CaptureComparison comparison = client.compare(emptyPlatformFrame, MODEL_COMPARE).comparison();
     client.saveScreenshot(entityType);
+
+    assertTrue(
+        comparison.ratioReached().orElse(false),
+        entityType + " not visible: changedPixels=" + comparison.changedPixels());
   }
 }

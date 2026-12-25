@@ -87,6 +87,10 @@ public class NameVisibilityToggleButton extends MultiStateToggleButton {
           TextComponent.getTranslatedConfigText("name_visibility.mouse_over")),
       new ToggleState(
           SPRITE_OFFSET_X,
+          SPRITE_OFFSET_Y_MOUSE_OVER,
+          TextComponent.getTranslatedConfigText("name_visibility.look_at")),
+      new ToggleState(
+          SPRITE_OFFSET_X,
           SPRITE_OFFSET_Y_NEVER,
           TextComponent.getTranslatedConfigText("name_visibility.never")),
     };
@@ -98,7 +102,8 @@ public class NameVisibilityToggleButton extends MultiStateToggleButton {
       case MID -> 1;
       case NEAR -> 2;
       case MOUSE_OVER -> 3;
-      case NEVER -> 4;
+      case LOOK_AT -> 4;
+      case NEVER -> 5;
     };
   }
 
@@ -108,7 +113,8 @@ public class NameVisibilityToggleButton extends MultiStateToggleButton {
       case 1 -> NameVisibilityType.MID;
       case 2 -> NameVisibilityType.NEAR;
       case 3 -> NameVisibilityType.MOUSE_OVER;
-      case 4 -> NameVisibilityType.NEVER;
+      case 4 -> NameVisibilityType.LOOK_AT;
+      case 5 -> NameVisibilityType.NEVER;
       default -> NameVisibilityType.ALWAYS;
     };
   }

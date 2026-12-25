@@ -36,28 +36,24 @@ class EasyModelShoulderClientTest extends ViewingPlatformTestBase {
 
   private static final String EASY_MODEL_NPC_TYPE = "easy_npc:easy_model_entities_npc";
   private static final String SHOULDER_PROFILE = "easy_model_entities_examples:entity/dawn_sparrow";
-  private static final int GUI_WIDTH = 640;
   private static final int HEIGHT_ABOVE_SWAYING_PLAYER_ARMS = 190;
-  private static final int HALF_GUI_WIDTH = GUI_WIDTH / 2;
   private static final long RENDER_TICKS = 20;
   private static final long VISIBLE_CHANGE_PIXELS = 500;
   private static final double SHOULDER_OFFSET_UP = 0.25;
   private static final double SHOULDER_OFFSET_DOWN = -0.25;
   private static final long SKY_SETTLE_AFTER_TELEPORT_TICKS = 100;
-  private static final CompareOptions LEFT_HALF_COMPARE =
-      CompareOptions.DEFAULT
-          .withTolerance(8)
-          .withRegion(0, 0, HALF_GUI_WIDTH, HEIGHT_ABOVE_SWAYING_PLAYER_ARMS);
-  private static final CompareOptions RIGHT_HALF_COMPARE =
-      CompareOptions.DEFAULT
-          .withTolerance(8)
-          .withRegion(HALF_GUI_WIDTH, 0, HALF_GUI_WIDTH, HEIGHT_ABOVE_SWAYING_PLAYER_ARMS);
+  private static final CompareOptions SHOULDER_COMPARE = CompareOptions.DEFAULT.withTolerance(8);
 
   // Player.aiStep ignores fall triggers for 20 ticks after an entity landed on the shoulder.
   private static final long SHOULDER_GUARD_TICKS = 30;
 
-  private static long changedPixelsSince(String frameId, CompareOptions compareOptions) {
-    return client.compare(frameId, compareOptions).comparison().changedPixels();
+  private static long changedPixelsSince(String frameId, int left, int width) {
+    return client
+        .compare(
+            frameId,
+            SHOULDER_COMPARE.withRegion(left, 0, width, HEIGHT_ABOVE_SWAYING_PLAYER_ARMS))
+        .comparison()
+        .changedPixels();
   }
 
   private static UUID spawnShoulderProfileNPC() {
@@ -80,8 +76,9 @@ class EasyModelShoulderClientTest extends ViewingPlatformTestBase {
     client.await(Until.entityAbsent(Parameters.of("uuid", npcUUID.toString())));
     client.await(Until.playerShoulder(EASY_MODEL_NPC_TYPE));
     client.await(Until.ticksElapsed(SHOULDER_GUARD_TICKS));
-    long leftHalfPixels = changedPixelsSince(playerOnlyFrame, LEFT_HALF_COMPARE);
-    long rightHalfPixels = changedPixelsSince(playerOnlyFrame, RIGHT_HALF_COMPARE);
+    int halfWidth = (int) client.compare(playerOnlyFrame).comparison().spaceWidth() / 2;
+    long leftHalfPixels = changedPixelsSince(playerOnlyFrame, 0, halfWidth);
+    long rightHalfPixels = changedPixelsSince(playerOnlyFrame, halfWidth, halfWidth);
     client.saveScreenshot("easy_model_shoulder_" + perspective);
 
     client.runCommand("easy_npc shoulder dismount @s");
