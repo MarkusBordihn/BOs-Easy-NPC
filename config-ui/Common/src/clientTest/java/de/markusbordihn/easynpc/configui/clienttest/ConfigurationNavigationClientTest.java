@@ -22,7 +22,6 @@ package de.markusbordihn.easynpc.configui.clienttest;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.By;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -45,7 +44,7 @@ class ConfigurationNavigationClientTest extends ClientTestBase {
     openMainConfiguration(spawnTestNpc());
 
     By button = configurationButton(buttonLabel);
-    Assumptions.assumeTrue(isEnabledWidget(button), buttonLabel + " is not available for this NPC");
+    awaitEnabled(button);
 
     String openedScreenId = clickAndAwaitScreenChange(button);
     assertTrue(

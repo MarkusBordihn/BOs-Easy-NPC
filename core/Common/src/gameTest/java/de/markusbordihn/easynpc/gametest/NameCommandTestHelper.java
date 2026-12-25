@@ -21,6 +21,7 @@ package de.markusbordihn.easynpc.gametest;
 
 import de.markusbordihn.easynpc.data.display.DisplayAttributeType;
 import de.markusbordihn.easynpc.data.display.NameVisibilityType;
+import de.markusbordihn.easynpc.data.type.ValueType;
 import de.markusbordihn.easynpc.entity.easynpc.EasyNPC;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
@@ -58,6 +59,26 @@ public class NameCommandTestHelper {
         helper,
         "Name visibility after color",
         NameVisibilityType.NEAR.name(),
+        getNameVisibility(easyNPC));
+  }
+
+  public static void assertNameColorReplacesInvalidVisibility(
+      GameTestHelper helper, EntityType<?> entityType) {
+    EasyNPC<?> easyNPC = GameTestHelpers.mockEasyNPC(helper, entityType, NPC_POSITION);
+    easyNPC.registerEasyNPCDefaultData();
+    executeConsoleCommand(helper, "easy_npc name set " + easyNPC.getEntityUUID() + " \"Test\"");
+    easyNPC
+        .getEasyNPCDisplayAttributeData()
+        .setDisplayAttribute(DisplayAttributeType.NAME_VISIBILITY, ValueType.STRING, "UNKNOWN");
+
+    int colorResult =
+        executeConsoleCommand(helper, "easy_npc name color " + easyNPC.getEntityUUID() + " blue");
+
+    GameTestHelpers.assertEquals(helper, "Name color command result", 1, colorResult);
+    GameTestHelpers.assertEquals(
+        helper,
+        "Name visibility after color",
+        NameVisibilityType.ALWAYS.name(),
         getNameVisibility(easyNPC));
   }
 

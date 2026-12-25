@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "easy_npc:near_player_goal_waits_for_player",
+  "environment": "easy_npc:paced_goal_near_player",
+  "structure": "easy_npc:gametest.3x3x3",
+  "max_ticks": 100
+}

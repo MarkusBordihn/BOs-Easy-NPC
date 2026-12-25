@@ -73,7 +73,9 @@ class EpicFightClientTest extends ClientTestBase {
   void epicFightModelRendersInView(String npcType) {
     buildTestPlatform();
     client.teleport(0.5, STAND_Y, 0.5, 0, 0);
-    client.await(Until.settled(SETTLED_TICKS));
+    client.await(Until.not(Until.blockState(0, STAND_Y - 1, 0, "minecraft:air")));
+    client.await(Until.ticksElapsed(SETTLED_TICKS));
+    client.await(Until.chunksRendered());
     String emptyPlatformFrame = client.retainFrame();
 
     UUID epicFightNpc =

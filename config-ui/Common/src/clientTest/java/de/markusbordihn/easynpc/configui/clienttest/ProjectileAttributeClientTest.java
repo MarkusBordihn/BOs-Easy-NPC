@@ -128,13 +128,11 @@ class ProjectileAttributeClientTest extends ClientTestBase {
     client.saveScreenshot("invalid_item");
 
     client.type(PROJECTILE_ITEM_TEXT_FIELD, SAVED_PROJECTILE_ITEM, true);
-    assertTrue(
-        isEnabledWidget(PROJECTILE_ITEM_SAVE_BUTTON), "Changed valid item ID cannot be saved");
+    awaitEnabled(PROJECTILE_ITEM_SAVE_BUTTON);
     client.saveScreenshot("changed_item");
     client.click(PROJECTILE_ITEM_SAVE_BUTTON);
     client.await(Until.settled(5));
-    assertFalse(
-        isEnabledWidget(PROJECTILE_ITEM_SAVE_BUTTON), "Save button stays active after saving");
+    awaitDisabled(PROJECTILE_ITEM_SAVE_BUTTON);
     client.saveScreenshot("saved_item");
 
     client.type(PROJECTILE_ITEM_TEXT_FIELD, UNSAVED_PROJECTILE_ITEM, true);

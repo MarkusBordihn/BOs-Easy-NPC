@@ -24,7 +24,8 @@ public enum NameVisibilityType {
   ALWAYS(1),
   NEAR(2),
   MID(3),
-  MOUSE_OVER(4);
+  MOUSE_OVER(4),
+  LOOK_AT(5);
 
   private final int id;
 

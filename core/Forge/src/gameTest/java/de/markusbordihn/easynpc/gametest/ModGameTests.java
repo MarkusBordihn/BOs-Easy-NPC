@@ -436,6 +436,21 @@ public final class ModGameTests {
         "look_goal_waits_after_failed_search",
         () -> IdleNPCTest::testLookGoalWaitsAfterFailedSearch);
     TEST_FUNCTIONS.register(
+        "near_player_goal_waits_for_player",
+        () -> PacedGoalTest::testNearPlayerGoalWaitsForPlayer);
+    TEST_FUNCTIONS.register(
+        "look_at_mob_goal_waits_after_failed_search",
+        () -> PacedGoalTest::testLookAtMobGoalWaitsAfterFailedSearch);
+    TEST_FUNCTIONS.register(
+        "move_through_village_goal_pauses_after_walk",
+        () -> PacedGoalTest::testMoveThroughVillageGoalPausesAfterWalk);
+    TEST_FUNCTIONS.register(
+        "stroll_objectives_wait_for_player",
+        () -> PacedGoalTest::testStrollObjectivesWaitForPlayer);
+    TEST_FUNCTIONS.register(
+        "stroll_starts_with_distant_player",
+        () -> PacedGoalTest::testStrollStartsWithDistantPlayer);
+    TEST_FUNCTIONS.register(
         "change_is_saved_after_minimum_age",
         () -> NPCSaveSchedulerTest::testChangeIsSavedAfterMinimumAge);
     TEST_FUNCTIONS.register(
@@ -639,6 +654,9 @@ public final class ModGameTests {
     TEST_FUNCTIONS.register(
         "stop_seen_by_player_drops_cached_visibility",
         () -> VisibilityAttributeTest::testStopSeenByPlayerDropsCachedVisibility);
+    TEST_FUNCTIONS.register(
+        "invalid_name_visibility_is_reported_once",
+        () -> VisibilityAttributeTest::testInvalidNameVisibilityIsReportedOnce);
 
     TEST_FUNCTIONS.register(
         "base_preset_exists_for_every_spawn_egg",
@@ -1147,6 +1165,9 @@ public final class ModGameTests {
     TEST_FUNCTIONS.register(
         "name_color_keeps_visibility",
         () -> NameCommandTest::testNameColorKeepsVisibility);
+    TEST_FUNCTIONS.register(
+        "name_color_replaces_invalid_visibility",
+        () -> NameCommandTest::testNameColorReplacesInvalidVisibility);
 
     TEST_FUNCTIONS.register(
         "unchanged_reload_writes_no_file",

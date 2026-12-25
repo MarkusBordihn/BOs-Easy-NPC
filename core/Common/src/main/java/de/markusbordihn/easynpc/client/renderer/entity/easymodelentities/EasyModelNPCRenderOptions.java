@@ -39,6 +39,8 @@ import de.markusbordihn.easynpc.data.rotation.CustomRotation;
 import de.markusbordihn.easynpc.data.scale.CustomScale;
 import de.markusbordihn.easynpc.entity.easynpc.npc.easymodelentities.EasyModelNPC;
 import de.markusbordihn.easynpc.handler.AttributeHandler;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -46,8 +48,13 @@ public final class EasyModelNPCRenderOptions {
 
   private static final float HOVER_BOB_SPEED = 0.08F;
   private static final float HOVER_BOB_PIXELS = 0.6F;
+  private static final Map<Identifier, Boolean> floatingProfileCache = new ConcurrentHashMap<>();
 
   private EasyModelNPCRenderOptions() {}
+
+  public static void clearCache() {
+    floatingProfileCache.clear();
+  }
 
   public static EasyModelEntityRenderOptions create(EasyModelNPC easyModelNPC) {
     boolean hasModelChanges = easyModelNPC.hasChangedModel();
@@ -79,9 +86,12 @@ public final class EasyModelNPCRenderOptions {
   private static boolean isFloatingModel(EasyModelNPC easyModelNPC) {
     Identifier profileId = easyModelNPC.getEasyModelProfileId();
     return profileId != null
-        && EasyModelEntitiesClientApi.getBodyType(profileId)
-            .filter(bodyType -> bodyType == EasyModelBodyType.FLOATING)
-            .isPresent();
+        && floatingProfileCache.computeIfAbsent(
+            profileId,
+            id ->
+                EasyModelEntitiesClientApi.getBodyType(id)
+                    .filter(bodyType -> bodyType == EasyModelBodyType.FLOATING)
+                    .isPresent());
   }
 
   private static EasyModelPartTransform createModelPartTransform(

@@ -62,11 +62,11 @@ class NPCMovementClientTest extends ClientTestBase {
     Entity standingNPC = client.awaitEntity(this.npcParameters(), entity -> true);
 
     client.runCommand("easy_npc objective " + this.npcUUID + " set follow player @s");
-    long walkStartNanos = System.nanoTime();
+    GameStopwatch walkStopwatch = GameStopwatch.start();
     Entity arrivedNPC =
         client.awaitEntity(
             this.npcParameters(), entity -> entity.distance() <= ARRIVED_DISTANCE, WALK_TIMEOUT);
-    double walkSeconds = (System.nanoTime() - walkStartNanos) / 1_000_000_000.0;
+    double walkSeconds = walkStopwatch.elapsedSeconds();
     client.saveScreenshot("npc_walked_to_player");
 
     double walkedBlocks = arrivedNPC.position().z() - standingNPC.position().z();
