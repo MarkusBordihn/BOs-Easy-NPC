@@ -45,7 +45,6 @@ public class IdleNPCTestHelper {
   private static final Vec3 JUMP_MOVEMENT = new Vec3(0, 0.42, 0);
   private static final int HURT_TICKS = 10;
   private static final int SEARCH_START_TICK = 100;
-  private static final int FAILED_SEARCH_COOLDOWN_TICKS = 4;
 
   private IdleNPCTestHelper() {}
 
@@ -171,13 +170,14 @@ public class IdleNPCTestHelper {
         helper, "Without a player the look goal must not start", !lookAtPlayerGoal.canUse());
 
     GameTestHelpers.mockServerPlayer(helper, LOOK_PLAYER_POSITION);
-    mob.tickCount = SEARCH_START_TICK + FAILED_SEARCH_COOLDOWN_TICKS - 1;
+    mob.tickCount =
+        SEARCH_START_TICK + CustomLookAtPlayerGoal.FAILED_PLAYER_SEARCH_COOLDOWN_TICKS - 1;
     GameTestHelpers.assertTrue(
         helper,
         "The look goal must not search again before its cooldown ended",
         !lookAtPlayerGoal.canUse());
 
-    mob.tickCount = SEARCH_START_TICK + FAILED_SEARCH_COOLDOWN_TICKS;
+    mob.tickCount = SEARCH_START_TICK + CustomLookAtPlayerGoal.FAILED_PLAYER_SEARCH_COOLDOWN_TICKS;
     GameTestHelpers.assertTrue(
         helper,
         "The look goal must find the new player once its cooldown ended",

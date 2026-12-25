@@ -39,7 +39,6 @@ class EasyModelEntitiesClientTest extends ClientTestBase {
   private static final String EXAMPLE_PROFILE_PREFIX = "easy_model_entities_examples:entity/";
   private static final int PLATFORM_Y = 100;
   private static final int VIEW_Y = PLATFORM_Y + 1;
-  private static final long SETTLED_TICKS = 5;
   private static final long MODEL_SETTLED_TICKS = 20;
   private static final Duration MODEL_RENDER_TIMEOUT = Duration.ofSeconds(10);
   private static final double VISIBLE_CHANGE_RATIO = 0.005;
@@ -70,8 +69,7 @@ class EasyModelEntitiesClientTest extends ClientTestBase {
   void exampleProfileRendersInView(String profile) {
     placeScene("viewing_platform", -3, PLATFORM_Y, -1);
     client.teleport(0.5, VIEW_Y, 0.5, 0, 0);
-    client.await(Until.settled(SETTLED_TICKS));
-    String emptyPlatformFrame = client.retainFrame();
+    String emptyPlatformFrame = retainSceneFrame(PLATFORM_Y);
 
     UUID easyModelNpc = client.spawnEntity(EASY_MODEL_NPC_TYPE, 0.5, VIEW_Y, 4.5, true);
     client.await(Until.entityPresent(Parameters.of("uuid", easyModelNpc.toString())));

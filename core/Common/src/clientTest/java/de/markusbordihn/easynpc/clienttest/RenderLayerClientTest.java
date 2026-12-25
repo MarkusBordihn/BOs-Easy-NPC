@@ -82,7 +82,7 @@ class RenderLayerClientTest extends ViewingPlatformTestBase {
       String... testedDisplayAttributes) {
     String emptyPlatformFrame = retainEmptyPlatformFrame();
     UUID referenceNPCUUID = spawnFacingPlayer(npcSpawn, referenceData);
-    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
+    CaptureCrop npcBounds = awaitRenderedBounds(emptyPlatformFrame, MODEL_COMPARE);
     String referenceFrame = client.retainFrame();
     removeAndAwaitAbsent(referenceNPCUUID);
 
@@ -98,7 +98,7 @@ class RenderLayerClientTest extends ViewingPlatformTestBase {
       EntitySpawn npcSpawn, String referenceData, String testedData, String label) {
     String emptyPlatformFrame = retainEmptyPlatformFrame();
     UUID referenceNPCUUID = spawnFacingPlayer(npcSpawn, referenceData);
-    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
+    CaptureCrop npcBounds = awaitRenderedBounds(emptyPlatformFrame, MODEL_COMPARE);
     String referenceFrame = client.retainFrame();
     removeAndAwaitAbsent(referenceNPCUUID);
 
@@ -132,12 +132,7 @@ class RenderLayerClientTest extends ViewingPlatformTestBase {
     client.await(
         Until.entityPresent(
             Parameters.of("type", npcSpawn.type()).with("uuid", npcUUID.toString())));
-    client.await(Until.settled(SETTLED_TICKS));
     return npcUUID;
-  }
-
-  private static CaptureCrop changedBounds(String referenceFrame) {
-    return client.compare(referenceFrame, MODEL_COMPARE).comparison().changedBounds().orElseThrow();
   }
 
   private static double regionChange(String referenceFrame, CaptureCrop npcBounds, long height) {
@@ -256,7 +251,7 @@ class RenderLayerClientTest extends ViewingPlatformTestBase {
 
     String emptyPlatformFrame = retainEmptyPlatformFrame();
     UUID boundsNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA);
-    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
+    CaptureCrop npcBounds = awaitRenderedBounds(emptyPlatformFrame, MODEL_COMPARE);
     removeAndAwaitAbsent(boundsNPCUUID);
 
     try (TemporaryChange midnight = client.setDayTime(MIDNIGHT_DAY_TIME)) {
@@ -288,7 +283,7 @@ class RenderLayerClientTest extends ViewingPlatformTestBase {
 
     String emptyPlatformFrame = retainEmptyPlatformFrame();
     UUID visibleNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA);
-    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
+    CaptureCrop npcBounds = awaitRenderedBounds(emptyPlatformFrame, MODEL_COMPARE);
     removeAndAwaitAbsent(visibleNPCUUID);
 
     UUID invisibleNPCUUID = spawnFacingPlayer(npcSpawn, DEFAULT_SKIN_DATA, INVISIBLE_ATTRIBUTE);

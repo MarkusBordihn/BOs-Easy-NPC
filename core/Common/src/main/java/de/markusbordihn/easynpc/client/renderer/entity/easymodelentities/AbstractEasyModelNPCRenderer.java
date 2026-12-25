@@ -88,6 +88,8 @@ public abstract class AbstractEasyModelNPCRenderer<E extends PathfinderMob>
   private static final float HOVER_BOB_PIXELS = 0.6F;
   private static final Map<ResourceLocation, Boolean> invalidProfileCache =
       new ConcurrentHashMap<>();
+  private static final Map<ResourceLocation, Boolean> floatingProfileCache =
+      new ConcurrentHashMap<>();
   private static final Map<ResourceLocation, Float> guiPreviewScaleCache =
       new ConcurrentHashMap<>();
   private static final Map<Entity, Integer> handledAnimationRequests =
@@ -112,15 +114,19 @@ public abstract class AbstractEasyModelNPCRenderer<E extends PathfinderMob>
 
   private static void clearCaches() {
     invalidProfileCache.clear();
+    floatingProfileCache.clear();
     guiPreviewScaleCache.clear();
   }
 
   private static boolean isFloatingModel(EasyModelNPC easyModelNPC) {
     ResourceLocation profileId = easyModelNPC.getEasyModelProfileId();
     return profileId != null
-        && EasyModelEntitiesClientApi.getBodyType(profileId)
-            .filter(bodyType -> bodyType == EasyModelBodyType.FLOATING)
-            .isPresent();
+        && floatingProfileCache.computeIfAbsent(
+            profileId,
+            id ->
+                EasyModelEntitiesClientApi.getBodyType(id)
+                    .filter(bodyType -> bodyType == EasyModelBodyType.FLOATING)
+                    .isPresent());
   }
 
   private static EasyModelPartTransform createModelPartTransform(

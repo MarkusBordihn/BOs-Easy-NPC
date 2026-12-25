@@ -33,6 +33,7 @@ import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.Captur
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureCrop;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.Position;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -45,6 +46,9 @@ class DialogScreenClientTest extends ClientTestBase {
 
   private static final String TEST_TAG = "easynpc_clienttest";
   private static final String TEST_NPC_SELECTOR = "@e[tag=" + TEST_TAG + ",limit=1]";
+  private static final List<String> TEST_NPC_TYPES =
+      List.of("easy_npc:humanoid", "easy_npc:villager");
+  private static final int TEST_NPC_RADIUS = 16;
   private static final String DIALOG_SCREEN_ID =
       "de.markusbordihn.easynpc.client.screen.dialog.dialogscreenwrapper";
   private static final String BANK_TELLER_PRESET =
@@ -171,8 +175,13 @@ class DialogScreenClientTest extends ClientTestBase {
     this.openDialogWithAvatarOptions(avatarOptions);
     String frame = client.retainFrame();
     client.click(By.text("Close"), Until.NO_SCREEN_ID);
-    client.runCommand("kill @e[tag=" + TEST_TAG + "]");
+    removeTestNPCs();
     return frame;
+  }
+
+  // Entity#kill leaves smoke particles behind, which drift into the compared frames.
+  private static void removeTestNPCs() {
+    TEST_NPC_TYPES.forEach(npcType -> client.clearEntities(npcType, TEST_NPC_RADIUS));
   }
 
   private void openDialogWithAvatarOptions(String avatarOptions) {
@@ -239,8 +248,8 @@ class DialogScreenClientTest extends ClientTestBase {
   }
 
   @AfterEach
-  void removeTestNpc() {
-    client.runCommand("kill @e[tag=" + TEST_TAG + "]");
+  void resetScene() {
+    removeTestNPCs();
     client.clearInventory();
   }
 }

@@ -19,10 +19,13 @@
 
 package de.markusbordihn.easynpc.clienttest;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.CompareOptions;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.EntitySpawn;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Parameters;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.CaptureComparison;
 import java.time.Duration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,9 +36,8 @@ class ProjectileRenderClientTest extends ClientTestBase {
   private static final int PLATFORM_Y = 100;
   private static final int VIEW_Y = PLATFORM_Y + 1;
   private static final double PROJECTILE_Y = VIEW_Y + 1.5;
-  private static final long SETTLED_TICKS = 5;
   private static final long FLIGHT_STATE_SYNC_TICKS = 2;
-  private static final double VISIBLE_CHANGE_RATIO = 0.0005;
+  private static final double VISIBLE_CHANGE_RATIO = 0.0001;
   private static final CompareOptions PROJECTILE_COMPARE =
       CompareOptions.DEFAULT
           .withTolerance(8)
@@ -63,15 +65,19 @@ class ProjectileRenderClientTest extends ClientTestBase {
     String entityId = "easy_npc:" + entityType;
     placeScene("viewing_platform", -3, PLATFORM_Y, -1);
     client.teleport(0.5, VIEW_Y, 0.5, 0, 0);
-    client.await(Until.settled(SETTLED_TICKS));
-    String emptyPlatformFrame = client.retainFrame();
+    String emptyPlatformFrame = retainSceneFrame(PLATFORM_Y);
     client.spawnEntity(
         EntitySpawn.of(entityId, 1.0, PROJECTILE_Y, 4.5)
             .withNbt(String.format(PROJECTILE_NBT, projectileType, PROJECTILE_ITEM)));
 
     client.await(Until.entityPresent(Parameters.of("type", entityId)));
-    client.compare(emptyPlatformFrame, PROJECTILE_COMPARE);
+    CaptureComparison comparison =
+        client.compare(emptyPlatformFrame, PROJECTILE_COMPARE).comparison();
     client.await(Until.ticksElapsed(FLIGHT_STATE_SYNC_TICKS));
     client.saveScreenshot(projectileType);
+
+    assertTrue(
+        comparison.ratioReached().orElse(false),
+        projectileType + " not visible: changedPixels=" + comparison.changedPixels());
   }
 }

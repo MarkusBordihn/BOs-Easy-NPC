@@ -35,9 +35,9 @@
   },
   "suggests": {
     "tooltipfix": "*",
-    "easy_model_entities": ">=2.7.0 <3.0.0"
+    "easy_model_entities": ">=2.8.0 <3.0.0"
   },
   "breaks": {
-    "easy_model_entities": "<2.7.0 || >=3.0.0"
+    "easy_model_entities": "<2.8.0 || >=3.0.0"
   }
 }

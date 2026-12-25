@@ -223,7 +223,7 @@ public class NavigationTypeTestHelper {
     AttributeHandler.setNavigationType(easyNPC, NavigationType.FLYING);
     AttributeHandler.setMovementAttribute(easyNPC, MovementAttributeType.HOVER_HEIGHT, 3.0D);
 
-    EasyNPC<?> importedNPC = GameTestHelpers.mockEasyNPC(helper, entityType, new Vec3(3, 2, 3));
+    EasyNPC<?> importedNPC = GameTestHelpers.mockEasyNPC(helper, entityType, new Vec3(1, 2, 1));
     importedNPC
         .getEasyNPCPresetData()
         .importPresetData(easyNPC.getEasyNPCPresetData().serializePresetData());

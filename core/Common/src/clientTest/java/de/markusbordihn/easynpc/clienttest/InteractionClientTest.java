@@ -60,6 +60,7 @@ class InteractionClientTest extends ClientTestBase {
                 .withNbt("{CustomName:'\"Tester\"'," + npcData + "}"));
     client.await(
         Until.entityPresent(Parameters.of("type", NPC_TYPE).with("uuid", npcUUID.toString())));
+    client.await(Until.targetKind("entity"));
   }
 
   private static void holdInHotbar(String item) {

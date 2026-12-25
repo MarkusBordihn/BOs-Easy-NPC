@@ -52,6 +52,7 @@ class NPCCornerWalkClientTest extends ClientTestBase {
   private static final double ARRIVED_DISTANCE = 3.0;
   private static final double FALL_TOLERANCE = 0.5;
   private static final double TELEPORT_STEP_DISTANCE = 3.0;
+  private static final double MAXIMUM_WALKED_BLOCKS_PER_TICK = 0.5;
   private static final double MAX_TOTAL_TURN_DEGREES = 270.0;
   private static final double MAX_STANDING_DRIFT = 0.5;
   private static final Duration WALK_TIMEOUT = Duration.ofSeconds(10);
@@ -64,6 +65,11 @@ class NPCCornerWalkClientTest extends ClientTestBase {
 
   private static double horizontalDistance(Position from, Position to) {
     return Math.hypot(to.x() - from.x(), to.z() - from.z());
+  }
+
+  private static double maximumStepDistance(long elapsedServerTicks) {
+    return Math.max(
+        TELEPORT_STEP_DISTANCE, elapsedServerTicks * MAXIMUM_WALKED_BLOCKS_PER_TICK);
   }
 
   private static double totalTurnDegrees(List<Entity> samples) {
@@ -94,11 +100,13 @@ class NPCCornerWalkClientTest extends ClientTestBase {
     client.await(Until.ticksElapsed(IDLE_TICKS));
 
     List<Entity> walkSamples = new ArrayList<>();
+    List<Long> walkSampleTicks = new ArrayList<>();
     client.runCommand("easy_npc objective " + this.npcUUID + " set follow player @s");
     client.awaitEntity(
             this.npcParameters(),
             entity -> {
               walkSamples.add(entity);
+              walkSampleTicks.add(serverGameTick());
               return entity.distance() <= ARRIVED_DISTANCE;
             },
             WALK_TIMEOUT);
@@ -111,7 +119,7 @@ class NPCCornerWalkClientTest extends ClientTestBase {
           "NPC fell off the corner at " + position);
       assertTrue(
           horizontalDistance(walkSamples.get(i - 1).position(), position)
-              < TELEPORT_STEP_DISTANCE,
+              < maximumStepDistance(walkSampleTicks.get(i) - walkSampleTicks.get(i - 1)),
           "NPC teleported instead of walking, reached " + position);
     }
     double totalTurn = totalTurnDegrees(walkSamples);

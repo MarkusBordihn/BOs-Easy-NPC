@@ -20,6 +20,7 @@
 package de.markusbordihn.easynpc.entity.easynpc.handlers;
 
 import de.markusbordihn.easynpc.Constants;
+import de.markusbordihn.easynpc.client.LookedAtEntity;
 import de.markusbordihn.easynpc.data.display.DisplayAttributeDataSet;
 import de.markusbordihn.easynpc.data.display.DisplayAttributeType;
 import de.markusbordihn.easynpc.data.display.NameVisibilityType;
@@ -31,8 +32,11 @@ import de.markusbordihn.easynpc.entity.easynpc.data.OwnerDataCapable;
 import de.markusbordihn.easynpc.handler.VisibilityConditionTracker;
 import de.markusbordihn.easynpc.utils.ItemUtils;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.scores.Team;
@@ -47,6 +51,7 @@ public class VisibilityHandler {
   private static final double MID_NAME_VISIBILITY_RANGE = 16.0d;
   private static final long DAY_LENGTH = 24000L;
   private static final long DAY_TIME_END = 12000L;
+  private static final Set<String> reportedInvalidNameVisibilities = ConcurrentHashMap.newKeySet();
 
   private VisibilityHandler() {}
 
@@ -202,11 +207,17 @@ public class VisibilityHandler {
     String nameVisibilityString =
         displayAttributeData.getDisplayStringAttribute(DisplayAttributeType.NAME_VISIBILITY);
 
+    if (reportedInvalidNameVisibilities.contains(nameVisibilityString)) {
+      return hasCustomNameFallback(easyNPC, fallbackVisibility);
+    }
+
     try {
       NameVisibilityType nameVisibilityType = NameVisibilityType.valueOf(nameVisibilityString);
       return evaluateNameVisibilityType(easyNPC, player, nameVisibilityType, fallbackVisibility);
     } catch (IllegalArgumentException e) {
-      log.warn("[{}] Invalid name visibility type: {}", easyNPC, nameVisibilityString);
+      if (reportedInvalidNameVisibilities.add(nameVisibilityString)) {
+        log.warn("[{}] Invalid name visibility type: {}", easyNPC, nameVisibilityString);
+      }
       return hasCustomNameFallback(easyNPC, fallbackVisibility);
     }
   }
@@ -227,6 +238,7 @@ public class VisibilityHandler {
           evaluateDistanceBasedVisibility(
               easyNPC, player, MID_NAME_VISIBILITY_RANGE, fallbackVisibility);
       case MOUSE_OVER -> evaluateMouseOverVisibility(easyNPC);
+      case LOOK_AT -> evaluateLookAtVisibility(easyNPC);
       default -> hasCustomNameFallback(easyNPC, fallbackVisibility);
     };
   }
@@ -288,6 +300,15 @@ public class VisibilityHandler {
     }
 
     return minecraft.crosshairPickEntity == easyNPC.getEntity() && !easyNPC.getEntity().isVehicle();
+  }
+
+  private static boolean evaluateLookAtVisibility(final EasyNPC<?> easyNPC) {
+    Entity entity = easyNPC.getEntity();
+    if (!entity.hasCustomName()) {
+      return false;
+    }
+
+    return !entity.level().isClientSide() || (!entity.isVehicle() && LookedAtEntity.is(entity));
   }
 
   private static boolean hasCustomNameFallback(
