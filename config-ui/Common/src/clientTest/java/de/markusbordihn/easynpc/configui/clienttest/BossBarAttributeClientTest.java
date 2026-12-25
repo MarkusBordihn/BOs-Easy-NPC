@@ -21,7 +21,6 @@ package de.markusbordihn.easynpc.configui.clienttest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.By;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
@@ -56,7 +55,7 @@ class BossBarAttributeClientTest extends ClientTestBase {
 
   private static void typeAndSave(By textField, By saveButton, String value) {
     client.type(textField, value, true);
-    assertTrue(isEnabledWidget(saveButton), "Changed value " + value + " cannot be saved");
+    awaitEnabled(saveButton);
     client.click(saveButton);
     client.await(Until.settled(5));
   }

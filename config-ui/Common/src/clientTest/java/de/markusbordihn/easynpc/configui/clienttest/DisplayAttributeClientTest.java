@@ -61,9 +61,7 @@ class DisplayAttributeClientTest extends ClientTestBase {
     String screenId = openDisplayAttributes(testNpc);
 
     client.type(OPACITY_TEXT_FIELD, CHANGED_OPACITY, true);
-    assertTrue(
-        client.isEnabled(OPACITY_SAVE_BUTTON),
-        "Opacity save stays disabled after changing the value");
+    awaitEnabled(OPACITY_SAVE_BUTTON);
 
     client.click(OPACITY_SAVE_BUTTON, screenId);
     reopen(testNpc);

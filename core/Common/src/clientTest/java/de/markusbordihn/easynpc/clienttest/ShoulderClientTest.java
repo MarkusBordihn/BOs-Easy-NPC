@@ -42,7 +42,6 @@ class ShoulderClientTest extends ClientTestBase {
   private static final int REMOUNT_COOLDOWN_TICKS = 100;
   private static final int OBJECTIVE_COOLDOWN_TICKS = 20;
   private static final long RENDER_TICKS = 20;
-  private static final Duration REMOUNT_BLOCKED_DURATION = Duration.ofSeconds(2);
   private static final Duration SIT_ON_SHOULDER_TIMEOUT = Duration.ofSeconds(30);
   private static final double SHOULDER_OFFSET_UP = 0.25;
   private static final double SHOULDER_OFFSET_DOWN = -0.25;
@@ -105,13 +104,17 @@ class ShoulderClientTest extends ClientTestBase {
     client.await(SIT_ON_SHOULDER_TIMEOUT, Until.entityAbsent(npcParameters(npcUUID)));
     client.await(Until.playerShoulder(NPC_TYPE));
 
+    long dismountTick = serverGameTick();
     client.runCommand("easy_npc shoulder dismount @s left " + REMOUNT_COOLDOWN_TICKS);
     client.await(Until.entityPresent(npcParameters(npcUUID)));
     client.await(Until.playerShoulderEmpty());
 
-    client.assertNever(REMOUNT_BLOCKED_DURATION, Until.playerShoulder(NPC_TYPE));
     client.await(SIT_ON_SHOULDER_TIMEOUT, Until.entityAbsent(npcParameters(npcUUID)));
     client.await(Until.playerShoulder(NPC_TYPE));
+    long remountDelayTicks = serverGameTick() - dismountTick;
+    assertTrue(
+        remountDelayTicks >= REMOUNT_COOLDOWN_TICKS,
+        "NPC sat down again after " + remountDelayTicks + " ticks");
   }
 
   @Test

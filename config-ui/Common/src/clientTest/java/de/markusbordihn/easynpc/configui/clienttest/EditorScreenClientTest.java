@@ -22,7 +22,6 @@ package de.markusbordihn.easynpc.configui.clienttest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.By;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
@@ -106,7 +105,7 @@ class EditorScreenClientTest extends ClientTestBase {
   }
 
   private static void openEditor(By button, String screenClassName) {
-    assumeTrue(isEnabledWidget(button), button + " is not available on " + client.screenId());
+    awaitEnabled(button);
     assertScreenOfClass(clickAndAwaitScreenChange(button), screenClassName);
   }
 
