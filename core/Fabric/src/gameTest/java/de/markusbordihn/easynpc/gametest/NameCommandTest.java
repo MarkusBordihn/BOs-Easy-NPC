@@ -43,4 +43,10 @@ public class NameCommandTest {
     NameCommandTestHelper.assertNameColorKeepsVisibility(helper, humanoid());
     helper.succeed();
   }
+
+  @GameTest(template = "easy_npc:gametest.3x3x3")
+  public void testNameColorReplacesInvalidVisibility(GameTestHelper helper) {
+    NameCommandTestHelper.assertNameColorReplacesInvalidVisibility(helper, humanoid());
+    helper.succeed();
+  }
 }

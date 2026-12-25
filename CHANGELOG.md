@@ -8,6 +8,16 @@ the [GitHub History][history] instead.
 Note: Please always back up your world / NPCs before updating to a new version!
 Check the [upgrade guide][upgrade_guide] for more information.
 
+### 7.25.0
+
+- Fixed log spam, low frame rates and screen errors caused by unknown name visibility values.
+- Changed the network protocol version, so client and server must run the same mod version.
+- Changed strolling, village walks and looking at mobs to need a player within 64 blocks.
+- Changed "Move through Village" to pause at least 5 seconds between walks.
+- Changed the optional Easy Model Entities dependency to require version 2.8.0 or newer.
+- Added a `look_at` name visibility which shows the name only when looked at within 8 blocks.
+- Improved performance of NPCs that walk, look around or are outside the view.
+
 ### 7.24.0
 
 - Fixed #819 by giving the fairy two legs.

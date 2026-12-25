@@ -20,7 +20,6 @@
 package de.markusbordihn.easynpc.configui.clienttest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.By;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
@@ -49,7 +48,7 @@ class BasicDialogClientTest extends ClientTestBase {
     String screenId = openBasicDialog(testNpc);
 
     client.type(DIALOG_FIELD, DIALOG_TEXT, true);
-    assertTrue(isEnabledWidget(SAVE_BUTTON), "Save stays disabled after changing the text");
+    awaitEnabled(SAVE_BUTTON);
 
     client.click(SAVE_BUTTON, screenId);
     client.closeScreen();

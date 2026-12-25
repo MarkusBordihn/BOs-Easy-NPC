@@ -568,6 +568,7 @@
   "text.easy_npc.config.no_factions_listed": "- keine -",
   "text.easy_npc.config.name_to_label.tooltip": "Konvertiert den Namen in ein Label/ID.",
   "text.easy_npc.config.name_visibility.always": "Zeigt immer den Namen",
+  "text.easy_npc.config.name_visibility.look_at": "Zeigt den Namen beim Ansehen bis 8 Blöcke",
   "text.easy_npc.config.name_visibility.mid": "Zeigt den Namen in mittlerer Reichweite",
   "text.easy_npc.config.name_visibility.mouse_over": "Zeigt den Namen beim Anvisieren",
   "text.easy_npc.config.name_visibility.near": "Zeigt den Namen nur in der Nähe",

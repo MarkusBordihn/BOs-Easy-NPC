@@ -34,7 +34,7 @@ public interface NetworkHandlerInterface {
 
   Logger log = LogManager.getLogger(Constants.LOG_NAME);
   String LOG_PREFIX = "[NetworkHandler]";
-  int PROTOCOL_VERSION = 34;
+  int PROTOCOL_VERSION = 35;
 
   boolean isClientNetworkHandler();
 

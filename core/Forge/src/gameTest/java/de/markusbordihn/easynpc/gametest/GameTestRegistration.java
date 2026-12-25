@@ -110,6 +110,7 @@ public class GameTestRegistration {
         PauseTest.class,
         PlayerIdleTest.class,
         IdleNPCTest.class,
+        PacedGoalTest.class,
         ImmovableAttributeTest.class,
         FallbackActionTest.class,
         ConditionalDialogActionTest.class,
