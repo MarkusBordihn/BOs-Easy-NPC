@@ -36,4 +36,9 @@ public final class NameCommandTest {
     NameCommandTestHelper.assertNameColorKeepsVisibility(helper, humanoid());
     helper.succeed();
   }
+
+  public static void testNameColorReplacesInvalidVisibility(GameTestHelper helper) {
+    NameCommandTestHelper.assertNameColorReplacesInvalidVisibility(helper, humanoid());
+    helper.succeed();
+  }
 }

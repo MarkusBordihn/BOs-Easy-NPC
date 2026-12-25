@@ -68,6 +68,16 @@ public final class ModGameTests {
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "idle_npc_without_player");
   private static final Identifier NPC_SAVE_SCHEDULER_ENVIRONMENT =
       Identifier.fromNamespaceAndPath(Constants.MOD_ID, "npc_save_scheduler");
+  private static final Identifier PACED_GOAL_DISTANT_PLAYER_ENVIRONMENT =
+      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "paced_goal_distant_player");
+  private static final Identifier PACED_GOAL_LOOK_AT_MOB_ENVIRONMENT =
+      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "paced_goal_look_at_mob");
+  private static final Identifier PACED_GOAL_NEAR_PLAYER_ENVIRONMENT =
+      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "paced_goal_near_player");
+  private static final Identifier PACED_GOAL_OBJECTIVES_ENVIRONMENT =
+      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "paced_goal_objectives");
+  private static final Identifier PACED_GOAL_VILLAGE_ENVIRONMENT =
+      Identifier.fromNamespaceAndPath(Constants.MOD_ID, "paced_goal_village");
 
   static {
     register(
@@ -631,6 +641,31 @@ public final class ModGameTests {
         DEFAULT_STRUCTURE,
         IDLE_NPC_LOOK_COOLDOWN_ENVIRONMENT);
     register(
+        "near_player_goal_waits_for_player",
+        PacedGoalTest::testNearPlayerGoalWaitsForPlayer,
+        DEFAULT_STRUCTURE,
+        PACED_GOAL_NEAR_PLAYER_ENVIRONMENT);
+    register(
+        "look_at_mob_goal_waits_after_failed_search",
+        PacedGoalTest::testLookAtMobGoalWaitsAfterFailedSearch,
+        DEFAULT_STRUCTURE,
+        PACED_GOAL_LOOK_AT_MOB_ENVIRONMENT);
+    register(
+        "move_through_village_goal_pauses_after_walk",
+        PacedGoalTest::testMoveThroughVillageGoalPausesAfterWalk,
+        DEFAULT_STRUCTURE,
+        PACED_GOAL_VILLAGE_ENVIRONMENT);
+    register(
+        "stroll_objectives_wait_for_player",
+        PacedGoalTest::testStrollObjectivesWaitForPlayer,
+        DEFAULT_STRUCTURE,
+        PACED_GOAL_OBJECTIVES_ENVIRONMENT);
+    register(
+        "stroll_starts_with_distant_player",
+        PacedGoalTest::testStrollStartsWithDistantPlayer,
+        DEFAULT_STRUCTURE,
+        PACED_GOAL_DISTANT_PLAYER_ENVIRONMENT);
+    register(
         "change_is_saved_after_minimum_age",
         NPCSaveSchedulerTest::testChangeIsSavedAfterMinimumAge,
         DEFAULT_STRUCTURE,
@@ -920,6 +955,10 @@ public final class ModGameTests {
     register(
         "stop_seen_by_player_drops_cached_visibility",
         VisibilityAttributeTest::testStopSeenByPlayerDropsCachedVisibility,
+        DEFAULT_STRUCTURE);
+    register(
+        "invalid_name_visibility_is_reported_once",
+        VisibilityAttributeTest::testInvalidNameVisibilityIsReportedOnce,
         DEFAULT_STRUCTURE);
 
     register(
@@ -1654,6 +1693,10 @@ public final class ModGameTests {
     register(
         "name_color_keeps_visibility",
         NameCommandTest::testNameColorKeepsVisibility,
+        DEFAULT_STRUCTURE);
+    register(
+        "name_color_replaces_invalid_visibility",
+        NameCommandTest::testNameColorReplacesInvalidVisibility,
         DEFAULT_STRUCTURE);
 
     register(

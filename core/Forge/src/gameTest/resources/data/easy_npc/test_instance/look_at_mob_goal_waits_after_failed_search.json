@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "easy_npc:look_at_mob_goal_waits_after_failed_search",
+  "environment": "easy_npc:paced_goal_look_at_mob",
+  "structure": "easy_npc:gametest.3x3x3",
+  "max_ticks": 100
+}

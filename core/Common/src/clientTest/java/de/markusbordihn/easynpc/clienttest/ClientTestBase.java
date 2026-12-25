@@ -47,6 +47,7 @@ abstract class ClientTestBase {
   private static final String SCENE_RESOURCE_DIRECTORY = "/structures/";
   private static final String SCENE_DIRECTORY_PREFIX = "easy_npc_scene";
   private static final int MAXIMUM_ENTITY_SEARCH_RADIUS = 32;
+  private static final long SCENE_SYNC_TICKS = 5;
   private static final int SKY_DRIFT_PIXEL_TOLERANCE = 32;
   private static final CompareOptions PLAYER_AREA_COMPARE =
       CompareOptions.DEFAULT.withTolerance(SKY_DRIFT_PIXEL_TOLERANCE).withRegion(160, 0, 320, 360);
@@ -59,7 +60,7 @@ abstract class ClientTestBase {
         .withSuiteName(SUITE_NAME)
         .withWindowSize(1280, 720)
         .withGuiScale(2)
-        .withAllowedCommands("summon", "kill", "tag", "easy_npc")
+        .withAllowedCommands("summon", "kill", "tag", "tick", "easy_npc")
         .withWorld()
         // Clouds keep drifting while the toolkit stops the day time and the weather.
         .withRenderSettings(Parameters.of("clouds", "off"))
@@ -72,6 +73,17 @@ abstract class ClientTestBase {
 
   static void awaitWorldSetupCapability() {
     client.awaitCapability(WORLD_SETUP_CAPABILITY);
+  }
+
+  static String retainSceneFrame(int floorY) {
+    client.await(Until.not(Until.blockState(0, floorY, 0, "minecraft:air")));
+    client.await(Until.ticksElapsed(SCENE_SYNC_TICKS));
+    client.await(Until.chunksRendered());
+    return client.retainFrame();
+  }
+
+  static long serverGameTick() {
+    return client.state().serverPlayerGet().gameTick();
   }
 
   static void placeScene(String sceneName, int x, int y, int z) {
@@ -121,5 +133,21 @@ abstract class ClientTestBase {
     client.runCommand("easy_npc delete " + npcUUID);
     client.await(Until.entityAbsent(npcQuery));
     return seatedBounds.y();
+  }
+
+  record GameStopwatch(long startNanos, long startServerTick) {
+
+    private static final double NANOS_PER_SECOND = 1_000_000_000.0;
+    private static final double SERVER_TICKS_PER_SECOND = 20.0;
+
+    static GameStopwatch start() {
+      return new GameStopwatch(System.nanoTime(), serverGameTick());
+    }
+
+    double elapsedSeconds() {
+      double realSeconds = (System.nanoTime() - this.startNanos) / NANOS_PER_SECOND;
+      double serverSeconds = (serverGameTick() - this.startServerTick) / SERVER_TICKS_PER_SECOND;
+      return Math.min(realSeconds, serverSeconds);
+    }
   }
 }

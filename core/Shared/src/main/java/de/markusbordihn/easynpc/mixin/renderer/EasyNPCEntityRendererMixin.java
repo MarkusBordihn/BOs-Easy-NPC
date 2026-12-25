@@ -43,16 +43,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class EasyNPCEntityRendererMixin<T extends Entity, S extends EntityRenderState> {
 
   @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-  private void onShouldRender(
+  private void forceRenderBeforeCulling(
       T entity,
       Frustum frustum,
       double x,
       double y,
       double z,
       CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
-    Boolean shouldRender = EasyNPCRenderVisibility.resolveShouldRenderOverride(entity);
-    if (shouldRender != null) {
-      callbackInfoReturnable.setReturnValue(shouldRender);
+    if (EasyNPCRenderVisibility.isRenderForced(entity)) {
+      callbackInfoReturnable.setReturnValue(true);
+    }
+  }
+
+  @Inject(method = "shouldRender", at = @At("RETURN"), cancellable = true)
+  private void hideAfterCulling(
+      T entity,
+      Frustum frustum,
+      double x,
+      double y,
+      double z,
+      CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+    if (callbackInfoReturnable.getReturnValueZ()
+        && EasyNPCRenderVisibility.isRenderHidden(entity)) {
+      callbackInfoReturnable.setReturnValue(false);
     }
   }
 

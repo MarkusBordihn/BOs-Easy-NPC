@@ -102,6 +102,7 @@ public class EasyModelNPCRenderer<E extends PathfinderMob>
   private static void clearCaches() {
     invalidProfileCache.clear();
     guiPreviewScaleCache.clear();
+    EasyModelNPCRenderOptions.clearCache();
   }
 
   private static float getGuiPreviewScale(

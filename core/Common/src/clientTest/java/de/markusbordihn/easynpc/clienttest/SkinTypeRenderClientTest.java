@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.FileOverride;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.GameLog;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.CompareOptions;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.EntitySpawn;
@@ -35,8 +36,11 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
@@ -64,6 +68,9 @@ class SkinTypeRenderClientTest extends ViewingPlatformTestBase {
   private static final byte[] SERVER_SKIN_COLOR = {(byte) 255, 0, (byte) 255, (byte) 255};
   private static final int MAXIMUM_SHARED_SKIN_FILE_SIZE = 768 * 1024;
   private static final long SERVER_SKIN_RENDER_TICKS = 60;
+  private static final Duration SERVER_SKIN_DOWNLOAD_TIMEOUT = Duration.ofSeconds(10);
+  private static final Pattern MISSING_SKIN_LOG_LINE =
+      Pattern.compile("Unable to load custom texture");
 
   private static String emptyPlatformFrame;
   private static String defaultSkinFrame;
@@ -97,16 +104,23 @@ class SkinTypeRenderClientTest extends ViewingPlatformTestBase {
   }
 
   private static double regionChange(String referenceFrame, long height) {
-    return client
-        .compare(
-            referenceFrame,
-            MODEL_COMPARE.withRegion(
-                (int) npcBounds.x(),
-                (int) npcBounds.y(),
-                (int) npcBounds.width(),
-                (int) Math.max(1, height)))
-        .comparison()
-        .changedRatio();
+    return client.compare(referenceFrame, npcAreaCompare(height)).comparison().changedRatio();
+  }
+
+  private static CompareOptions npcAreaCompare(long height) {
+    return MODEL_COMPARE.withRegion(
+        (int) npcBounds.x(),
+        (int) npcBounds.y(),
+        (int) npcBounds.width(),
+        (int) Math.max(1, height));
+  }
+
+  private static void awaitOtherSkin() {
+    client.compare(
+        defaultSkinFrame,
+        npcAreaCompare(npcBounds.height())
+            .withAwaitChangedRatioAbove(
+                MINIMUM_OTHER_SKIN_CHANGED_RATIO, SERVER_SKIN_DOWNLOAD_TIMEOUT));
   }
 
   private static void removeAndAwaitAbsent(UUID npcUUID) {
@@ -174,7 +188,8 @@ class SkinTypeRenderClientTest extends ViewingPlatformTestBase {
     }
   }
 
-  private static double serverSkinChange(String caseName, byte[] skinFileContent) {
+  private static double serverSkinChange(
+      String caseName, byte[] skinFileContent, Consumer<GameLog.Mark> skinAnswerWait) {
     String skinFileName = "clienttest_" + caseName + "_" + UUID.randomUUID() + ".png";
     Set<String> skinFilesBefore = listHumanoidSkinFiles();
     try (FileOverride serverSkinFile =
@@ -186,6 +201,7 @@ class SkinTypeRenderClientTest extends ViewingPlatformTestBase {
     }
 
     UUID skinUUID = UUID.nameUUIDFromBytes(skinFileName.getBytes(StandardCharsets.UTF_8));
+    GameLog.Mark beforeSpawn = client.gameLog().mark();
     UUID testedNPCUUID =
         spawnWithoutNameFacingPlayer(
             "SkinData:{Type:\"CUSTOM\",UUID:[I;"
@@ -198,6 +214,7 @@ class SkinTypeRenderClientTest extends ViewingPlatformTestBase {
                 + (int) skinUUID.getLeastSignificantBits()
                 + "]}");
     client.await(Until.ticksElapsed(SERVER_SKIN_RENDER_TICKS));
+    skinAnswerWait.accept(beforeSpawn);
     double skinChange = regionChange(defaultSkinFrame, npcBounds.height());
     client.saveScreenshot(caseName);
     removeAndAwaitAbsent(testedNPCUUID);
@@ -214,7 +231,8 @@ class SkinTypeRenderClientTest extends ViewingPlatformTestBase {
     byte[] uncompressedSkin = uncompressedSolidColorSkin(SERVER_SKIN_COLOR);
     assertTrue(uncompressedSkin.length > MAXIMUM_SHARED_SKIN_FILE_SIZE);
 
-    double skinChange = serverSkinChange("server_skin", uncompressedSkin);
+    double skinChange =
+        serverSkinChange("server_skin", uncompressedSkin, beforeSpawn -> awaitOtherSkin());
 
     assertTrue(
         skinChange >= MINIMUM_OTHER_SKIN_CHANGED_RATIO,
@@ -228,7 +246,11 @@ class SkinTypeRenderClientTest extends ViewingPlatformTestBase {
     polyglotSkinFile.writeBytes(uncompressedSolidColorSkin(SERVER_SKIN_COLOR));
     polyglotSkinFile.writeBytes(new byte[] {'P', 'K', 3, 4});
 
-    double skinChange = serverSkinChange("rejected_server_skin", polyglotSkinFile.toByteArray());
+    double skinChange =
+        serverSkinChange(
+            "rejected_server_skin",
+            polyglotSkinFile.toByteArray(),
+            beforeSpawn -> client.awaitLogLine(beforeSpawn, MISSING_SKIN_LOG_LINE));
 
     assertTrue(
         skinChange <= MAXIMUM_DEFAULT_SKIN_CHANGED_RATIO,

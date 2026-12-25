@@ -19,67 +19,30 @@
 
 package de.markusbordihn.easynpc.entity.easynpc.ai.goal;
 
-import java.util.EnumSet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 
-public class OutOfCombatGoal extends Goal {
+public class OutOfCombatGoal extends DelegatingGoal {
 
   public static final int COMBAT_COOLDOWN_TICKS = 60;
 
-  private final Goal goal;
   private final Mob mob;
   private int lastTargetTick = -COMBAT_COOLDOWN_TICKS;
 
   public OutOfCombatGoal(Goal goal, Mob mob) {
-    this.goal = goal;
+    super(goal);
     this.mob = mob;
   }
 
   @Override
   public boolean canUse() {
-    return !this.isInCombat() && this.goal.canUse();
+    return !this.isInCombat() && super.canUse();
   }
 
   @Override
   public boolean canContinueToUse() {
-    return !this.isInCombat() && this.goal.canContinueToUse();
-  }
-
-  @Override
-  public boolean isInterruptable() {
-    return this.goal.isInterruptable();
-  }
-
-  @Override
-  public void start() {
-    this.goal.start();
-  }
-
-  @Override
-  public void stop() {
-    this.goal.stop();
-  }
-
-  @Override
-  public boolean requiresUpdateEveryTick() {
-    return this.goal.requiresUpdateEveryTick();
-  }
-
-  @Override
-  public void tick() {
-    this.goal.tick();
-  }
-
-  @Override
-  public EnumSet<Goal.Flag> getFlags() {
-    return this.goal.getFlags();
-  }
-
-  @Override
-  public String toString() {
-    return this.goal.toString();
+    return !this.isInCombat() && super.canContinueToUse();
   }
 
   private boolean isInCombat() {
