@@ -83,4 +83,9 @@ public final class VisibilityAttributeTest {
     VisibilityAttributeTestHelper.assertStopSeenByPlayerDropsCachedVisibility(helper, humanoid());
     helper.succeed();
   }
+
+  public static void testInvalidNameVisibilityIsReportedOnce(GameTestHelper helper) {
+    VisibilityAttributeTestHelper.assertInvalidNameVisibilityIsReportedOnce(helper, humanoid());
+    helper.succeed();
+  }
 }

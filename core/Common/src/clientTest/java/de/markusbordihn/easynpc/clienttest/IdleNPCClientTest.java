@@ -19,10 +19,14 @@
 
 package de.markusbordihn.easynpc.clienttest;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.Parameters;
+import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.api.Entity;
 import java.time.Duration;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -45,8 +49,10 @@ class IdleNPCClientTest extends ClientTestBase {
 
   // Vanilla LookControl turns the head sideways by at most 10 degrees per tick.
   private static final long HEAD_HALF_TURN_TICKS = 20;
-  private static final Duration REACTION_TIMEOUT = Duration.ofSeconds(2);
-  private static final Duration FALL_TIMEOUT = Duration.ofSeconds(1);
+  private static final double MAXIMUM_REACTION_SECONDS = 2.0;
+  private static final double MAXIMUM_FALL_SECONDS = 1.0;
+  private static final double POLLING_DELAY_SECONDS = 0.3;
+  private static final Duration REACTION_TIMEOUT = Duration.ofSeconds(10);
   private static final int SIDE_STAND_X = 3;
   private static final double FACING_EAST_YAW = -90.0;
   private static final double HEAD_YAW_TOLERANCE = 30.0;
@@ -72,18 +78,14 @@ class IdleNPCClientTest extends ClientTestBase {
     client.await(Until.ticksElapsed(IDLE_TICKS));
 
     client.teleport(0.5, RAISED_VIEW_Y, RAISED_STAND_Z + 0.5, 0, PLAYER_FACING_NPC_PITCH);
-    client.awaitEntity(
-        this.npcParameters(),
-        entity -> entity.rotation().pitch() <= LOOKING_UP_PITCH,
-        REACTION_TIMEOUT);
+    this.assertReactsWithin(
+        MAXIMUM_REACTION_SECONDS, entity -> entity.rotation().pitch() <= LOOKING_UP_PITCH);
     client.await(Until.ticksElapsed(HEAD_HALF_TURN_TICKS));
     client.saveScreenshot("idle_npc_looks_at_player");
 
     client.teleport(0.5, LOWERED_VIEW_Y, LOWERED_STAND_Z + 0.5, 0, 0);
-    client.awaitEntity(
-        this.npcParameters(),
-        entity -> entity.rotation().pitch() >= LOOKING_DOWN_PITCH,
-        REACTION_TIMEOUT);
+    this.assertReactsWithin(
+        MAXIMUM_REACTION_SECONDS, entity -> entity.rotation().pitch() >= LOOKING_DOWN_PITCH);
   }
 
   @Test
@@ -94,10 +96,9 @@ class IdleNPCClientTest extends ClientTestBase {
     client.await(Until.ticksElapsed(IDLE_TICKS));
 
     client.teleport(SIDE_STAND_X + 0.5, VIEW_Y, 1.5, 90, 0);
-    client.awaitEntity(
-        this.npcParameters(),
-        entity -> yawDifference(entity.headYaw(), FACING_EAST_YAW) <= HEAD_YAW_TOLERANCE,
-        REACTION_TIMEOUT);
+    this.assertReactsWithin(
+        MAXIMUM_REACTION_SECONDS,
+        entity -> yawDifference(entity.headYaw(), FACING_EAST_YAW) <= HEAD_YAW_TOLERANCE);
   }
 
   @Test
@@ -108,8 +109,8 @@ class IdleNPCClientTest extends ClientTestBase {
     client.await(Until.ticksElapsed(IDLE_TICKS));
 
     client.setBlock(0, PLATFORM_Y, OUT_OF_LOOK_DISTANCE_Z, "minecraft:air");
-    client.awaitEntity(
-        this.npcParameters(), entity -> entity.position().y() < VIEW_Y - 1, FALL_TIMEOUT);
+    this.assertReactsWithin(
+        MAXIMUM_FALL_SECONDS, entity -> entity.position().y() < VIEW_Y - 1);
   }
 
   @AfterEach
@@ -124,6 +125,15 @@ class IdleNPCClientTest extends ClientTestBase {
     this.npcUUID =
         UUID.fromString(
             client.awaitEntity(entityTypeInSearchRadius(NPC_TYPE), entity -> true).uuid());
+  }
+
+  private void assertReactsWithin(double maximumSeconds, Predicate<Entity> reaction) {
+    GameStopwatch reactionStopwatch = GameStopwatch.start();
+    client.awaitEntity(this.npcParameters(), reaction, REACTION_TIMEOUT);
+    double reactionSeconds = reactionStopwatch.elapsedSeconds();
+    assertTrue(
+        reactionSeconds <= maximumSeconds + POLLING_DELAY_SECONDS,
+        "NPC reacted after " + reactionSeconds + " s instead of " + maximumSeconds + " s");
   }
 
   private Parameters npcParameters() {

@@ -215,11 +215,13 @@ public class NameCommand extends Command {
     }
 
     String nameText = currentName.getString();
-    NameVisibilityType visibility =
+    NameVisibilityType storedVisibility =
         easyNPC
             .getEasyNPCDisplayAttributeData()
             .getDisplayEnumAttribute(
                 DisplayAttributeType.NAME_VISIBILITY, NameVisibilityType.class);
+    NameVisibilityType visibility =
+        storedVisibility != null ? storedVisibility : NameVisibilityType.ALWAYS;
 
     TextColor textColor = TextColor.fromLegacyFormat(chatFormatting);
     int color = textColor != null ? textColor.getValue() : -1;

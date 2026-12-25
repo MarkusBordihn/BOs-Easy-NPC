@@ -81,7 +81,7 @@ class SkinLayerVisibilityClientTest extends ViewingPlatformTestBase {
         sceneNPCs.stream().sorted(Comparator.comparing(SceneNPC::role)).toList();
     for (SceneNPC sceneNPC : unchangedObserversFirst) {
       UUID soloNPCUUID = spawnSceneNPC(sceneNPC);
-      soloBounds.put(sceneNPC, changedBounds(emptyPlatformFrame));
+      soloBounds.put(sceneNPC, awaitRenderedBounds(emptyPlatformFrame, MODEL_COMPARE));
       soloFrames.put(sceneNPC, client.retainFrame());
       removeAndAwaitAbsent(soloNPCUUID);
     }
@@ -124,19 +124,13 @@ class SkinLayerVisibilityClientTest extends ViewingPlatformTestBase {
   }
 
   private static UUID spawnWithoutNameFacingPlayer(EntitySpawn entitySpawn, String npcData) {
-    UUID npcUUID = spawnFacingPlayer(entitySpawn, joinNPCData(HIDDEN_NAME_TAG_DATA, npcData));
-    client.await(Until.settled(SETTLED_TICKS));
-    return npcUUID;
+    return spawnFacingPlayer(entitySpawn, joinNPCData(HIDDEN_NAME_TAG_DATA, npcData));
   }
 
   private static UUID spawnSceneNPC(SceneNPC sceneNPC) {
     return spawnWithoutNameFacingPlayer(
         EntitySpawn.of(sceneNPC.entityId(), sceneNPC.x(), VIEW_Y, sceneNPC.z()),
         sceneNPC.npcData());
-  }
-
-  private static CaptureCrop changedBounds(String referenceFrame) {
-    return client.compare(referenceFrame, MODEL_COMPARE).comparison().changedBounds().orElseThrow();
   }
 
   private static double centerColumnChange(
@@ -256,7 +250,7 @@ class SkinLayerVisibilityClientTest extends ViewingPlatformTestBase {
     EntitySpawn npcSpawn = EntitySpawn.of("easy_npc:" + entityType, 0.5, VIEW_Y, 3.5);
     String emptyPlatformFrame = retainEmptyPlatformFrame();
     UUID visibleHeadNPCUUID = spawnWithoutNameFacingPlayer(npcSpawn, LIBRARIAN_VARIANT_DATA);
-    CaptureCrop npcBounds = changedBounds(emptyPlatformFrame);
+    CaptureCrop npcBounds = awaitRenderedBounds(emptyPlatformFrame, MODEL_COMPARE);
     removeAndAwaitAbsent(visibleHeadNPCUUID);
 
     UUID hiddenHeadNPCUUID =

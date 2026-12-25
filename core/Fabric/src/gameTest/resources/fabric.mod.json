@@ -11,6 +11,7 @@
       "de.markusbordihn.easynpc.gametest.ConditionEvaluationTest",
       "de.markusbordihn.easynpc.gametest.BackupTest",
       "de.markusbordihn.easynpc.gametest.IdleNPCTest",
+      "de.markusbordihn.easynpc.gametest.PacedGoalTest",
       "de.markusbordihn.easynpc.gametest.NPCSaveSchedulerTest",
       "de.markusbordihn.easynpc.gametest.DialogScreenTest",
       "de.markusbordihn.easynpc.gametest.ModSpawnEggItemTest",

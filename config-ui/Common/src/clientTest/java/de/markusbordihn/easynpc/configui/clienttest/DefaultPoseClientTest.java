@@ -19,9 +19,6 @@
 
 package de.markusbordihn.easynpc.configui.clienttest;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.By;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,12 +34,12 @@ class DefaultPoseClientTest extends ClientTestBase {
     openMainConfiguration(spawnTestNpc());
     openSubPage("pose", "default", "DefaultPoseConfigurationScreen");
     client.click(SWIMMING_BUTTON);
-    assertFalse(isEnabledWidget(SWIMMING_BUTTON), "The selected pose can be selected again");
+    awaitDisabled(SWIMMING_BUTTON);
 
     client.click(RESET_BUTTON);
 
-    assertTrue(isEnabledWidget(SWIMMING_BUTTON), "The previous pose is still grayed out");
-    assertFalse(isEnabledWidget(RESET_BUTTON), "Reset is still available without a pose");
+    awaitEnabled(SWIMMING_BUTTON);
+    awaitDisabled(RESET_BUTTON);
     client.saveScreenshot("reset");
   }
 }

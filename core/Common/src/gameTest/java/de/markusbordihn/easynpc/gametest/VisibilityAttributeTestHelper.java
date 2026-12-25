@@ -31,6 +31,7 @@ import de.markusbordihn.easynpc.entity.easynpc.handlers.VisibilityHandler;
 import de.markusbordihn.easynpc.handler.VisibilityConditionTracker;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -44,6 +45,12 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.Appender;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
 
 public class VisibilityAttributeTestHelper {
 
@@ -350,6 +357,48 @@ public class VisibilityAttributeTestHelper {
         helper,
         "Untracked player must get a fresh visibility evaluation",
         easyNPC.getEntity().isInvisibleTo(serverPlayer));
+  }
+
+  public static void assertInvalidNameVisibilityIsReportedOnce(
+      GameTestHelper helper, EntityType<?> entityType) {
+    EasyNPC<?> easyNPC = GameTestHelpers.mockEasyNPC(helper, entityType, new Vec3(2, 2, 2));
+    easyNPC.getEntity().setCustomName(Component.literal("Resident"));
+    easyNPC.getEntity().setCustomNameVisible(true);
+    String invalidNameVisibility = "UNKNOWN_" + easyNPC.getEntityUUID();
+    easyNPC
+        .getEasyNPCDisplayAttributeData()
+        .setDisplayAttribute(
+            DisplayAttributeType.NAME_VISIBILITY, ValueType.STRING, invalidNameVisibility);
+
+    AtomicInteger warnings = new AtomicInteger();
+    Appender warningCounter =
+        new AbstractAppender(invalidNameVisibility, null, null, true, Property.EMPTY_ARRAY) {
+          @Override
+          public void append(LogEvent logEvent) {
+            if (logEvent.getMessage().getFormattedMessage().contains(invalidNameVisibility)) {
+              warnings.incrementAndGet();
+            }
+          }
+        };
+    warningCounter.start();
+    Logger rootLogger = (Logger) LogManager.getRootLogger();
+    rootLogger.addAppender(warningCounter);
+
+    try {
+      for (int i = 0; i < 3; i++) {
+        GameTestHelpers.assertTrue(
+            helper,
+            "NPC with an invalid name visibility must keep its name visible",
+            easyNPC.getEntity().isCustomNameVisible());
+      }
+    } finally {
+      rootLogger.removeAppender(warningCounter);
+    }
+
+    GameTestHelpers.assertTrue(
+        helper,
+        "Invalid name visibility must be reported once, but was reported " + warnings.get(),
+        warnings.get() == 1);
   }
 
   private static ConditionDataEntry scoreCondition(

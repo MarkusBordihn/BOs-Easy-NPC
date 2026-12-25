@@ -34,26 +34,19 @@ public class EasyNPCRenderVisibility {
 
   private EasyNPCRenderVisibility() {}
 
-  public static Boolean resolveShouldRenderOverride(Entity entity) {
-    if (!(entity instanceof EasyNPC<?> easyNPC)) {
-      return null;
-    }
-
+  public static boolean isRenderForced(Entity entity) {
     LocalPlayer player = Minecraft.getInstance().player;
-    if (player == null) {
-      return null;
-    }
+    return player != null
+        && entity instanceof EasyNPC<?>
+        && (NPCHighlightManager.isHighlighted(entity.getUUID())
+            || isForcedVisibleByWand(entity, player));
+  }
 
-    if (NPCHighlightManager.isHighlighted(entity.getUUID())
-        || isForcedVisibleByWand(entity, player)) {
-      return Boolean.TRUE;
-    }
-
-    if (isHiddenFrom(easyNPC, entity, player)) {
-      return Boolean.FALSE;
-    }
-
-    return null;
+  public static boolean isRenderHidden(Entity entity) {
+    LocalPlayer player = Minecraft.getInstance().player;
+    return player != null
+        && entity instanceof EasyNPC<?> easyNPC
+        && isHiddenFrom(easyNPC, entity, player);
   }
 
   public static boolean isVisibleTo(Entity entity, LocalPlayer player) {
