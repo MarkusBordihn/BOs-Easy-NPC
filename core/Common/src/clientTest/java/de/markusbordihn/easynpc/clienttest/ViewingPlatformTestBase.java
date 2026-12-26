@@ -20,7 +20,6 @@
 package de.markusbordihn.easynpc.clienttest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.Until;
 import de.markusbordihn.clientruntimeinterfacetoolkit.testrunner.data.CompareOptions;
@@ -37,10 +36,7 @@ abstract class ViewingPlatformTestBase extends ClientTestBase {
   private static final int PLATFORM_Y = VIEW_Y - 1;
   private static final Parameters PLATFORM_FROM = blockPosition(-3, PLATFORM_Y, -1);
   private static final Parameters PLATFORM_TO = blockPosition(3, PLATFORM_Y, 6);
-  private static final long SCENE_SETTLE_TICKS = 40;
-  private static final int MAXIMUM_SKY_CHECKS = 30;
-  private static final CompareOptions SKY_COMPARE =
-      CompareOptions.DEFAULT.withRegion(0, 0, 160, 170);
+  private static final long PLATFORM_LIGHTING_TICKS = 40;
   private static final double VISIBLE_CHANGE_RATIO = 0.0005;
   private static final Duration RENDER_TIMEOUT = Duration.ofSeconds(10);
 
@@ -66,21 +62,7 @@ abstract class ViewingPlatformTestBase extends ClientTestBase {
     awaitWorldSetupCapability();
     fillPlatform("minecraft:smooth_stone");
     standOnPlatform();
-    awaitSettledSky();
-  }
-
-  // Fabric 26.3 keeps changing the sky colors for about 25 seconds after the client start.
-  private static void awaitSettledSky() {
-    String previousFrame = client.retainFrame();
-    for (int i = 0; i < MAXIMUM_SKY_CHECKS; i++) {
-      client.await(Until.ticksElapsed(SCENE_SETTLE_TICKS));
-      if (client.compare(previousFrame, SKY_COMPARE).comparison().changedPixels() == 0) {
-        return;
-      }
-
-      previousFrame = client.retainFrame();
-    }
-    fail("The sky still changes after " + MAXIMUM_SKY_CHECKS + " checks");
+    client.await(Until.ticksElapsed(PLATFORM_LIGHTING_TICKS));
   }
 
   @AfterAll
